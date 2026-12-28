@@ -30,3 +30,4 @@ target
 # Misc
 .DS_Store
 examples/drafts
+/.worktrees/

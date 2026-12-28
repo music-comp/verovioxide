@@ -2,7 +2,6 @@
 resolver = "2"
 
 members = [
-    "crates/design",
     "crates/verovioxide",
     "crates/verovioxide-data",
     "crates/verovioxide-sys",

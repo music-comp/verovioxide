@@ -27,3 +27,6 @@ target
 /twinkle.svg
 /output-dir
 
+# Misc
+.DS_Store
+examples/drafts

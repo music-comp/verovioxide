@@ -1,7 +1,7 @@
 # Arc03 · integrated four-crate local release preparation
 
 Status: planned and blocked, 2026-12-29. No implementation, version bump,
-asset production, tag or publication now. Duncan resolved release/<Major>.<Minor>.x: release/0.4.x in
+asset production, tag or publication now. Duncan resolved `release/<Major>.<Minor>.x`: release/0.4.x in
 .worktrees/release-0.4.x. Execution waits for installed plans and the explicit
 ordered prerequisites below.
 

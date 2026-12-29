@@ -141,7 +141,7 @@ ambiguous product/architecture choices return to Duncan through Sofie.
 ## Ordered execution and branch convention
 
 All Project02–05 plans precede implementation. Duncan explicitly resolved
-release/<Major>.<Minor>.x: release/0.4.x in .worktrees/release-0.4.x, rooted at
+`release/<Major>.<Minor>.x`: release/0.4.x in .worktrees/release-0.4.x, rooted at
 origin/main edadb30 with Paul preserved. No literal 0.4.x branch. Project03
 feature/ci-reuse integrates first, Project04 diagnoses next, then Project02
 assesses/integrates accepted recommendations and resumes hardening. Reconcile
@@ -419,5 +419,5 @@ ready; the holds above apply to their named work, not every unrelated fix.
   then Project03 reviewed CI into release/0.4.x, Project04 audit/recommendation
   disposition, resumed P02/CI reconciliation/S12 and accepted library merge,
   Project05 CLI merge, finally P02 Arc03 four-crate preparation. Convention:
-  release/<Major>.<Minor>.x, worktree .worktrees/release-0.4.x. No main or
+  `release/<Major>.<Minor>.x`, worktree .worktrees/release-0.4.x. No main or
   remote action is authorized.

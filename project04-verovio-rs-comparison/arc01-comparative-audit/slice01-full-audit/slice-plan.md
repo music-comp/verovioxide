@@ -1,6 +1,6 @@
-# Slice13 · independent comparative audit of verovio-rs
+# Slice 01 · independent comparative audit of verovio-rs
 
-Status: open, ready for Sofie dispatch. Plan v1.0, 2026-12-29.
+**Paused pending Project 03.** See the [resume record](artifacts/resume.md) and [current project](../../project-plan.md). The original prompt remains unchanged. This relocation preserves the scope and supersedes the earlier ready status.
 
 Duncan requested a full comparative audit of ro-ag/verovio-rs while S12 and
 all Verovioxide integration/build work remain paused. Deliver a complete,
@@ -13,7 +13,7 @@ repair the third party or append requirements to Verovioxide 0.4.0.
 
 Third-party read-only clone /private/tmp/verovioxide-ci.p6IPf7/candidate at
 eaa3c2512c44b323441edf86882cb99073eec3f1, clean at intake. The
-[tracked inventory](artifacts/source-inventory.tsv) has 69 entries:67 regular
+[tracked inventory](artifacts/source-inventory.tsv) has 69 entries with 67 regular
 blobs, one data symlink and one native gitlink. Count is an inventory boundary,
 not evidence of semantic coverage. Native gitlink is
 8d42439dc9231f6c87779287b542febcb3d609b3 (Verovio 6.2.1); it is uninitialized
@@ -31,8 +31,7 @@ vulnerability discovery or exploit work. Ordinary safety/ownership/error-contrac
 review and non-destructive functional witnesses remain in scope.
 
 Sofie owns Actions timing data, primary external research, CI recommendations
-and our historical build.rs counterpart comparison. She may add a separate
-local timing note under artifacts after planning ownership returns. CC audits
+and our historical build.rs counterpart comparison. See the [existing timing note](artifacts/sofie-ci-timing.md). CC audits
 all current workflows as code and may cite that note as attributed evidence;
 its absence does not authorize duplicate benchmarking or empirical speed claims.
 Precisely assess README.md:255 acknowledgement versus actual scripts/local
@@ -70,4 +69,4 @@ trailers. Independent verification/retrospective follow proposed closure.
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-29 | cc-prompt.md | none | Duncan requested independent full comparative diagnosis while S12 remains paused | Ready for Sofie dispatch |
+| 2026-12-29 | cc-prompt.md | none | Duncan requested independent full comparative diagnosis while S12 remains paused | Dispatched, then paused and moved from P02-A02-S13 at Duncan’s request |

@@ -13,12 +13,12 @@ library integration and CLI work. Keep real tests, Clippy, formatting, docs
 and a rendered example while reducing duplicated native compilation and
 removing hosted macOS capacity from routine PR completion. No timing study.
 All Project02–05 plans are prepared before implementation starts; Sofie owns
-Project04/05 details and installation. Out-of-order execution stays paused.
+Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
 
 ## Source, delivery and authority
 
 There is no local release/0.4.x at intake. Duncan resolved the convention as
-release/<Major>.<Minor>.x, with .worktrees/release-0.4.x for this release. The release integration branch is
+`release/<Major>.<Minor>.x`, with .worktrees/release-0.4.x for this release. The release integration branch is
 release/0.4.x, created from origin/main edadb30f006e8c9b964368ea483151f689f70d87,
 which preserves Paul Schuegraf's merged contribution. Implement only on
 feature/ci-reuse off that branch in an isolated worktree. Main stays unchanged.
@@ -35,7 +35,7 @@ compiler/target/profile/flags and recipe inputs effective. No bespoke cache.
 
 The [practical source note](../project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/artifacts/sofie-ci-timing.md)
 is attributed evidence, not authority for another measurement programme or
-promised speedup. It relocates with Project04; Sofie installs it before dispatch.
+promised speedup. The note is now under Project 04.
 
 ## One useful arc
 

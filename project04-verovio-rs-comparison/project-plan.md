@@ -1,0 +1,37 @@
+# Project 04 · What can Verovioxide learn from verovio-rs?
+
+**Paused after initial intake.** Resume once [Project 03](../project03-ci-reuse/project-plan.md)
+has integrated the reviewed CI work into local `release/0.4.x`. This comparison blocks
+resuming [Project 02](../project02-library-hardening/project-plan.md) implementation.
+All work lives on planning. Preserve both products and their distinct goals.
+
+The first useful result is an independently checked diagnosis of the comparator.
+The final deliverable is a set of evidence-backed decisions for our own wrapper.
+[Comparison design](artifacts/comparison.md) · [Acceptance criteria](ledger.md).
+
+| Order | Deliverable and destination | Input |
+| --- | --- | --- |
+| [01 · Audit](arc01-comparative-audit/arc-plan.md) | Finish the relocated full audit, maps and witnesses here. | Integrated CI and an exact recheck of the paused source and native pins. |
+| [02 · Comparison and decisions](arc02-comparison-and-transfer/arc-plan.md) | Compare capabilities, quality and engineering practice. Integrate worthwhile recommendations into the owning Project 02 plans before resumption. | Independently verified audit, current hardening code and reviewed Verovio support commits. |
+
+The comparison concerns the wrapper and the upstream behaviour it consumes.
+It does not authorise changing the other project, taking its code or making a
+new Verovioxide promise for every difference. Use original engineering and
+credit relevant ideas. Additional CLI observations go to [Project 05](../project05-vvoxide-cli/project-plan.md).
+
+## Authority and handoff
+
+Duncan selected Autonomous Mode. Sol 6.1 High is CDC for planning and independent
+slice review. Luna 6 High is CC for execution and self-checks. Sofie oversees
+handoffs and independently verifies composition. Duncan retains final project
+acceptance and publication. The names record the requested configuration.
+Check branch and ownership at every handoff. Preserve prompts and provenance.
+Every authored commit carries both trailers in AGENTS.md. No pushes, tags,
+public issues, PRs, releases or registry writes under this plan.
+
+## Version history
+
+2026-12-29 · v1.0 · Duncan requested a standalone comparison. Moved Project 02
+Arc 02 Slice 13 into the first assignment with its original prompt, then added an explicit transfer
+step. The [pause record](arc01-comparative-audit/slice01-full-audit/artifacts/resume.md)
+records progress, evidence and the original identifiers.

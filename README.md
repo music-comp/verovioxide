@@ -1,28 +1,22 @@
-# Verovioxide planning · current routing
+# Verovioxide · 0.4.0 work order
 
-Updated 2026-12-29. Planning only; never merge this orphan branch into source.
-Read AGENTS.md and each owning plan/ledger before execution. All Project02–05
-plans must be installed before implementation. Duncan resolved the branch convention: release/<Major>.<Minor>.x, here
-release/0.4.x in .worktrees/release-0.4.x. No implementation/dispatch until all
-Project02–05 plans are installed and ownership is handed over.
-Main and every existing implementation/fork checkout remain protected.
+Planning lives on the orphan `planning` branch. Never merge it into the code.
+Read [AGENTS.md](AGENTS.md) and the owning plan and ledger at each handoff.
+[Project 01](project01-verovioxide/project-plan.md) is the historical import.
 
-| Project | Purpose and current route | Source/integration dependency |
+Duncan uses `release/<Major>.<Minor>.x`. The integration branch for this cycle
+is **`release/0.4.x`**, checked out at `.worktrees/release-0.4.x` and based on
+`origin/main` at `edadb30`. Preserve Paul Schuegraf's commit and credit.
+All four active projects are planned. Only the first step is ready to start.
+
+| Order | Project and current state | Result needed to advance |
 | --- | --- | --- |
-| [01 · Historical import](project01-verovioxide/project-plan.md) | Preserved prior records, no new authority | No execution |
-| [02 · Library hardening](project02-library-hardening/project-plan.md) | Existing accepted increments retained; S12 and release work paused, comparison moved out to Project04 | Resume only after reviewed CI is locally integrated, comparison completes and accepted recommendations are assessed/integrated; merge accepted library before CLI |
-| [03 · CI reuse](project03-ci-reuse/project-plan.md) | Practical ccache+rust-cache/source CI; first implementation project once all planning is installed | feature/ci-reuse off the chosen release branch rooted at exact origin/main edadb30; reviewed CI integrates first |
-| [04 · verovio-rs comparison](project04-verovio-rs-comparison/project-plan.md) | Independent full audit, moved from old P02S13; detailed plans/files installed by Sofie | After CI integration; diagnose immutable product, then disposition recommendations for P02 |
-| [05 · vvoxide CLI](project05-vvoxide-cli/project-plan.md) | CLI plus all examples/install/Make; detailed plan installed by Sofie | feature/vvoxide-cli from accepted library integration, then merge locally into release branch |
+| 1 | [03 · CI reuse](project03-ci-reuse/project-plan.md) · ready | Optimise bundled Linux builds, keep manual macOS and release checks. Review and merge `feature/ci-reuse` into `release/0.4.x`. |
+| 2 | [04 · verovio-rs comparison](project04-verovio-rs-comparison/project-plan.md) · paused | [Resume the audit](project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/artifacts/resume.md). Compare features, capabilities, quality and engineering. Integrate adopted recommendations into the Project 02 plans. |
+| 3 | [02 · Library](project02-library-hardening/project-plan.md) · paused before S12 integration | Reconcile CI and the fork, apply accepted improvements, add the supported Verovio version badge, complete the library gates and merge `hardening/0.4.0` into `release/0.4.x`. |
+| 4 | [05 · vvoxide](project05-vvoxide-cli/project-plan.md) · planned | Build the [CLI and migrate the examples](project05-vvoxide-cli/artifacts/commands.md). Review, verify installation and merge `feature/vvoxide-cli` into `release/0.4.x`. |
+| 5 | [02 · Release preparation](project02-library-hardening/arc03-local-release-preparation/arc-plan.md) · blocked | Resolve remaining blockers, bump, validate all four crates together and prepare release notes, assets, tag and publication instructions locally. |
 
-Do not create a literal 0.4.x branch. No branch was created by this planning
-pass. Preserve Paul Schuegraf's
-origin/main edadb30 contribution and credit throughout local integration.
-
-Project02 [Arc03](project02-library-hardening/arc03-local-release-preparation/arc-plan.md)
-waits for ALL projects/blockers and four crates on the integrated release branch.
-Only then local versions/packages/notes/assets/tag readiness/crates.io preparation
-advance. No push, remote workflow action, upload, tag creation or publication.
-Sofie owns installation of Project04/05; their links are routing targets pending
-that handoff, not acceptance or implementation authority. Native 6.5.0 badge
-consistency is Project02; CLI/examples/install/Make are Project05.
+Sofie coordinates the work and independent composition checks. Duncan retains
+final project acceptance and publication. Local integration does not authorise
+any remote push, issue, PR, tag, release, workflow dispatch or registry write.

@@ -4,7 +4,7 @@ Status: planned, not dispatched. Plan v1.0, 2026-12-29.
 
 After Slice01 independent acceptance, CDC supplies its exact accepted feature
 SHA and executable integration prompt. Under Duncan's explicit local merge
-authority, move only reviewed CI into literalrelease/0.4.x before any later project
+authority, move only reviewed CI into `release/0.4.x` before any later project
 implementation. Prefer fast-forward when ancestry permits; otherwise preserve
 both histories and independently review the concrete merge resolution. Never
 reset/force or touch main. No remote push/action trigger is included.

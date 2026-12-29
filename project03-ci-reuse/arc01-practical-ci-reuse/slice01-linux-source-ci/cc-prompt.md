@@ -78,7 +78,7 @@ release platform matrix/checks; no release trigger is run, no routine Windows
 job is added (none exists). Do not certify the old release recipe as fixed.
 
 Add least-permission workflow settings and concurrency that cancels superseded
-PR runs only. Route main, literalrelease/0.4.x and intended PRs correctly; branch names
+PR runs only. Route main, `release/0.4.x` and intended PRs correctly; branch names
 are not version bumps. Avoid unnecessary duplicate work across stable/beta/
 manual jobs while preserving each useful guarantee. Local names/private YAML
 layout are your discretion; explain justified alternatives inside this contract.

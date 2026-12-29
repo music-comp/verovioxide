@@ -40,3 +40,7 @@ resource or release changes. Keep all existing native fixes in the support line.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 |2026-12-29|cc-prompt.md|none|S10 accepted; minimal default-preserving capture opt-out can precede S12 integration|Ready for Sofie dispatch|
+
+CC proposed close on 2026-12-29. [Validation](artifacts/validation.md)
+and [six rows](ledger.md) record the support-only hook and its limits.
+[Close](closing-report.md) returns the work for independent CDC review.

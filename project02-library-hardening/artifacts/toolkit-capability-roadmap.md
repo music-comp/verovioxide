@@ -745,3 +745,9 @@ For 6.5, the following are particularly important source traces.
   S11 opens only the support-side default-preserving capture predicate; no
   upstream topic/default change. S12 later owns coherent Rust/FFI/provenance
   integration and all affected package/prebuilt verification.
+
+- 2026-12-29 · [S11 proposed](../arc02-library-remediation/slice11-safe-host-capture-hook/closing-report.md).
+  Support `8669506` provides the protected default-true capture predicate.
+  Native default and immutable opt-out controls pass on matching builds.
+  CDC review and support push remain pending. S12 owns safe Rust selection,
+  stream-guard removal, locale/FFI verification and native integration.

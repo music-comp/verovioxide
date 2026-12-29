@@ -230,3 +230,8 @@ binding-local policy work and Verovioxide integration remain pending.
   is support-only and preserves ordinary capture defaults. S12 is the later
   coherent source/bridge/FFI/producer/prebuilt integration, not authorized
   execution by this packet. Whole-arc composition remains open.
+
+S11 proposed on 2026-12-29. The support-only capture hook and its native
+default/opt-out/failure checks are recorded in [the S11 close](slice11-safe-host-capture-hook/closing-report.md).
+CDC review, authorized support push and S12 safe adapter integration remain
+pending. Arc02 composition and release preparation remain open.

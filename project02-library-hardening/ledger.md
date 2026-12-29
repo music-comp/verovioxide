@@ -45,3 +45,8 @@ separate develop topics 5355dc18/d35ab706; Sofie reports accepted push.
 These fixes are not yet in stock Verovioxide. S11 support-only capture enabler
 is open, default behavior preserved. S12 source/header/FFI/producer/prebuilt
 integration and higher-scale rows remain pending; no Arc02/release acceptance.
+
+S11 proposed on 2026-12-29. The support-only capture hook and its native
+default/opt-out/failure checks are recorded in [the S11 close](arc02-library-remediation/slice11-safe-host-capture-hook/closing-report.md).
+CDC review, authorized support push and S12 safe adapter integration remain
+pending. Arc02 composition and release preparation remain open.

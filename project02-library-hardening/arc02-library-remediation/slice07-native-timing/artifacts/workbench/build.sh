@@ -30,6 +30,7 @@ for pair in support topic; do
    cmake --build "$build" --parallel "${JOBS:-4}"
    cp "$build/libverovio.dylib" "$out/$pair-fixed-lib/libverovio.dylib"
    clang++ -std=c++20 -mmacosx-version-min=13.3 \
+      -DBROTLI_STATIC -DDEBUG -DNO_DARMS_SUPPORT -DNO_RUNTIME \
       -I "$src/include" -I "$src/include/vrv" -I "$src/include/hum" \
       -I "$src/libmei/dist" -I "$src/libmei/addons" -I "$src/external/json" \
       -I "$src/external/pugixml/src" -I "$src/external/midifile/include" \

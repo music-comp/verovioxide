@@ -85,6 +85,7 @@ cmake -S cmake -B "$WORK/build" -DBUILD_AS_LIBRARY=ON \
    -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3
 cmake --build "$WORK/build" --parallel 4
 clang++ -std=c++20 -mmacosx-version-min=13.3 \
+   -DBROTLI_STATIC -DDEBUG -DNO_DARMS_SUPPORT -DNO_RUNTIME \
    -I "$PWD/include" -I "$PWD/include/vrv" -I "$PWD/include/hum" \
    -I "$PWD/libmei/dist" -I "$PWD/libmei/addons" -I "$PWD/external/json" \
    -I "$PWD/external/pugixml/src" -I "$PWD/external/midifile/include" \

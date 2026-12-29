@@ -95,3 +95,12 @@ The checked-in workbench build script was also run end to end from fresh
 archives for both bases. All four regenerated JSON files were identical
 to the recorded files. Both changed-line clang-format dry runs and the
 driver formatting check passed.
+
+Driver ABI parity was checked after the initial reproduction. CMake's
+macOS CXX_DEFINES includes BROTLI_STATIC, DEBUG, NO_DARMS_SUPPORT and
+NO_RUNTIME. The last changes Toolkit's class layout. The driver and
+reproduction commands now use those definitions. PUGIXML_CHARCONV_FLOAT
+is enabled only for non-Apple CMake builds and is absent here. Both drivers
+were recompiled against the matching headers, and all 96 cases and 48
+before/after smoke comparisons passed again. All four JSON outputs match
+the recorded files exactly.

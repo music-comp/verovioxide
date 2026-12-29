@@ -67,7 +67,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 and S2 accepted; S3 caller contracts open at integrated dc50036 / native 5.7; bridge/engine migration not dispatched |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 and S2 accepted; S3 caller contracts proposed at ff76903 / native 5.7, awaiting CDC; bridge/engine migration not dispatched |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -222,3 +222,7 @@ ready; the holds above apply to their named work, not every unrelated fix.
   at integrated dc50036 with unchanged5.7 native. Attribution correction:
   caller-first sequencing is Sofie's decision under Duncan's existing authority.
   No new direct Operator instruction or bridge/native approval is claimed.
+
+- 2026-12-28 · v1.9 · CC proposed [S3 caller contracts](arc02-library-remediation/slice03-caller-contract-hardening/closing-report.md)
+  at `ff76903` with native 5.7 unchanged. CDC independently reviews the
+  eight rows. Bridge/6.5 migration and held native decisions remain open.

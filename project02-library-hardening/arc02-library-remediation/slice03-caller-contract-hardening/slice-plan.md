@@ -1,6 +1,6 @@
 # Slice03 · caller-contract hardening
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: proposed done, awaiting CDC review. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
 Sofie sequences this coherent independent caller increment under Duncan's
 existing full Project 02 authority, before bridge/engine migration. No new
 Operator sequencing decision or bridge/overlay approval is inferred.
@@ -51,3 +51,11 @@ native policy. No dependent bridge choice is left to CC.
 Five corrective iterations maximum; preserve issued assignments and original
 evidence. Return source/planning pins, scoped commits and proposed close via
 Sofie, releasing ownership for independent CDC verification.
+
+## Proposed close · v1.1
+
+Source `ff76903` retains native 5.7.0 `7135340` and Paul’s original
+ancestry. The [validation](artifacts/validation.md) records the eight
+proposed dispositions, real file and XML witnesses, exact gates and limits.
+The [closing report](closing-report.md) hands the candidate to CDC for
+independent verification. No bridge or native policy is selected here.

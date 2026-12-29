@@ -14,3 +14,9 @@
 Transfer evidence · [T01/T03/T04/T05](../../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
 Existing rows 01–08 remain open. T01 reinforces rows 01–05, T03 rows 04/05,
 T04 rows 06–08 and T05 rows 05/07/08. No implementation acceptance is implied.
+
+Current continuation01 · 2026-12-29: all eight rows stay open. Row07 additionally
+reconciles accepted Project03 CI through a history-preserving local merge and
+retains fresh1.85/manual/release/cache/inventory/feature gates; row08 records both
+merge parents, T01–T07 consumption, badge and inherited warning limits. No criterion
+or earlier native/ABI/raw/safe guarantee is dropped. [Assignment](cc-prompt-iteration01.md).

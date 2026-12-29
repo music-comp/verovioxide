@@ -1,12 +1,13 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Both arcs verified · Duncan’s acceptance pending.**
-[Engineering verdict and transfer](closing-report.md) · [Retrospective](cdc-retrospective.md).
-The library and CLI implementation remain paused.
+**Accepted by Duncan · 2026-12-29 · planning df296c55.**
+[Operator acceptance](closing-report.md#operator-acceptance-and-resumption--2026-12-29)
+records the exact accepted scope and retained limitations. Project02 is resumed
+in Autonomous Mode; S12 reconciliation/integration is next, not CLI execution.
 
 **Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
-at bdb2176 on local `release/0.4.x`. This comparison blocks
-resuming [Project 02](../project02-library-hardening/project-plan.md) implementation.
+at bdb2176 on local `release/0.4.x`. The comparison prerequisite for
+[Project02](../project02-library-hardening/project-plan.md) is satisfied.
 All work lives on planning. Preserve both products and their distinct goals.
 
 The first useful result is an independently checked diagnosis of the comparator.
@@ -58,3 +59,6 @@ the S12 resumption handoff.
 2026-12-29 · v1.5 · Arc02 Slice01 independently accepted against ace1636, with
 source/provider and firm synthesis-exclusion clarifications. Arc/project close
 assemblies and retrospectives ready; Sofie composition and Duncan acceptance pending.
+
+2026-12-29 · v1.6 · Duncan accepted reviewed df296c55 and resumed Project02;
+record current acceptance/routing without expanding technical evidence or external authority.

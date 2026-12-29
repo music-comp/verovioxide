@@ -10,7 +10,7 @@ has not been merged or released.
 | --- | --- |
 | **Implemented** | [Direct Toolkit calls](#bridge-choice), owned results, category help, MusicXML export, MIDI JSON, runtime font registration, checked options and the existing raw C API. [Delivered capabilities and tests](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map) |
 | **Verified locally** | [Packages and features](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilt libraries](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). The current test counts are 521 workspace and 513 prebuilt. Rust line coverage is 96.19% with sys and native code excluded. |
-| **Fork ready; Rust integration paused** | [S7 timing](../arc02-library-remediation/slice07-native-timing/cdc-verification.md), [S10 Humdrum/writes](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md) and [S11 capture hook](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md) are accepted; Sofie verified support 86695068 pushed. Verovioxide still uses stock 6.5. [S12](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) is paused for CI examination and [S13 comparative diagnosis](../../project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/slice-plan.md); Project03 CI integrates first, Project04 audit completes next, then recommendations are assessed/integrated before P02 resumes. No out-of-order execution. |
+| **Fork ready; Rust integration resumed** | [S7 timing](../arc02-library-remediation/slice07-native-timing/cdc-verification.md), [S10 Humdrum/writes](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md) and [S11 capture hook](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md) are accepted; Sofie verified support 86695068 pushed. Verovioxide still uses stock 6.5. [S12 continuation01](../arc02-library-remediation/slice12-fork-and-ffi-integration/cc-prompt-iteration01.md) is active after Project04 acceptance at df296c55 and Duncan’s resumption. First reconcile Project03 CI history, then integrate the fork/FFI and current proof; no completed Rust integration is claimed. |
 | **Waiting for integrated verification** | Repeat the affected checks, complete the library review, wait for all projects/blockers and four crates on release/0.4.x, then bump the integrated crates to0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
 | **Future proposals** | [Score traversal, structured edits, drawing devices, callbacks and wider engine access](#medium-and-longer-term), more typed options and [weekly upstream monitoring](#freshness-and-published-claims). |
 
@@ -200,8 +200,8 @@ does not authorize remote assets or remove final policy-dependent checks.
 | S7 | [Timing accepted in fork](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) | Fork and safe-host requirements are decided. S10 native bugs are accepted; S11 enabler is accepted; S12 integration is open. |
 | S8–S9 | [Packages](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilts](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md) implemented | These checks were independent of S7. They must run again against any changed native build. |
 | S10–S11 | [S10 accepted](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md); [S11 accepted](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md) | Native bugs are fixed in the fork. The support-only capture hook preserves ordinary raw/upstream defaults; safe Rust integration is assigned in S12. |
-| S12 | [Paused](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) | Genuine safe-host behavior, all Rust-facing exception barriers and accepted fork/core/header/fallback/local-prebuilt identity, with current consumer gates. |
-| S13 | [Relocated to Project04; paused](../../project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/slice-plan.md) | Project04 owns the full immutable audit after Project03 CI. Sofie installs/moves its plan; no parallel P02 audit starts. |
+| S12 | [Active continuation01](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) | Genuine safe-host behavior, all Rust-facing exception barriers and accepted fork/core/header/fallback/local-prebuilt identity, with current consumer gates. |
+| S13 | [Project04 accepted](../../project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/slice-plan.md) | Project04 completed the immutable audit and transfer; Duncan accepted df296c55. No parallel P02 audit starts. |
 | Release preparation | Waiting on Project03/04, accepted P02 library integration, Project05 CLI and all blockers | Prepare 0.4.0 versions, package validation, notes and release instructions. The dry run used the existing 0.3.0 versions. |
 
 ## Medium and longer term
@@ -786,3 +786,11 @@ this is a firm product boundary, not deferred work for a later release.
 Native MIDI export and event interpretation remain supported. Live MIDI ports
 are a separate unapproved capability. Typed playback/metadata and PDF require
 a concrete future decision. Existing longer-term Toolkit parity remains staged.
+
+## Resumed S12 · 2026-12-29
+
+Duncan accepted Project04 and resumed Project02 Autonomous Mode. Stage the
+history-preserving CI reconciliation before the coherent producer/FFI changes.
+Current intake remains ae19c51/tracked7b6b58d/working866 unstaged; release stays
+bdb2176. All original25+D01, T01–T07, safe-host/raw/exception and warning/ABI
+limits remain. S14 follows; synthesis stays excluded and P05/release stay later.

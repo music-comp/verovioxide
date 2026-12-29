@@ -8,14 +8,14 @@ Duncan uses `release/<Major>.<Minor>.x`. The integration branch for this cycle
 is **`release/0.4.x`**, checked out at `.worktrees/release-0.4.x` and based on
 `origin/main` at `edadb30`. Preserve Paul Schuegraf's commit and credit.
 Duncan accepted Project 03 on 2026-12-29 at local release bdb2176 after
-independent composition c9e04ec. Project 04 examines capabilities, API
-contracts and code organisation. Project 02 implementation remains paused.
+independent composition c9e04ec. Duncan accepted Project04 at df296c55 after
+independent composition and resumed Project02 in Autonomous Mode.
 
 | Order | Project and current state | Result needed to advance |
 | --- | --- | --- |
 | 1 | [03 · CI reuse](project03-ci-reuse/project-plan.md) · accepted 2026-12-29 | [Accepted local CI scope and limits](project03-ci-reuse/closing-report.md#operator-acceptance), exact source bdb2176; no publication. |
-| 2 | [04 · verovio-rs comparison](project04-verovio-rs-comparison/project-plan.md) · awaiting Duncan’s acceptance | [Engineering verdict and transfer](project04-verovio-rs-comparison/closing-report.md). Both arcs verified. Implementation remains paused. |
-| 3 | [02 · Library](project02-library-hardening/project-plan.md) · paused before S12 integration | Reconcile CI and the fork, apply accepted improvements, add the supported Verovio version badge, complete the library gates and merge `hardening/0.4.0` into `release/0.4.x`. |
+| 2 | [04 · verovio-rs comparison](project04-verovio-rs-comparison/project-plan.md) · accepted 2026-12-29 | [Accepted verdict and transfer](project04-verovio-rs-comparison/closing-report.md#operator-acceptance-and-resumption--2026-12-29), planning df296c55; runtime limitations preserved. |
+| 3 | [02 · Library](project02-library-hardening/project-plan.md) · active S12 | [Staged continuation01](project02-library-hardening/arc02-library-remediation/slice12-fork-and-ffi-integration/cc-prompt-iteration01.md): preserve CI/hardening histories, then integrate fork/FFI, badge and current gates. S14 follows; accepted library integrates before P05. |
 | 4 | [05 · vvoxide](project05-vvoxide-cli/project-plan.md) · planned | Build the [CLI and migrate the examples](project05-vvoxide-cli/artifacts/commands.md). Review, verify installation and merge `feature/vvoxide-cli` into `release/0.4.x`. |
 | 5 | [02 · Release preparation](project02-library-hardening/arc03-local-release-preparation/arc-plan.md) · blocked | Resolve remaining blockers, bump, validate all four crates together and prepare release notes, assets, tag and publication instructions locally. |
 

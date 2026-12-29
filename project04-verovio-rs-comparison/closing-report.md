@@ -86,3 +86,17 @@ deliver Slice 14 and complete the library gates before merging locally into
 `release/0.4.x`. Project 05 follows. Four-crate release preparation comes
 last. No implementation, tag, publication or remote change follows from
 this planning record alone.
+
+## Operator acceptance and resumption · 2026-12-29
+
+Duncan explicitly accepted Project04 as reviewed at planning
+df296c55a7f43c063b062d5836e0f25f6a1bdbf7 and resumed Project02 in Autonomous
+Mode, relayed by Sofie. All three project criteria and the bounded source/data/
+comparison scope above are accepted. This supersedes the earlier pending and
+paused handoff statements. It does not turn the rejected checks or retained
+runtime/ABI limits into passes, authorise synthesis, or accept implementation.
+
+The next authorised work is staged S12: reconcile accepted Project03 CI into
+hardening with both histories preserved, then actual fork/FFI integration and
+current-candidate checks. S14 follows; P05 waits for accepted library integration.
+Source versions, release/tag/publication and external-action boundaries remain.

@@ -9,4 +9,4 @@ The independent audit is complete. Record the exact revision, evidence path, obs
 | P04-03 | Every recommendation has a recorded destination or reason for deferral | Trace each accepted 0.4 change to a Project 02 requirement, owner, test and release gate. Confirm the handoff before resuming S12. | correctness-grade | Duncan · 2026-12-29 | done | [Independent composition](closing-report.md) | Sofie verified 1237588. |
 
 The [comparison and transfer](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
-passed independent composition. Duncan’s acceptance is pending. Implementation stays paused.
+passed independent composition. Duncan accepted reviewed df296c55 on 2026-12-29; [acceptance and resumption](closing-report.md#operator-acceptance-and-resumption--2026-12-29). Project02 S12 resumes under its own scope; CLI/release/external boundaries remain.

@@ -46,3 +46,9 @@ do not inherit success from this project. Keep direct transport/interpretation
 owners explicit and show new API versus planned API in docs. These are local
 review recommendations, not extra product scope or a new framework requirement.
 No skill or framework amendment is proposed from this small project alone.
+
+## Acceptance follow-through · 2026-12-29
+
+Duncan accepted df296c55 and resumed Project02. The planning transfer now has
+its intended consumer in S12/S14; code outcomes remain unverified until their
+own implementation/review. Prior composition/acceptance-pending prose is historical.

@@ -1,8 +1,9 @@
 # Slice12 · fork producer and contained Rust FFI integration
 
-Status: paused by Duncan for CI examination and a separate comparative audit.
-Plan v1.1, 2026-12-29. The issued prompt is preserved; no integration/build
-resumption is authorized by S13.
+Status: active, resumed by Duncan after Project04 acceptance at df296c55.
+Plan v1.2 · 2026-12-29. [Continuation01](cc-prompt-iteration01.md) governs current
+CI reconciliation then actual fork/FFI integration. The original issued prompt
+and past pause records below remain preserved as history.
 
 Deliver the accepted fork fixes to actual Rust callers, preserve host stderr
 and locale in safe Rust, and contain C++ exceptions across every Rust-facing
@@ -69,3 +70,17 @@ host stderr/locale and exception limits. Reconcile Project03 CI without
 overwriting the unstaged native checkout. No new policy editor, geometry or
 synthesis API. S12 remains paused pending independent P04 composition and
 explicit resumption handoff; the issued prompt is unchanged.
+
+## Current resumption · 2026-12-29
+
+Duncan accepted Project04 and resumed full Project02 Autonomous Mode. Execute
+one staged continuation: first a two-parent bdb2176 → hardening merge preserving
+all newer checks and unstaged native866; then source/header/producer and binding
+integration before runtime gates. No separate CI acceptance is invented for the
+mixed intermediate state. Both histories, Paul, required engine badge and
+inherited package/native-warning limits remain. S14 follows; synthesis stays
+excluded and P05 waits for reviewed library integration.
+
+| Date | Prompt | Predecessor | Reason | Disposition |
+| --- | --- | --- | --- | --- |
+| 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | P03/P04 accepted, Duncan resumed P02; integrate CI history before coherent fork/FFI validation | Ready for Sofie dispatch |

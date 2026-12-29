@@ -49,15 +49,17 @@ focused bug fixes, while Verovioxide still uses stock 7b6b58d.
 is independently accepted on support 86695068 after fresh matching-header native
 checks. Sofie reports its push verified, develop unchanged. Defaults remain
 unchanged; no upstream topic was added. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md)
-is paused under the ordered cross-project route. [Project03 CI](../project03-ci-reuse/project-plan.md)
+is resumed by Duncan after [Project04 acceptance](../project04-verovio-rs-comparison/closing-report.md#operator-acceptance-and-resumption--2026-12-29). [Project03 CI](../project03-ci-reuse/project-plan.md)
 was accepted at bdb2176 on local release/0.4.x. [Project 04](../project04-verovio-rs-comparison/project-plan.md)
-owns the relocated S13 audit. Complete the comparison and transfer before resumption.
+owns the relocated S13 audit and accepted comparison/transfer.
+Current [S12 continuation01](arc02-library-remediation/slice12-fork-and-ffi-integration/cc-prompt-iteration01.md)
+first reconciles CI history, then integrates the fork and contained FFI.
 
 Duncan approved [optional midly support](arc02-library-remediation/slice14-optional-midly/slice-plan.md)
 for 0.4.0. Deliver S14 after S12 and before library integration. Implementation
 is pending. Ordinary MIDI exports remain available without the feature.
 
-On resumption, reconcile CI with hardening's newer workflows without overwriting
+For the resumed increment, reconcile CI with hardening's newer workflows without overwriting
 its unstaged detached 866 gitlink. Retain deliberate 1.85/fresh-resolution and
 native/header/package/prebuilt gates. Deliver S12 and every remaining root plus
 P02-D01, independently accept Arc02, then merge reviewed library implementation
@@ -428,3 +430,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   export and optional midly interpretation remain in scope. P04 comparison
   review/composition and the resumption handoff remain pending. Preserve the
   25 roots plus P02-D01, native/FFI limits, Paul’s credit and 6.5 badge TODO.
+
+- 2026-12-29 · v1.5 · Duncan accepted Project04 at df296c55 and explicitly resumed
+  Project02 Autonomous Mode. S12 continuation01 merges accepted CI history from
+  release bdb2176 into hardening ae19c51 first, preserving unstaged native866,
+  then integrates actual fork/FFI/provenance and current gates. S14 follows;
+  synthesis is excluded, P05/release remain later, external boundaries unchanged.

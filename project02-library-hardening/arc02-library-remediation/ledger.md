@@ -54,3 +54,7 @@ pending. Arc02 composition and release preparation remain open.
 Project04 transfer · [comparison T01–T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
 T01/T03/T05 reinforce rows 02/03, T04 rows 04/05 and T02 row 06.
 All existing open rows retain their scope and independent gates.
+
+Current resumption · 2026-12-29: Project04 accepted df296c55; S12 is active
+under [continuation01](slice12-fork-and-ffi-integration/cc-prompt-iteration01.md).
+Historical pending/pause notes above retain their dates; no row is closed here.

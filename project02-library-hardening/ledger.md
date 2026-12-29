@@ -1,7 +1,9 @@
 # Project 02 · acceptance and composition ledger
 
-Project 03 accepted at bdb2176. Project 04 owns former S13 and is active.
-Keep S12 paused until comparison transfer. Preserve the unstaged native pin.
+Project03 is accepted at bdb2176; Duncan accepted Project04 at df296c55 and
+resumed Project02. [S12 continuation01](arc02-library-remediation/slice12-fork-and-ffi-integration/cc-prompt-iteration01.md)
+first reconciles CI then integrates fork/FFI. Preserve the unstaged native pin
+until its intentional S12 update.
 The approved MIDI feature is tracked in P02-P07. Library integration precedes
 Project 05. Arc 03 waits for all blockers and four crates.
 
@@ -61,3 +63,7 @@ Project04 transfer · [comparison T01–T07](../project04-verovio-rs-comparison/
 T01/T03/T05 reinforce P02-P02/P03, T04 P02-P04/P05, T02 P02-P07.
 No project row is closed by this planning update. P02-P06 publication hold
 remains unchanged.
+
+Resumption · 2026-12-29: Operator acceptance of P04 satisfies the comparison
+prerequisite. All implementation/composition rows retain their prior status;
+no source or native integration is claimed by this planning handoff.

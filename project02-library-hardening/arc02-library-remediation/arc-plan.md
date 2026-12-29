@@ -26,9 +26,9 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
 | [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Closed; CDC accepted ca6faa1 after correction01 |
-| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | CC proposed at 8de13a6 / stock 7b6b58d; CDC review pending; no CXX or engine patches |
-| [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | CC proposed at a6969c4 / stock 7b6b58d; CDC review pending; no native-safety claim |
-| 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | Detail against actual residual work |
+| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted8de13a6 / stock7b6b58d; no engine patches |
+| [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted2264938 after correction01; no native-safety claim |
+| 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
 | 07 · Native ownership and failure | C01/C02/C04/C05, P02-D01 timing and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
 | 08 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | No release-ready claim while material obligations remain |
 
@@ -130,3 +130,21 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   effective-route locale containment awaits Operator policy review.
 
 - 2026-12-29 · v1.11 · S5 correction01 proposed at `2264938` / stock `7b6b58d`. Restores typed JSON and forwarding compatibility. 518 tests, 96.19% included coverage. CDC recheck pending.
+
+- 2026-12-29 · S5 correction01 accepted at2264938:518 stable/1.85 tests,
+  4994/5192=96.19% included lines; supported typed JSON/legacy forwarding
+  restored. [CDC verification](slice05-direct-toolkit-safe-bindings/cdc-verification.md).
+  Native/global/rawIO and P02-D01 remain open. No separate S6 residual;
+  independent delivery follows as S8a, then S8b local prebuilt contract.
+
+S6 disposition at S5 acceptance: R05 supported aliases/canonical keys, native
+readback/Paul pagination and checked-versus-forwarded JSON are delivered in S5;
+R08 loaded-state/owned queries and R12 escaped ordered JSON are delivered and
+rerun through S3–S5, with genuine default timing retained under S7/P02-D01.
+R11 exact bundled resources and six runtime routes/geometry are delivered in
+S4–S5. R07 bounded/decoded PNG and file/range failures remain delivered S3
+contracts and rerun in S5. R10 current518 tests/96.19% floor is delivered.
+Remaining feature all-target composition, package fixture consistency, fresh
+dependency resolution and release-facing quality/docs belong to S8a below.
+This closes the S6 caller increment by actual delivered work, not by waiving
+native or delivery obligations. S7 native roots remain open.

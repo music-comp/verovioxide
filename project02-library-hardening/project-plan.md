@@ -258,3 +258,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   effective-route locale containment awaits Operator policy review.
 
 - 2026-12-29 · v1.13 · [S5 correction01](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/closing-report.md) proposed at `2264938`, stock `7b6b58d`. 518 tests and 96.19% included coverage. Native policy and release work remain open.
+
+- 2026-12-29 · [S5 accepted](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
+  at2264938/stock7b6b58d after compatibility correction:518 stable/1.85 tests,
+  96.19% included lines. All69+3/16 and25+P02-D01 accounted. No native-policy
+  or release acceptance. S6 has no distinct caller residual; feature/package/
+  quality follow-through moves to independent S8a, prebuilt contract to S8b.

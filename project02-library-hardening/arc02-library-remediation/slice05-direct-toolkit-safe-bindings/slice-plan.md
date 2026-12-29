@@ -1,6 +1,6 @@
 # Slice05 · direct Toolkit safe bindings
 
-Status: correction01 open; CDC did not accept a6969c4. Plan v1.0, 2026-12-28. Current assignment cc-prompt.md.
+Status: closed; CDC accepted correction01 at2264938. Plan v1.0, 2026-12-28. Current assignment cc-prompt.md.
 Deliver the safe Rust facade through direct stock vrv::Toolkit CXX+narrow
 adapters, preserving supported APIs/Send/!Sync/receiver and resource lifetime,
 and adding ordinary 6.5 capabilities. Raw 73 C compatibility remains independent.
@@ -55,3 +55,9 @@ CC proposes `a6969c4aef457c50250883c7aea216f7c7801c37` with stock `7b6b58d`. See
   direction pending Duncan's policy review, not new Operator policy approval.
 
 Correction01 proposed at `2264938` / stock `7b6b58d`. CDC recheck pending.
+
+- 2026-12-29 · CDC accepted correction01 at2264938, all eight rows.
+  Independent stable/1.85 gates pass518 tests and actual report96.19%.
+  See [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+  No separate S6 implementation residual; feature/delivery follow-through S8a,
+  native S7 and final prebuilt S8b obligations remain explicit.

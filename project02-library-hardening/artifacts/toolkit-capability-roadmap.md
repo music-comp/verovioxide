@@ -22,7 +22,7 @@ obsolete font flags have removal authority.
 
 ## Evidence and boundaries
 
-Current Rust source `hardening/0.4.0` at
+S2 historical Rust baseline `hardening/0.4.0` at
 `dc50036ee974cc348f47eebb617b58900e6bddeb`, native gitlink
 `7135340c3cbcdf3980e1c11c5311dab59fc17094` (5.7.0). Stock target
 6.5.0 is commit `7b6b58d8201a1f42245a09f20c024806bd9ae6ec`, archive
@@ -73,12 +73,18 @@ explicit-mode test is not a correct-default proof. Preserve defaults and both
 witnesses; native policy/Operator must resolve repair. This is beyond the 25
 original roots and must remain in upgrade/composition accounting.
 
-S5 proposes direct safe Toolkit bindings at `a6969c4` with stock 6.5.
-The [current route map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md)
-records all 69+3 documented declarations and 16 nodoc treatments, including
-the safe locale restriction and shared Humdrum limitation. These routes do
-not establish all native semantics or release completeness. P02-D01 and
-native policy remain open pending independent review.
+S5 is independently accepted at2264938 on stock6.5 after correction01.
+The [current route/witness map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md)
+and [CDC review](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
+record69+3 documented routes and16 nodoc treatments. Supported typed JSON and
+legacy forwarding forms are preserved; new checked setter is distinct.
+518 stable/1.85 tests and96.19% included lines do not establish native soundness.
+C01/C02/C04/C05/rawC03 and P02-D01 remain open. Safe locale containment is
+Sofie's provisional engineering direction pending Duncan's policy review.
+Feature/package/CI/docs and freshness checks follow in S8a; local prebuilt
+identity/consumer contract follows in S8b. Final assets await actual native policy.
+The declaration table below is explicitly the historical S2 baseline; use the
+linked current map for delivered routes.
 
 ## Public declaration inventory
 

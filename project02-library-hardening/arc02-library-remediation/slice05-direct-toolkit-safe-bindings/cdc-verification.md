@@ -102,3 +102,71 @@ Retain CC's original record and unaffected exact-pin evidence. Logs:
  /private/tmp/p02-cdc-s5-{lint,test,cov,build}.log.
 S6/S8 assignment follows accepted correction; S7 native policy remains held.
 No source/submodule/release/ref/remote change occurred.
+
+## Correction01 final review · 2026-12-29 · accepted
+
+Sol independently reviewed source2264938c56de2781fbbb7fc5a1a56b5f9f471706,
+planning45a5cc5e3ff6b33fff2dd55784b72775dcc6b36b and preserved iteration01.
+**All eight rows accepted. S05-F01 and S05-F02 closed.** Clean stock native
+7b6b58d8201a1f42245a09f20c024806bd9ae6ec remains unchanged.
+
+The three-path correction restores permissive Deserialize/from_json and both
+old supported aliases while emitting native canonical keys. All four chosen
+unsupported fields/builders remain removed. mdivXPathQuery is unchanged.
+render_data forwards accepted native coercions/ignored keys but first checks
+effective locale requests and double-to-i32 representability using finite,
+truncated values. Stock SetOptions/OptionInt/scale/xmlIdSeed paths were traced.
+The guard does not impose strict typed ranges on this legacy forwarder.
+New set_options_json remains strict. redo_layout forwards empty/ignored/
+malformed payloads through stock resetCache handling with NUL checking;
+no SetOptions or locale mutation is performed by that route. MIGRATION now
+describes the actual safe fonts, aliases and provisional containment.
+
+Independent make lint, make test, cargo+1.85.0 check/test --workspace --locked
+all pass at this pin: **433 runtime =327+89+5+8+2+1+1, plus85 doctests =518**.
+The isolated child is not counted twice. The same external probe rebuilt
+against the corrected candidate at /private/tmp/p02-cdc-s5-c1-preserve shows
+both old aliases read/canonicalize, unknown typed keys remain readable,
+mdiv spelling survives, scale80.0/ignored-key rendering succeeds and both
+previously rejected layout payloads succeed. Current tests additionally
+exercise exponent/coercion forms, no-mutation rejection of huge numbers and
+locale requests, and actual resetCache-dependent geometry rather than only
+successful calls. No unsafe huge cast was executed in native code.
+
+The actual correction profiles independently report **4994/5192=96.19%**,
+198 missed; toolkit95.97%. CC generated these profiles; CDC inspected rather
+than reran instrumentation. Sys/native remain excluded/uninstrumented.
+Independent logs use /private/tmp/p02-cdc-s5-c1-{lint,test,msrv-check,msrv-test,
+build,cov}.log. Source diff check, both source trailers, clean source/native
+and exact three-path scope verified. Correction-owned package bytes/consumer
+and affected feature checks remain explicitly CC-attributed. Prior native/
+bridge cross evidence applies to unchanged inputs at its original pin;
+Sofie is separately rechecking final-source cross comparisons.
+
+| Row | Final disposition and evidence applicability |
+| --- | --- |
+| 01 | Done. Native/bridge/build/raw files unchanged from reviewed candidate; direct route/symbol reasoning retained, raw ABI/output tests rerun on current stable and1.85. |
+| 02 | Done. Ownership/receivers/lifetime code unchanged; current thread/lifetime/partial-init/copy/caller tests pass on both toolchains. |
+| 03 | Done. Exception/fallback/poison code unchanged; current isolated throw and sticky/try/sentinel tests pass with original genuine limits. |
+| 04 | Done. Locking/TLS/Send reasoning unchanged and current transfer/competing/reentry/!Sync witnesses pass. No new raw/foreign cooperation claim. |
+| 05 | Done. Current output/edit/category/font/query tests pass; corrected legacy forward/layout forms independently observed. |
+| 06 | Done. Both old readers, aliases/canonical emission/native state and forwarded numeric/ignored forms restored; strict setter remains distinct and removals authorized. |
+| 07 | Done. Current518 stable/1.85 tests and check/lint reproduced,96.19% report derived. Package/features/cross checks remain accurately attributed; release composition remains S8. |
+| 08 | Done. Eight rows,69+3/16 and25+P02-D01 retained; migration updated, source scope/trailers/clean stock checked and preserved correction record closed. |
+
+S5 acceptance is safe binding/capability scope, not native soundness or release
+acceptance. C01/C02/C04/C05/rawC03 and P02-D01 remain open. Sofie's provisional
+locale containment still awaits Duncan's policy review. No distinct remaining
+caller increment justifies S6; feature/package/quality follow-through transfers
+explicitly to independent S8a. Final prebuilt contract S8b and native policy
+S7 remain separate, with final policy-dependent assets held.
+
+Sofie subsequently supplied final-source2264938 independent reruns at
+/private/tmp/verovioxide-p02-cross.PIRjQV/{s5-mUzCSg,goldrun-mslkaT}:
+aarch64/x86_64 Linux example/all-test binary links (not execution), mac13.3
+Rust1.85 outside consumer,19/19 byte-identical stock outputs, permissive typed
+reader on full native defaults and217/217 individual default reapplications.
+Gootville/Leland/Petaluma byte/base64/file routes matched within each family
+and had distinct E0A4 paths across families, with embedded TextComparison alias.
+These are Sofie-attributed results, not CDC executions; final-pin applicability
+now supersedes the interim-only limitation for these specific checks.

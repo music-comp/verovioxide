@@ -1,8 +1,9 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Arc 01 accepted.** [Independent composition](arc01-comparative-audit/closing-report.md)
-supports [Arc 02 comparison and transfer](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/slice-plan.md).
-Only planning work is active.
+**Arc01 accepted; Arc02 slice accepted; project composition/acceptance pending.**
+[Project closing assembly](closing-report.md) and [retrospective](cdc-retrospective.md)
+are ready for Sofie and Duncan. Only planning closure is active. P02/P05 remain
+paused; no implementation follows from the records alone.
 
 **Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
 at bdb2176 on local `release/0.4.x`. This comparison blocks
@@ -54,3 +55,7 @@ Arc02 comparison/plan-transfer slice, preserving existing policy and independent
 maps the accepted audit into existing P02/P05 plans. Duncan excludes synthesis
 output from the library and CLI. Independent review and composition precede
 the S12 resumption handoff.
+
+2026-12-29 · v1.5 · Arc02 Slice01 independently accepted against ace1636, with
+source/provider and firm synthesis-exclusion clarifications. Arc/project close
+assemblies and retrospectives ready; Sofie composition and Duncan acceptance pending.

@@ -11,3 +11,7 @@ The independent audit is complete. Record the exact revision, evidence path, obs
 Arc02 comparison/transfer is proposed in [Slice01](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
 P04-02/03 remain open for independent comparison and transfer acceptance.
 No higher-scale closure or implementation resumption is claimed.
+
+Arc02 Slice01 is independently accepted on six rows. [Project assembly](closing-report.md)
+awaits Sofie’s composition and Duncan’s acceptance. P04-02/03 remain open;
+P02/P05 resumption is not activated.

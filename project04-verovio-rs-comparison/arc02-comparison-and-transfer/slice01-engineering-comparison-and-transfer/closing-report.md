@@ -51,3 +51,15 @@ and S14, and obtains independent Arc02 acceptance before local library merge
 to release/0.4.x. P05 follows with all CLI examples and installation checks.
 Arc03 waits for the four-crate integrated candidate and all blockers.
 Publication remains Duncan’s separate decision. No acceptance is self-issued.
+
+## CDC acceptance · 2026-12-29
+
+Sol accepted all six rows after source/plan inspection against ace1636; see
+[verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+The matrix was editorially corrected for omitted Humdrum helpers versus native
+state reachability, native base64 versus Rust bytes, actual query signature and
+bounded PDF observations. S14 stays planned. Firm synthesis exclusion is
+consistent in current P04/P02/P05 policy artifacts. No native execution or code
+repair occurred. [Arc02 assembly](../closing-report.md) and
+[project assembly](../../closing-report.md) await independent composition and
+Duncan's acceptance. No implementation is activated.

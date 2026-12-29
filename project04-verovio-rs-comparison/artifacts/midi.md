@@ -7,6 +7,14 @@ Cargo-gated dependency. [Project 02 Slice 14](../../project02-library-hardening/
 owns the 0.4.0 work. This supersedes the tests-only proposal. Duncan confirmed native export stays
 available and all Rust-side interpretation uses midly APIs and types directly. Use strict parsing in separate checks.
 
+**Firm scope boundary · 2026-12-29.** Duncan excludes synthesis output from
+Verovioxide and vvoxide. This is not deferred work for a later release. Native
+MIDI export stays available; optional midly remains mandatory for all Rust-side
+MIDI interpretation. Live MIDI ports are separately unapproved. External players
+can consume exported files without creating a synthesis API in either product.
+The historical controls below remain evidence of MIDI transport/interpretation,
+not an invitation to add audio output.
+
 Duncan named **midir** and asked whether **midly** better serves this use.
 The two libraries solve different parts of the problem.
 
@@ -16,7 +24,7 @@ The two libraries solve different parts of the problem.
 | Decode, return bytes and write files | Our local ae19c51 `crates/verovioxide/src/toolkit.rs:1935,2113` already returns base64 and decodes it on the file route. `render.rs:295` exposes Midi as a String result. Preserve these contracts. Share one base64 decode route returning Vec<u8>. Remove the bespoke signature check. Pass the native file through unchanged. Keep path and write errors at the destination. |
 | Read events in an exported file | [midly](https://docs.rs/midly/0.5.3/midly/) supports SMF files. Use it for optional event inspection over caller-owned bytes. Keep lifetime and dependency version visible. |
 | Send messages to a device or DAW | [midir](https://docs.rs/midir/0.11.2/midir/struct.MidiOutputConnection.html#method.send) sends individual MIDI messages. A player also needs event decoding, tempo-aware scheduling, cancellation and note cleanup. Consider a default-off CLI feature only when live output is requested. Keep [platform backends](https://github.com/Boddlnagg/midir#features) out of ordinary export builds. |
-| Produce sound | A synthesiser or external instrument supplies the sound. No live port, synthesiser or playback implementation was requested or tested here. |
+| Produce sound | Synthesis output is explicitly excluded from Verovioxide and vvoxide, not deferred. A separate external player/instrument can consume exported MIDI; no library/CLI synthesis API is planned. |
 
 ## What the comparator teaches
 

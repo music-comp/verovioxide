@@ -55,7 +55,9 @@ midir remains outside this change.
 * Use midly APIs and types directly for any MIDI interpretation. A parsed Smf borrows the source buffer. Keep ownership
   explicit, avoid a second event model and account for public dependency versions.
   Verify dependency graphs without defaults and with the feature enabled.
-  Live MIDI ports and audio synthesis are separate decisions.
+  Live MIDI ports remain separately unapproved. Synthesis output is excluded
+  from both Verovioxide and vvoxide under Duncan’s firm decision, not deferred
+  for a later release.
 
 ## What changes in our plans?
 
@@ -65,3 +67,13 @@ Record what to adopt, adapt, avoid or defer with a trigger. Trace accepted work
 both ways into Project 02 plans and ledgers, including the bridge and release
 gates. Update Project 05 for CLI effects. Route new compatibility decisions to
 Duncan. Report the result before resuming the paused work.
+
+## Current completed comparison · 2026-12-29
+
+The [engineering result and transfer register](../arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
+records the source-grounded verdict. Keep the distinction between native base64
+and Rust-decoded bytes, omitted public Humdrum helpers and reachable shared
+native state, and current ae19c51 versus planned S14 work. Comparator audio/PDF
+capabilities may be assessed without adopting them. Synthesis output is a firm
+exclusion for library and CLI. PDF/typed playback/metadata are deferred proposals
+with explicit decision triggers; live ports are separately unapproved.

@@ -40,7 +40,8 @@ interpretation.” This covers the library, the CLI and tests.
   Test strict parsing in an isolated consumer. Feature unification can change
   midly's strictness, so verify the ordinary consumer separately and avoid
   changing export semantics when the optional dependency is present.
-* No device I/O, live scheduling, synthesis or track editor in this scope.
+* Synthesis output is excluded from both library and CLI, not deferred.
+  Device I/O, live scheduling and track editing are outside this approved scope.
   Project 05 conversion and bundles must still work without enabling midly.
 
 Luna proposes evidence on the implementation branch and in this slice.

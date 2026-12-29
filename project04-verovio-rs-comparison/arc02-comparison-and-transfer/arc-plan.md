@@ -2,7 +2,9 @@
 
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
-Active following independent acceptance of Arc 01. Use [the comparison design](../artifacts/comparison.md).
+The sole comparison/transfer slice is independently accepted against ace1636.
+[Closing assembly](closing-report.md) and [retrospective](cdc-retrospective.md)
+await Sofie’s independent composition. Use [the comparison design](../artifacts/comparison.md).
 Deliver the matrix here and route accepted changes into the actual release plans.
 
 ## Order of work
@@ -27,3 +29,7 @@ P02-P07/S14 and higher-scale composition/Operator gates preserved.
 2026-12-29 · v1.3 · Slice01 proposes the [comparison and transfer](slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
 Duncan’s synthesis exclusion is recorded in P02/P05. Independent slice and
 higher-scale composition remain pending.
+
+2026-12-29 · v1.4 · Slice01 accepted with authorised source/provider/policy
+clarifications. Closure assembled; synthesis exclusion is firm, S14 stays
+planned and no implementation or higher-scale acceptance is activated.

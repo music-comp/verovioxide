@@ -781,7 +781,8 @@ For 6.5, the following are particularly important source traces.
 native safety, resource and option contracts and S14 optional MIDI
 interpretation. All 25 original roots and P02-D01 remain tracked. The accepted
 native support pin is 86695068, while Rust still uses stock 7b6b58d.
-Duncan explicitly excludes synthesis output from Verovioxide and vvoxide.
+T06 records Duncan’s explicit exclusion of synthesis output from Verovioxide and vvoxide;
+this is a firm product boundary, not deferred work for a later release.
 Native MIDI export and event interpretation remain supported. Live MIDI ports
 are a separate unapproved capability. Typed playback/metadata and PDF require
 a concrete future decision. Existing longer-term Toolkit parity remains staged.

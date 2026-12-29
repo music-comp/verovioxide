@@ -100,9 +100,10 @@ actual release pin before printing the instructions.
 
 ## Scope and transfer
 
-[P04 T02/T03/T05/T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces native byte export, checked
+[P04 T02/T03/T05/T06/T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces native byte export, checked
 writes, supported native JSON with explicit option precedence, and runnable
 examples. Duncan excludes synthesis output from vvoxide and Verovioxide.
+This is a firm product boundary, not a deferred feature.
 Live MIDI ports and real-time scheduling are separate, unapproved work.
 Conversion and bundles must work with midly disabled. MIDI interpretation,
 when used, goes directly through the optional midly APIs. No audio rendering

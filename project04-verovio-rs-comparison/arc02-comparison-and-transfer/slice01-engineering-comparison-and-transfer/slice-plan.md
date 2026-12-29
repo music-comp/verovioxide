@@ -1,3 +1,8 @@
+**Current · independently accepted at slice scale, 2026-12-29.**
+[CDC verification](cdc-verification.md) · [Retrospective](cdc-retrospective.md).
+The CC proposal below is retained as history. Higher-scale composition and
+Operator acceptance remain pending; P02/P05 implementation stays paused.
+
 # Slice01 · engineering comparison and plan transfer
 
 **Issued after independent Arc 01 acceptance.** Plan v1.0 · 2026-12-29. This combines the existing

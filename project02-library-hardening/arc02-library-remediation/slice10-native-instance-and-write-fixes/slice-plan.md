@@ -1,6 +1,6 @@
 # Slice10 · independent native instance and file fixes
 
-Status: open, ready for Sofie dispatch after S7 acceptance. Plan v1.0,2026-12-29.
+Status: closed; CDC accepted support852c28e1 and topics5355dc18/d35ab706. Plan v1.0,2026-12-29.
 Coordinated local build work for two independent issues, never a bundled PR.
 
 Support intake9ddc23bffd6f9ef5924e902a99bf65c21d4de22e includes accepted timing.
@@ -41,3 +41,8 @@ CC proposed close on 2026-12-29. [Validation](artifacts/validation.md)
 covers both isolated fixes and their combined states. [Close](closing-report.md)
 records the pins and [ledger](ledger.md) proposes all eight rows. CDC review
 and Sofie's authorized fork pushes remain pending.
+
+- 2026-12-29 · CDC accepted all eight rows after a fresh eight-state build/
+ execution and independent composition derivation. [Review](cdc-verification.md),
+ [retrospective](cdc-retrospective.md). Sofie reports accepted support/topics
+ pushed atomically; develop unchanged. Verovioxide integration remains pending.

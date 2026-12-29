@@ -36,9 +36,17 @@ records this choice, superseding the checked OUT_DIR-copy proposal.
 [Slice07 timing](arc02-library-remediation/slice07-native-timing/cdc-verification.md)
 is independently accepted on support 9ddc23b/topic 11bbf635. Sofie reports both
 accepted heads pushed atomically; both develop refs remain 7b81177.
-[Slice10](arc02-library-remediation/slice10-native-instance-and-write-fixes/slice-plan.md)
-is ready for independent Humdrum and short-write topics/support commits with
-individual and composition tests. Issue/PR drafts remain local for Duncan.
+[Slice10](arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md)
+is independently accepted: support 72bf02d8→852c28e1 and topics 5355dc18/
+d35ab706 pass individual and composition tests. Sofie reports those heads pushed
+atomically; develop remains7b81177. Native support now contains the three
+focused bug fixes, while Verovioxide still uses stock 7b6b58d.
+
+[Slice11](arc02-library-remediation/slice11-safe-host-capture-hook/slice-plan.md)
+is ready for a narrow support-only capture opt-out with unchanged defaults.
+There is no new upstream topic. S12 will later integrate the private safe
+adapter/locale/FFI policy and verified fork/source/header/prebuilt identities.
+Issue/PR drafts remain local for Duncan review.
 
 Duncan explicitly chose: keep host stderr and locale intact in safe Rust,
 document unsafe raw controls and contain C++ exceptions at FFI. Some third-party
@@ -354,3 +362,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   C05/C03 topics, two support commits and composition proof. Safe-host stderr/
   locale/raw-control/FFI requirements are now Operator-decided for later
   integration; no broad upstream policy changes or Arc02 acceptance.
+
+- 2026-12-29 · S10 independently accepted on the named support/topic commits
+  after fresh eight-state proofs; Sofie reports accepted atomic fork push.
+  S11 opens a support-only one-predicate capture enabler, defaults unchanged.
+  S12 hardening/producer/FFI integration remains unassigned; current Rust source,
+  native gitlink and release state are unchanged.

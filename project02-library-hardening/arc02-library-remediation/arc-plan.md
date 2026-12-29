@@ -1,7 +1,7 @@
 # Arc02 · library remediation
 
 Status: active. S1–S5/S7 timing/S8a/S9 are accepted at bounded scopes;
-S6 is reconciled. S10 independent native bugs are ready. Safe-host requirements
+S6 is reconciled. S10 independent native bugs are accepted; S11 support-only capture enabler is ready. Safe-host requirements
 are chosen for later binding-local integration; Arc02 composition remains open.
 Updated 2026-12-29. Implement all 25 accepted roots and review qualifications
 as useful checked increments, retaining current native/integration limits.
@@ -35,7 +35,8 @@ migration; C exports alone still do not establish broader engine parity.
 | [07 · Native timing first](slice07-native-timing/slice-plan.md) | Focused D01 support and upstream-topic repair with direct C++/MEI before/after. | Closed; support 9ddc23b/topic 11bbf635 independently accepted and Sofie-reported push; Verovioxide integration pending |
 | [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | Closed; S8a accepted a58eb78 and S9 local prebuilt follow-through accepted ae19c51. No release-ready claim |
 | [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
-| [10 · Native instance/write fixes](slice10-native-instance-and-write-fixes/slice-plan.md) | Independent C05/C03 commits/topics, two reusable base builds, each fix alone and composition, two separate local contribution packets. | Open at support 9ddc23b/develop 7b81177; no external/vendor/Verovioxide change |
+| [10 · Native instance/write fixes](slice10-native-instance-and-write-fixes/slice-plan.md) | Independent C05/C03 commits/topics and eight-state native composition. | Closed; support 852c28e1/topics 5355dc18,d35ab706 independently accepted and Sofie-reported pushed; integration pending |
+| [11 · Support capture hook](slice11-safe-host-capture-hook/slice-plan.md) | Minimal protected predicate guarding both redirects, default true, opted-out failure/no-op evidence, no upstream topic or default change. | Open at support 852c28e1; Rust/FFI/producer wiring remains S12 |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -222,3 +223,10 @@ S10 proposed on 2026-12-29. C05 and C03 have separate support commits and
 develop topics with individual and combined native evidence. See
 [the S10 close](slice10-native-instance-and-write-fixes/closing-report.md). CDC review, authorized fork pushes,
 binding-local policy work and Verovioxide integration remain pending.
+
+- 2026-12-29 · [S10 accepted](slice10-native-instance-and-write-fixes/cdc-verification.md),
+  individual fixes and composition independently run from scratch; Sofie
+  reports fork heads pushed. [S11](slice11-safe-host-capture-hook/slice-plan.md)
+  is support-only and preserves ordinary capture defaults. S12 is the later
+  coherent source/bridge/FFI/producer/prebuilt integration, not authorized
+  execution by this packet. Whole-arc composition remains open.

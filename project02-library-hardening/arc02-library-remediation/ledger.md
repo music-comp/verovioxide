@@ -34,3 +34,9 @@ S10 proposed on 2026-12-29. C05 and C03 have separate support commits and
 develop topics with individual and combined native evidence. See
 [the S10 close](slice10-native-instance-and-write-fixes/closing-report.md). CDC review, authorized fork pushes,
 binding-local policy work and Verovioxide integration remain pending.
+
+S10 update 2026-12-29: C05/C03 accepted on support 72bf02d8→852c28e1 and
+separate develop topics 5355dc18/d35ab706; Sofie reports accepted push.
+These fixes are not yet in stock Verovioxide. S11 support-only capture enabler
+is open, default behavior preserved. S12 source/header/FFI/producer/prebuilt
+integration and higher-scale rows remain pending; no Arc02/release acceptance.

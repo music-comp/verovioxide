@@ -7,14 +7,13 @@ Read [AGENTS.md](AGENTS.md) and the owning plan and ledger at each handoff.
 Duncan uses `release/<Major>.<Minor>.x`. The integration branch for this cycle
 is **`release/0.4.x`**, checked out at `.worktrees/release-0.4.x` and based on
 `origin/main` at `edadb30`. Preserve Paul Schuegraf's commit and credit.
-All four active projects are planned. Project03 S01/S02 are independently
-accepted and locally integrated at bdb2176. Closing reports/CDC analyses are
-assembled; Sofie composition and Duncan final acceptance remain pending.
-No future work is activated by this packet.
+All four active projects are planned. The reviewed CI changes are integrated
+locally at `bdb2176`. Both independent reviews passed. Duncan retains final
+acceptance of the CI project. The comparison is next.
 
 | Order | Project and current state | Result needed to advance |
 | --- | --- | --- |
-| 1 | [03 · CI reuse](project03-ci-reuse/project-plan.md) · closing assembly awaiting independent review | Reviewed CI is locally integrated. [Closing assembly](project03-ci-reuse/closing-report.md) awaits Sofie independent composition and Duncan acceptance; no next-stage dispatch here. |
+| 1 | [03 · CI reuse](project03-ci-reuse/project-plan.md) · integrated locally | Reviewed CI is locally integrated. [Review and remaining limits](project03-ci-reuse/closing-report.md) await Duncan’s acceptance. |
 | 2 | [04 · verovio-rs comparison](project04-verovio-rs-comparison/project-plan.md) · paused | [Resume the audit](project04-verovio-rs-comparison/arc01-comparative-audit/slice01-full-audit/artifacts/resume.md). Compare features, capabilities, quality and engineering. Integrate adopted recommendations into the Project 02 plans. |
 | 3 | [02 · Library](project02-library-hardening/project-plan.md) · paused before S12 integration | Reconcile CI and the fork, apply accepted improvements, add the supported Verovio version badge, complete the library gates and merge `hardening/0.4.0` into `release/0.4.x`. |
 | 4 | [05 · vvoxide](project05-vvoxide-cli/project-plan.md) · planned | Build the [CLI and migrate the examples](project05-vvoxide-cli/artifacts/commands.md). Review, verify installation and merge `feature/vvoxide-cli` into `release/0.4.x`. |

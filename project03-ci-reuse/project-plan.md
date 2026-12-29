@@ -1,6 +1,6 @@
 ---
 project: project03-ci-reuse
-status: active
+status: awaiting-operator-acceptance
 depends-on: ["origin/main edadb30 and complete Project02–05 planning"]
 blocks: ["Project04 audit execution", "Project02 resumption"]
 related: ["project02-library-hardening", "project04-verovio-rs-comparison", "project05-vvoxide-cli"]
@@ -8,7 +8,7 @@ related: ["project02-library-hardening", "project04-verovio-rs-comparison", "pro
 
 # Project03 · practical CI reuse
 
-Plan v1.1, 2026-12-29. Duncan chose a small local CI project before comparison,
+Plan v1.2, 2026-12-29. Duncan chose a small local CI project before comparison,
 library integration and CLI work. Keep real tests, Clippy, formatting, docs
 and a rendered example while reducing duplicated native compilation and
 removing hosted macOS capacity from routine PR completion. No timing study.
@@ -20,12 +20,11 @@ accepts bdb2176b7dd11317de024bc142845fb9e37c0008 after 501 tests / 95.17%;
 [S02](arc01-practical-ci-reuse/slice02-local-integration/cdc-verification.md)
 independently accepts its exact local fast-forward/integrated checks.
 [Arc](arc01-practical-ci-reuse/closing-report.md) and [project closing](closing-report.md)
-are assembled with CDC retrospectives. Sofie independent composition and Duncan
-final acceptance are pending; no future work is activated.
+include the independent composition verdict. All technical rows passed. Duncan retains project acceptance.
 
 ## Source, delivery and authority
 
-There is no local release/0.4.x at intake. Duncan resolved the convention as
+At intake there was no local release/0.4.x. Duncan resolved the convention as
 `release/<Major>.<Minor>.x`, with .worktrees/release-0.4.x for this release. The release integration branch is
 release/0.4.x, created from origin/main edadb30f006e8c9b964368ea483151f689f70d87,
 which preserves Paul Schuegraf's merged contribution. Implement only on
@@ -107,3 +106,5 @@ Closing reports and CDC analyses are assembled; the prior implementation-ready
 status is superseded. Independent arc/project composition and Duncan acceptance
 remain pending. [Project retrospective](cdc-retrospective.md). No scope expansion
 or downstream activation is made by this update.
+
+2026-12-29 · v1.2 · Sofie verified composition after integration. Local technical criteria passed. Duncan’s acceptance remains pending.

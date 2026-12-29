@@ -1,10 +1,8 @@
 # Arc01 closing assembly · practical CI and local integration
 
-**Assembled by Sol CDC, 2026-12-29; independent composition pending.** Both
-slices are independently accepted at source bdb2176b7dd11317de024bc142845fb9e37c0008,
-now on local release/0.4.x. This is a proposed arc close, not CDC self-acceptance.
-Sofie supplies the independent composition verdict; Duncan's project gate is
-separate. No downstream work is activated.
+**Accepted by Sofie, 2026-12-29.** Sol assembled the two slice reviews.
+I verified their combined result on local `release/0.4.x` at
+`bdb2176b7dd11317de024bc142845fb9e37c0008`. Duncan retains project acceptance.
 
 ## Capability and slice walk
 
@@ -45,12 +43,15 @@ S02 reuses those exact-input gates and adds 11 actual release query tests plus
 an SVG with 16 note groups matching 16 fixture notes. Source/diff equality and
 saved output were independently checked by CDC, without a new build.
 
-This assembly traces the pieces into the promised capability. It is not the
-fresh independent arc composition verdict. [Arc row 03](ledger.md) stays open.
-Sofie should check the assembled current source/claims, retained test populations,
-cache versus unkeyed-archive distinction, manual/release flow, provenance and
-cross-project pause. Record actual scope/verdict with attribution here or in
-an existing project gate record; no placeholder success record is created.
+**Independent arc review · Sofie.** I inspected the exact release and feature
+tips, the three commits and both trailers, the eight-path change from Paul's
+commit, and the unchanged native gitlink. The diff hash matched S02. The
+workflow lint and Cargo feature checks below were independently repeated.
+On a fresh export of the release tree I ran the matching integration binary
+serially. All 81 tests passed. Parsing the fixture and the newly rendered SVG
+gave 16 pitched notes and 16 SVG note elements. Both slice commitments hold
+together. [Arc row 03](ledger.md) is satisfied. See the
+[project evidence](../closing-report.md#independent-verification).
 
 ## Limits, drift and project bubble-up
 

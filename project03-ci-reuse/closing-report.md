@@ -1,10 +1,47 @@
-# Project03 closing assembly · practical CI reuse
+# Project 03 · CI integrated locally
 
-**Prepared by Sol CDC, 2026-12-29; not yet project-accepted.** Local
-release/0.4.x now points to bdb2176b7dd11317de024bc142845fb9e37c0008,
-rooted at Paul's edadb30. Both implementation/integration slices are independently
-accepted. Sofie's independent arc/project composition and Duncan's final project
-acceptance remain explicitly pending. No future work is activated by this packet.
+**Ready for Duncan’s acceptance.** Sol assembled the slice reviews. Sofie
+independently verified the arc and all four project criteria on 2026-12-29.
+The reviewed changes are on local `release/0.4.x` at
+`bdb2176b7dd11317de024bc142845fb9e37c0008`. No GitHub run was triggered.
+The existing library integration remains paused.
+
+## Independent verification
+
+I checked the release worktree against the reviewed feature tip and Paul's
+`edadb30`. The tree is `1f8a1531a1bdb55acf2354e945d8d3684d294828`.
+The SHA-256 of `git diff --binary origin/main HEAD` matches the
+[integration evidence](arc01-practical-ci-reuse/slice02-local-integration/artifacts/validation.md).
+The three commits preserve Paul’s ancestry and both trailers. Only the eight
+reviewed paths changed. The gitlink remains 7135340, the 5.7 baseline.
+
+- **P03-P01.** I checked the shared workflow, concurrency groups, native
+  identity and restore keys, and the locked feature tree. Routine selection
+  includes bundled data, PNG and force-rebuild with no prebuilt downloader.
+  One stable job covers quality, tests and the example. Beta runs the tests
+  and example. I inspected the cache controls and the final independent
+  [S01 results](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md).
+  The log totals were 501 passed, zero failed or ignored, and 196 missed of
+  4,059 included lines (95.17% covered). Sys and C++ are excluded. These are
+  the exact candidate's results, reused after the fast-forward. I independently
+  ran 81 integration tests and the 16-note rendering check on exported source
+  with the previously built binaries, as recorded in the arc review.
+- **P03-P02.** I ran cargo fmt and actionlint. The three source and platform
+  workflows passed. The prebuilt workflow passed syntax checking, with six
+  pre-existing ShellCheck findings identical to the base after ignoring line
+  numbers. I checked the manual macOS path, release tag guard and platform
+  dependency, plus the existing Windows release lane. Hosted runners, cache
+  transfer, remote speed and release production remain unverified.
+- **P03-P03.** The release branch is exactly three commits past Paul. Both
+  local tips match and the patch passes git diff --check. Main remains
+  a2be888 locally. Hardening remains ae19c51 with the pre-existing unstaged
+  native checkout at 86695068. No other integration was performed.
+- **P03-P04.** I reviewed both slice ledgers, the arc handoff, the CDC
+  retrospectives and the [work order](../README.md). The comparison is next.
+  The 6.5 producer, newer CI checks, badge, CLI and four-crate release have
+  named owners. None has been silently dropped or declared complete here.
+
+Sofie · independent technical verification passed. Operator acceptance pending.
 
 ## Intended result and one-arc walk
 
@@ -15,20 +52,20 @@ new cache system, timing study and the native/library hardening itself.
 
 | Arc | Outcome and present gate |
 | --- | --- |
-| [01 · Practical CI/integration](arc01-practical-ci-reuse/closing-report.md) | Both planned slices delivered and CDC-accepted, exact reviewed tree integrated locally; independent composition row remains open. |
+| [01 · Practical CI/integration](arc01-practical-ci-reuse/closing-report.md) | Both planned slices delivered and CDC-accepted, exact reviewed tree integrated locally; independent composition passed. |
 
 No planned arc/slice was silently dropped. The [CDC arc retrospective](arc01-practical-ci-reuse/cdc-retrospective.md)
 and [project retrospective](cdc-retrospective.md) synthesize the actual outcome
 and limits rather than treating assembled records as independent acceptance.
 
-## DoD composition proposed for review
+## CDC review summary
 
-| Project row | Assembled result; independent disposition pending |
+| Project row | Assembled result |
 | --- | --- |
 | P03-P01 | Source-only routine features, real ccache input validation/identity and retained Rust cache; meaningful tests, Clippy/fmt/docs and real example preserved. Final independent S01 evidence: 501 tests, 95.17% included lines. |
 | P03-P02 | macOS removed from automatic PR dependency, retained in manual/release validation; genuine all-features fallback and existing four release targets preserved. No routine Windows job existed. Hosted execution remains unverified. |
 | P03-P03 | Reviewed three-commit CI candidate exactly fast-forwarded into local release/0.4.x; Paul/native/source trees and trailers independently checked, bounded release checks pass. |
-| P03-P04 | Child reviews/retrospectives and this assembly are ready. Sofie's independent composition is pending; CDC does not sign off its own higher-scale work. |
+| P03-P04 | Child reviews/retrospectives and this assembly are ready. Independent disposition is recorded above. |
 
 The [arc assembly](arc01-practical-ci-reuse/closing-report.md) traces actual
 workflow/test/release interactions. S02's [independent review](arc01-practical-ci-reuse/slice02-local-integration/cdc-verification.md)
@@ -39,10 +76,8 @@ parsed 16-note output. No synthetic merge commit or unreviewed fix was added.
 
 ## Remaining gates, limits and downstream handoff
 
-Sofie now reviews the exact integrated result and assembled DoD, records actual
-scope/verdict with attribution, and closes applicable independent composition
-rows only if earned. Duncan's final project acceptance is separate and remains
-pending. All project rows remain proposed/open, and no next assignment is issued.
+Duncan retains final project acceptance. The local merge did not publish
+anything. The next work is the [comparison](../project04-verovio-rs-comparison/project-plan.md).
 
 Current native is still 5.7.0; source/workspace versions are unchanged. No Rust 1.85,
 native safety, trusted prebuilt production, foreign runtime, hosted cache or

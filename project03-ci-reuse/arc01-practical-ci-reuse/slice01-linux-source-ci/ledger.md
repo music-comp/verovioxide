@@ -5,9 +5,9 @@
 | P03-A01-S01-01 | Exact isolated branch baseline preserves Paul and all other work | Check release/0.4.x/feature ancestry at edadb30, native pin/status and named mutations | serious | Duncan branch direction | proposed-done | [Validation](artifacts/validation.md) | No reset/main/hardening mutation |
 | P03-A01-S01-02 | Linux stable/beta keep substantive test, Clippy/fmt/docs and real example coverage | Walk actual selected commands/features/populations and local results | serious | Preserve quality; reduce duplicate work | proposed-done | [Validation](artifacts/validation.md) | No pretending beta is MSRV 1.85 |
 | P03-A01-S01-03 | Real native compilation uses safe content-checked compiler reuse | Verify CC/CXX ccache invocation, native/recipe/toolchain/target cache identity and no unkeyed archive/prebuilt shortcut | serious | Practical ccache mandate | proposed-done | [Validation](artifacts/validation.md) | No cache redesign/timing study |
-| P03-A01-S01-04 | Trigger/concurrency/platform changes preserve release obligations | Inspect PR cancellation, branch routing, manual macOS, real all-features and unchanged release matrix | serious | Duncan platform direction | blocked | [CDC attempt01](cdc-verification.md) | R02: non-PR pending runs can be cancelled. Manual/release matrix otherwise preserved. |
+| P03-A01-S01-04 | Trigger/concurrency/platform changes preserve release obligations | Inspect PR cancellation, branch routing, manual macOS, real all-features and unchanged release matrix | serious | Duncan platform direction | proposed-done | [Correction01](artifacts/validation-iteration01.md) | R02: PR ref groups; non-PR run IDs unique. Manual/release matrix preserved. |
 | P03-A01-S01-05 | Narrow formatting fix preserves contributor API/test | Inspect options.rs diff/Paul ancestry and actual rustfmt result | correctness-grade | Existing CI failure | proposed-done | [Validation](artifacts/validation.md) | No behavior changes |
-| P03-A01-S01-06 | Root checks and workflow correctness have truthful evidence | Make format/lint/test/coverage >=95%, actionlint and actual recipe/example checks; record any inherited blocker | serious | AGENTS | blocked | [Validation](artifacts/validation.md) | R01: 94.65% included lines; iteration01 strengthens public query tests. |
+| P03-A01-S01-06 | Root checks and workflow correctness have truthful evidence | Make format/lint/test/coverage >=95%, actionlint and actual recipe/example checks; record any inherited blocker | serious | AGENTS | proposed-done | [Correction01](artifacts/validation-iteration01.md) | R01: 95.17% included lines after meaningful public query tests. |
 | P03-A01-S01-07 | Shipped instructions and future hardening reconciliation remain accurate | Document manual/release effects, baseline features/MSRV, cache boundaries and P02 handoff | correctness-grade | Delivery contract | proposed-done | [Validation](artifacts/validation.md) | Badge/CLI are other projects |
 | P03-A01-S01-08 | Independent review packet retains exact source and action boundaries | Scoped source/planning commits, both trailers, checks/limits, proposed close and clean handoff | correctness-grade | Framework | proposed-done | [Validation](artifacts/validation.md) | No remote action/merge yet |
 
@@ -15,3 +15,6 @@ CDC attempt01 at 9280adf is not accepted. [Iteration01](cc-prompt-iteration01.md
 addresses R01 coverage and R02 concurrency. Other proposed rows have bounded
 verification in [CDC review](cdc-verification.md); correction and all eight rows
 return for independent review before any merge or downstream activation.
+
+Correction01 proposes R01/R02 resolved at source `ba2ade87829acc39942066742986dc1babd3ef9d`.
+All rows await CDC acceptance. No integration has occurred.

@@ -17,3 +17,12 @@ blocker for the separately authorized coverage follow-up before release
 integration. No threshold waiver is proposed. Other rows are proposed for
 CDC review in the [ledger](ledger.md). Slice02 retains ownership of local
 integration after independent acceptance and resolution of the gate.
+
+## Correction01 · proposed close
+
+Source `ba2ade87829acc39942066742986dc1babd3ef9d` preserves the prior
+candidate and fixes R01 and R02. [Fresh validation](artifacts/validation-iteration01.md)
+reports 95.17% included line coverage and 501 passing tests. The query tests
+exercise known IDs and rejection paths, and non-PR CI runs have unique groups.
+All eight rows are proposed for independent CDC review. The integration hold
+remains until acceptance. The earlier report above records attempt01.

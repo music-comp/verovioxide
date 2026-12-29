@@ -50,12 +50,12 @@ is independently accepted on support 86695068 after fresh matching-header native
 checks. Sofie reports its push verified, develop unchanged. Defaults remain
 unchanged; no upstream topic was added. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md)
 is paused under the ordered cross-project route. [Project03 CI](../project03-ci-reuse/project-plan.md)
-implements first and its reviewed changes merge locally into release/0.4.x.
-Then [Project04 comparison](../project04-verovio-rs-comparison/project-plan.md)
-completes the relocated full audit and recommendations are assessed; accepted
-applicable lessons are integrated into Project02 before resumption. Old S13 is
-paused and relocates to Project04; its source directory remains untouched until
-Sofie's move. No other out-of-order execution is active.
+was accepted at bdb2176 on local release/0.4.x. [Project 04](../project04-verovio-rs-comparison/project-plan.md)
+owns the relocated S13 audit. Complete the comparison and transfer before resumption.
+
+Duncan approved [optional midly support](arc02-library-remediation/slice14-optional-midly/slice-plan.md)
+for 0.4.0. Deliver S14 after S12 and before library integration. Implementation
+is pending. Ordinary MIDI exports remain available without the feature.
 
 On resumption, reconcile CI with hardening's newer workflows without overwriting
 its unstaged detached 866 gitlink. Retain deliberate 1.85/fresh-resolution and

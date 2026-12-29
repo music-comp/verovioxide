@@ -2,10 +2,10 @@
 
 Sofie · 2026-12-29 · engineering evidence for Project 04
 
-**Recommendation for 0.4.0, pending transfer review.** Keep native MIDI
-export available by default. Add a way to obtain owned Standard MIDI File
-(SMF) bytes. Test real exports using midly in strict mode as a dev-dependency.
-Keep both midly and midir out of the default runtime dependency graph.
+**Decision · approved, implementation pending.** Duncan accepted midly as a
+Cargo-gated dependency. [Project 02 Slice 14](../../project02-library-hardening/arc02-library-remediation/slice14-optional-midly/slice-plan.md)
+owns the 0.4.0 work. This supersedes the tests-only proposal. Keep ordinary
+exports available without midly. Use strict parsing in separate checks.
 
 Duncan named **midir** and asked whether **midly** better serves this use.
 The two libraries solve different parts of the problem.
@@ -14,7 +14,7 @@ The two libraries solve different parts of the problem.
 | --- | --- |
 | Convert a score to MIDI, including repeats, transposition and tempo | Verovio 6.5.0 already owns score semantics. Its [Toolkit](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/src/toolkit.cpp) returns base64 from RenderToMIDI. Its MIDI JSON, element values and timemap are separate native products. |
 | Decode, return bytes and write files | Our local ae19c51 `crates/verovioxide/src/toolkit.rs:1935,2113` already returns base64 and decodes it on the file route. `render.rs:295` exposes Midi as a String result. Preserve these contracts. Share one checked decode operation with a new byte result. Keep path and write errors at the destination. |
-| Read events in an exported file | [midly](https://docs.rs/midly/0.5.3/midly/) supports SMF files. Use it in tests first. A caller can already parse a returned buffer without a wrapper-owned event model. Optional public parsing would need a distinct benefit and a buffer lifetime contract. |
+| Read events in an exported file | [midly](https://docs.rs/midly/0.5.3/midly/) supports SMF files. Use it for optional event inspection over caller-owned bytes. Keep lifetime and dependency version visible. |
 | Send messages to a device or DAW | [midir](https://docs.rs/midir/0.11.2/midir/struct.MidiOutputConnection.html#method.send) sends individual MIDI messages. A player also needs event decoding, tempo-aware scheduling, cancellation and note cleanup. Consider a default-off CLI feature only when live output is requested. Keep [platform backends](https://github.com/Boddlnagg/midir#features) out of ordinary export builds. |
 | Produce sound | A synthesiser or external instrument supplies the sound. No live port, synthesiser or playback implementation was requested or tested here. |
 

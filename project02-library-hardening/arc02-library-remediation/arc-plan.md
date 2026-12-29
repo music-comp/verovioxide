@@ -3,8 +3,9 @@
 Status: active. S1–S5/S7 timing/S8a/S9 are accepted at bounded scopes;
 S6 is reconciled. S10 native bugs and S11 support-only capture enabler are
 independently accepted and Sofie-reported pushed. S12 actual Rust/source/header/
-FFI/prebuilt integration is paused by Duncan. Old S13 is paused and relocates to Project04. Project03 CI must integrate
-first, then Project04 audit/recommendations are assessed before P02 resumes.
+FFI/prebuilt integration is paused by Duncan. Project 03 is accepted at bdb2176.
+Project 04 owns former S13. Complete comparison transfer before resumption.
+After S12 deliver [S14 · optional midly](slice14-optional-midly/slice-plan.md).
 Arc02 composition remains open; accepted library merges before Project05 CLI.
 Updated 2026-12-29. Implement all 25 accepted roots and review qualifications
 as useful checked increments, retaining current native/integration limits.

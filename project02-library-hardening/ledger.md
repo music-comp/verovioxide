@@ -1,12 +1,9 @@
 # Project 02 · acceptance and composition ledger
 
-Current2026-12-29: P02/S12 and old S13 remain paused. Project03 reviewed CI
-integrates into release/0.4.x first, then Project04 full audit completes and
-accepted recommendations are assessed/integrated into P02. Reconcile newer CI
-without trampling hardening's unstaged native866. Accepted library merges before
-Project05 CLI; Arc03 waits for ALL projects/blockers and four crates. No main,
-remote or publication action. Project04 owns the relocated comparison; Sofie
-installs/moves its plan. Historical updates below retain issued-time status.
+Project 03 accepted at bdb2176. Project 04 owns former S13 and is active.
+Keep S12 paused until comparison transfer. Preserve the unstaged native pin.
+The approved MIDI feature is tracked in P02-P07. Library integration precedes
+Project 05. Arc 03 waits for all blockers and four crates.
 
 Open rows are obligations, not completion claims. A done row needs at least
 independently reproduced evidence at this scale. CDC assembles; Sofie supplies
@@ -20,6 +17,7 @@ independent composition; Duncan retains Operator acceptance/publication decision
 | P02-P04 | Four-crate local0.4.0 candidate, release notes, generated packages and tag/crates.io preparation are reviewable at one exact integrated release/0.4.x SHA | Inspect metadata/artifacts/licenses, packaged consumer outside ancestry, dry-run/staged dependency evidence and proposed tag instructions | correctness-grade | Release-preparation authority; Arc03 | open | | No tag creation, push, merge or publication needed |
 | P02-P05 | All prerequisite projects and P02 arcs compose into the authorized four-crate candidate, findings/recommendations reconcile, independent higher-scale verification and CDC retrospectives are complete | Sofie verifies candidate and cross-arc ledger, review and retrospective records; record Operator decision separately | serious | Framework higher-scale gates | open | | Child acceptance is insufficient; Operator acceptance remains pending |
 | P02-P06 | Work ends at the publication pause, preserving root checkout, existing releases and other-owned changes | Inspect local branch/ref/status/diffs and handoff action record; state pending publication authority | serious | Duncan's explicit action boundary | open | | No Verovioxide release/publication write is authorized; tested fork pushes are Sofie-owned after review |
+| P02-P07 | Optional midly integration ships in 0.4.0 without changing default MIDI export | Trace [S14](arc02-library-remediation/slice14-optional-midly/ledger.md) through P02-A02-06 and the four-crate P02-A03-02 consumer checks. | serious | Duncan · 2026-12-29 | open | | Approved scope, implementation pending. |
 
 S9 is independently accepted at ae19c51: [CDC verification](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). Project-scale rows remain open; this review grants no project acceptance. Arc01 has its recorded independent composition, while C01/C02/C04/C05/raw C03/P02-D01, Arc02 composition and final 0.4 release preparation remain outstanding. The [held S7 decision point](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point) records options and limits. Arc03 also retains actual final asset metadata/privacy/determinism and per-produced-bundle digest checks.
 

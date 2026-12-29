@@ -1,11 +1,8 @@
 # Arc02 · remediation and composition ledger
 
-Current2026-12-29: P02/S12 and old S13 stay paused until reviewed Project03 CI
-is in release/0.4.x, then Project04 audit/recommendations are assessed/integrated.
-Project04 owns the relocated comparison. Preserve hardening's unstaged native866
-while reconciling newer CI on resumption. Library acceptance/integration precedes
-Project05 CLI; Arc03 waits for all projects/blockers and four crates. All open
-higher-scale rows remain open; historical updates retain issued-time status.
+Project 03 is accepted. Project 04 owns former S13 and precedes S12 resumption.
+Preserve the isolated native change during CI reconciliation. Deliver S14 before
+library integration and Project 05. Historical updates retain issued-time status.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,6 +11,7 @@ higher-scale rows remain open; historical updates retain issued-time status.
 | P02-A02-03 | Native/safe/resource/public behavior composes through actual valid/failing consumers | Sofie independently verifies current candidate's handle/exception/global state, files/options/query/PNG/resources and feature/MSRV/package interactions | serious | Project P02-P03; arc composition | open | | Child acceptance and Rust percentage do not certify C++ |
 | P02-A02-04 | Required gates, >=95% included coverage, docs and independent package/prebuilt preparation are truthful | Reproduce applicable Make/Cargo/consumer/target/asset checks; inspect actual populations/exclusions and pending legal/native choices | serious | AGENTS; B03/B07–B10 | open | | No release-readiness claim while material obligations remain |
 | P02-A02-05 | Arc findings/limits and retrospectives bubble into Project 02/Arc03 without external actions | Inspect close, row/root walk, independent gate and all child/arc retrospectives; preserve publication pause | correctness-grade | Framework; project authority | open | | |
+| P02-A02-06 | Optional midly support composes with the integrated producer | Verify [S14 evidence](slice14-optional-midly/ledger.md), ordinary export equivalence and isolated enabled and disabled consumers. | serious | P02-P07 | open | | Before library integration. |
 
 S9 is independently accepted at ae19c51: [CDC verification](slice09-local-prebuilt-contract/cdc-verification.md). Row01 retains its historical acceptance; rows02–05 stay open for native remediation and independent arc composition. S9 local integrity/quality evidence does not close C01/C02/C04/C05/raw C03/P02-D01 or final policy-dependent profile/package/prebuilt revalidation. No Arc02 acceptance or new assignment is issued.
 

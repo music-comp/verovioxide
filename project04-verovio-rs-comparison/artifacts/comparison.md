@@ -35,10 +35,10 @@ counts decide quality.
 
 ## A concrete boundary to examine · MIDI
 
-Duncan named midir and asked whether midly better fits the existing work.
-See [MIDI responsibilities and the 6.5.0 file check](midi.md). Evaluate
-midly for tests and midir for optional live port output only if that capability
-is wanted. No playback feature or new production dependency is approved.
+Duncan accepted feature-gated midly. [Evidence and scope](midi.md) feed
+[Project 02 Slice 14](../../project02-library-hardening/arc02-library-remediation/slice14-optional-midly/slice-plan.md).
+Carry this decision into the transfer register under P02-P07. Live output via
+midir remains outside this change.
 
 * Trace Verovio's score-to-MIDI conversion separately from base64 transport,
   binary output, event interpretation, transformation policy and playback.
@@ -48,12 +48,11 @@ is wanted. No playback feature or new production dependency is approved.
   file route. Four bytes cannot establish a playable score. Evaluate exposing
   owned bytes and sharing one conversion across file, writer and CLI paths.
   Preserve ordinary native exports, timing queries and MIDI JSON by default.
-* Evaluate midly with std and strict as a test dependency first. Parse real rendered bytes,
+* Check ordinary consumers and separate strict midly tests. Parse real rendered bytes,
   assert expected pitches and note durations, account for velocity-zero note
   endings, and compare file and memory results. Include a truncated header
   as a negative control. Keep transport errors separate from invalid SMF data.
-* Assess a default-off feature only if there is a useful public contract beyond
-  handing bytes to midly. A parsed Smf borrows the source buffer. Keep ownership
+* Evaluate the approved opt-in API. A parsed Smf borrows the source buffer. Keep ownership
   explicit, avoid a second event model and account for public dependency versions.
   Verify dependency graphs without defaults and with the feature enabled.
   Live MIDI ports and audio synthesis are separate decisions.

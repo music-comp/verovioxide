@@ -2,7 +2,7 @@
 
 The prebuilt feature accepts a caller-selected **trusted local** manifest.
 The caller must establish the provenance of that manifest and archive.
-SHA256 detects a mismatch with the selected manifest; it does not
+SHA256 detects a mismatch with the selected manifest. It does not
 authenticate an arbitrary download. There is no remote prebuilt lookup.
 
 ## Produce and consume
@@ -41,7 +41,7 @@ prebuilt-only builds. An invalid selected manifest or archive fails the
 build even when bundled source is available. With bundled source enabled
 and no manifest selected, the build compiles source. `force-rebuild`
 always selects source and ignores the manifest. Cargo can reuse unchanged
-outputs; a fresh target directory requests a fresh compilation.
+outputs. A fresh target directory requests a fresh compilation.
 
 ## Contract
 

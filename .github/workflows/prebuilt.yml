@@ -14,8 +14,31 @@ env:
   CARGO_TERM_COLOR: always
   VEROVIO_VERSION: "5.7.0"
 
+permissions:
+  contents: read
+
 jobs:
+  verify-release-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the checked-out ref to match the release tag
+        env:
+          EXPECTED_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$EXPECTED_TAG"
+          if [[ "$GITHUB_REF" != "refs/tags/$EXPECTED_TAG" ]]; then
+            echo "::error::Run this workflow on the exact release tag."
+            exit 1
+          fi
+
+  validate-platforms:
+    needs: verify-release-ref
+    uses: ./.github/workflows/platform-validation.yml
+
   build:
+    needs: validate-platforms
     name: Build (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
     strategy:

@@ -1,0 +1,23 @@
+name: Manual and release platform validation
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    name: All features (${{ matrix.runner }}, ${{ matrix.rust }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-latest]
+        rust: [stable, beta]
+    uses: ./.github/workflows/source-validation.yml
+    with:
+      runner: ${{ matrix.runner }}
+      rust: ${{ matrix.rust }}
+      quality: true
+      all-features: true

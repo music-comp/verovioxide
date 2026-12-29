@@ -1,0 +1,168 @@
+name: Source validation
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      rust:
+        required: true
+        type: string
+      quality:
+        required: true
+        type: boolean
+      all-features:
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ${{ inputs.runner }}
+    env:
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: 1
+      CC: ccache cc
+      CXX: ccache c++
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 600M
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ inputs.rust }}
+          components: ${{ inputs.quality && 'rustfmt, clippy' || '' }}
+
+      - name: Configure compiler cache directory
+        shell: bash
+        run: echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - name: Install native build tools on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config ccache
+
+      - name: Install compiler cache on macOS
+        if: runner.os == 'macOS'
+        run: brew install ccache
+
+      - name: Identify native producer and compiler
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=$(git ls-tree HEAD verovio | awk '{print $3}')
+          test -n "$pin"
+          test "$(git -C verovio rev-parse HEAD)" = "$pin"
+          test -z "$(git -C verovio status --porcelain --untracked-files=all)"
+          compiler=$({
+            uname -m
+            cc --version
+            c++ --version
+            if [[ "$RUNNER_OS" == macOS ]]; then
+              xcrun --show-sdk-version
+            else
+              getconf GNU_LIBC_VERSION
+            fi
+            printf '%s\n' "${CFLAGS-}" "${CXXFLAGS-}" "${CPPFLAGS-}" "${MACOSX_DEPLOYMENT_TARGET-}" "${RUSTFLAGS-}" "${CARGO_ENCODED_RUSTFLAGS-}" "${CARGO_BUILD_TARGET-}"
+          } | shasum -a 256 | awk '{print $1}')
+          rust=$(rustc -vV | shasum -a 256 | awk '{print $1}')
+          recipe=$({ printf '%s\n' "$pin"; shasum -a 256 Cargo.toml Cargo.lock crates/*/Cargo.toml crates/verovioxide-sys/build.rs .github/workflows/source-validation.yml; } | shasum -a 256 | awk '{print $1}')
+          {
+            echo "compiler=$compiler"
+            echo "recipe=$recipe"
+            echo "rust=$rust"
+          } >> "$GITHUB_OUTPUT"
+          echo "Native pin $pin; compiler $compiler; recipe $recipe"
+          ccache --version
+
+      # The old producer can reuse an unkeyed archive. Scope restored Cargo
+      # fingerprints by the producer and toolchain, and bypass that archive
+      # whenever the build script runs. ccache validates individual compiles.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: source-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ steps.identity.outputs.rust }}-${{ inputs.all-features }}-${{ steps.identity.outputs.compiler }}-${{ steps.identity.outputs.recipe }}
+
+      - name: Restore compiler objects
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-${{ steps.identity.outputs.recipe }}
+          restore-keys: |
+            ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-
+
+      - name: Prepare safe legacy all-features fallback
+        if: inputs.all-features
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p target/verovio-cache
+          # The old prebuilt endpoint has no independently trusted artifact.
+          # Force its real failure/fallback path without downloading an archive.
+          target=$(rustc -vV | sed -n 's/^host: //p')
+          test ! -e "target/verovio-cache/libverovio-5.7.0-$target.a"
+          printf '{}\n' > target/verovio-cache/hashes-v0.1.0.json
+
+      - name: Check formatting
+        if: inputs.quality
+        run: cargo fmt --all -- --check
+
+      - name: Test workspace and doctests
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.all-features }}" == "true" ]]; then
+            cargo test --locked --workspace --all-features
+          else
+            cargo test --locked --workspace --features verovioxide-sys/force-rebuild
+          fi
+
+      - name: Clippy with warnings denied
+        if: inputs.quality
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.all-features }}" == "true" ]]; then
+            cargo clippy --locked --workspace --all-features -- -D warnings
+          else
+            cargo clippy --locked --workspace --features verovioxide-sys/force-rebuild -- -D warnings
+          fi
+
+      - name: Build documentation with warnings denied
+        if: inputs.quality
+        env:
+          RUSTDOCFLAGS: -D warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.all-features }}" == "true" ]]; then
+            cargo doc --locked --workspace --all-features --no-deps
+          else
+            cargo doc --locked --workspace --features verovioxide-sys/force-rebuild --no-deps
+          fi
+
+      - name: Render MusicXML fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          output=$(mktemp "${RUNNER_TEMP}/render.XXXXXX")
+          trap 'rm -f "$output"' EXIT
+          if [[ "${{ inputs.all-features }}" == "true" ]]; then
+            cargo run --locked --example render_musicxml --all-features -- test-fixtures/musicxml/simple.musicxml "$output"
+          else
+            cargo run --locked --example render_musicxml --features verovioxide-sys/force-rebuild -- test-fixtures/musicxml/simple.musicxml "$output"
+          fi
+          grep -q '<svg' "$output"
+          grep -q 'class="note' "$output"
+
+      - name: Compiler cache statistics
+        if: always()
+        run: ccache --show-stats

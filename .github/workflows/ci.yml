@@ -2,122 +2,32 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/0.4.x']
   pull_request:
-    branches: [main]
+    branches: [main, 'release/0.4.x']
+  workflow_dispatch:
 
-env:
-  CARGO_TERM_COLOR: always
-  RUST_BACKTRACE: 1
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Test (${{ matrix.os }}, ${{ matrix.rust }})
-    runs-on: ${{ matrix.os }}
+  linux:
+    name: Linux (${{ matrix.rust }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        rust: [stable, beta]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.rust }}
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Install dependencies (Ubuntu)
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake build-essential pkg-config
-
-      - name: Install dependencies (macOS)
-        if: matrix.os == 'macos-latest'
-        run: |
-          brew install cmake
-
-      - name: Build
-        run: cargo build --workspace --all-features
-
-      - name: Run tests
-        run: cargo test --workspace --all-features
-
-      - name: Run render_musicxml example
-        run: |
-          cargo run --example render_musicxml -- test-fixtures/musicxml/simple.musicxml /tmp/test-output.svg
-          test -f /tmp/test-output.svg
-          echo "SVG file created successfully"
-
-  fmt:
-    name: Formatting
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
-
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-
-  clippy:
-    name: Clippy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake build-essential pkg-config
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Run Clippy
-        run: cargo clippy --workspace --all-features -- -D warnings
-
-  docs:
-    name: Documentation
-    runs-on: ubuntu-latest
-    env:
-      RUSTDOCFLAGS: -D warnings
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake build-essential pkg-config
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Build documentation
-        run: cargo doc --workspace --all-features --no-deps
+        include:
+          - rust: stable
+            quality: true
+          - rust: beta
+            quality: false
+    uses: ./.github/workflows/source-validation.yml
+    with:
+      runner: ubuntu-latest
+      rust: ${{ matrix.rust }}
+      quality: ${{ matrix.quality }}
+      all-features: false

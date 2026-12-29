@@ -8,13 +8,9 @@ use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 
-const VEROVIO_VERSION: &str = "5.7.0";
-const SOURCE_SHA256: &str = "bf7483504ddbf2d7ff59ae53b547e6347f89f82583559bf264d97b3624279d5e";
+const VEROVIO_VERSION: &str = "6.5.0";
+const SOURCE_SHA256: &str = "9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a";
 const SOURCE_LIMIT: u64 = 64 * 1024 * 1024;
-const PREBUILT_LIMIT: u64 = 512 * 1024 * 1024;
-const MANIFEST_LIMIT: u64 = 1024 * 1024;
-// The later prebuilt-contract slice replaces this legacy release identity.
-const LEGACY_RELEASE: &str = "0.1.0";
 
 fn download(url: &str, dest: &Path, limit: u64, expected: Option<&str>) -> Result<(), String> {
     let response = ureq::get(url)
@@ -117,7 +113,14 @@ fn collect_inputs(root: &Path, dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(
 fn source_identity(root: &Path, track_inputs: bool) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut paths = Vec::new();
-    for dir in ["src", "include", "libmei/dist", "libmei/addons", "tools"] {
+    for dir in [
+        "src",
+        "include",
+        "libmei/dist",
+        "libmei/addons",
+        "tools",
+        "external",
+    ] {
         let path = root.join(dir);
         // Cargo treats outputs newer than the build start as dirty inputs.
         // Extracted sources are pinned by this script and owned by OUT_DIR.
@@ -183,195 +186,177 @@ fn identity(
     .map_err(|e| e.to_string())
 }
 
-fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
-    let base = format!("https://github.com/oxur/verovioxide/releases/download/v{LEGACY_RELEASE}");
-    let manifest = out.join("legacy-hashes.json");
-    download(
-        &format!("{base}/hashes.json"),
-        &manifest,
-        MANIFEST_LIMIT,
-        None,
-    )?;
-    let bytes = fs::read(&manifest).map_err(|e| e.to_string())?;
-    let hashes: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-    let hash = hashes
-        .get(target)
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| format!("no prebuilt for {target}"))?;
-    let name = if os == "windows" && target_env == "msvc" {
-        format!("verovio-{VEROVIO_VERSION}-{target}.lib")
-    } else {
-        format!("libverovio-{VEROVIO_VERSION}-{target}.a")
-    };
-    let archive = out.join(library_name(os, target_env));
-    download(
-        &format!("{base}/{name}"),
-        &archive,
-        PREBUILT_LIMIT,
-        Some(hash),
-    )?;
-    identity(
-        out,
-        &archive,
-        target,
-        "legacy-prebuilt",
-        "prebuilt",
-        json!({"release": LEGACY_RELEASE}),
-    )?;
-    println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=verovio");
-    match (os, target_env) {
-        ("macos" | "ios", _) => println!("cargo:rustc-link-lib=c++"),
-        ("windows", "msvc") => (),
-        _ => println!("cargo:rustc-link-lib=stdc++"),
-    }
-    Ok(())
+fn prebuilt(_out: &Path, target: &str, _os: &str, _target_env: &str) -> Result<(), String> {
+    Err(format!(
+        "no verified Verovio {VEROVIO_VERSION} prebuilt is available for {target}"
+    ))
+}
+
+fn compiler_config(tool: &cc::Tool) -> serde_json::Value {
+    json!({"path": tool.path(), "arguments": tool.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>()})
 }
 
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
     let (verovio_dir, track_inputs) = source_dir(out)?;
+    let version_file = verovio_dir.join("include/vrv/vrvdef.h");
+    let version = fs::read_to_string(&version_file).map_err(|e| e.to_string())?;
+    for (name, expected) in [("MAJOR", "6"), ("MINOR", "5"), ("REVISION", "0")] {
+        let prefix = format!("#define VERSION_{name} ");
+        if !version.lines().any(|line| {
+            line.strip_prefix(&prefix)
+                .is_some_and(|v| v.trim() == expected)
+        }) {
+            return Err(format!(
+                "{} must identify Verovio {VEROVIO_VERSION}",
+                version_file.display()
+            ));
+        }
+    }
     let source = source_identity(&verovio_dir, track_inputs)?;
     let generated = out.join("verovio-include");
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
     fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")
         .map_err(|e| e.to_string())?;
-    let mut build = cc::Build::new();
-    build.cpp(true).std("c++20").include(&generated);
+    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let shim = manifest.join("compat.cpp");
+    println!("cargo:rerun-if-changed={}", shim.display());
+    let configure = |cpp: bool| {
+        let mut build = cc::Build::new();
+        build.cpp(cpp).include(&generated);
+        if cpp {
+            build.std("c++20");
+        }
+        for dir in [
+            "include",
+            "include/vrv",
+            "include/hum",
+            "libmei/dist",
+            "libmei/addons",
+            "external/crc",
+            "external/json",
+            "external/midifile/include",
+            "external/miniz-cpp",
+            "external/pugixml/src",
+            "external/tuning-library/include",
+            "external/harfbuzz/src",
+            "external/woff2/include",
+            "external/woff2/src",
+            "external/brotli/c/include",
+        ] {
+            build.include(verovio_dir.join(dir));
+        }
+        if os == "windows" {
+            build.include(verovio_dir.join("include/win32"));
+        }
+        build
+            .define("NO_DARMS_SUPPORT", None)
+            .define("NO_RUNTIME", None)
+            .define("BROTLI_STATIC", None)
+            .define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
+        if os != "macos" && os != "ios" {
+            build.define("PUGIXML_CHARCONV_FLOAT", None);
+        }
+        if target_env == "msvc" {
+            build
+                .flag("/bigobj")
+                .flag("/W2")
+                .flag("/wd4244")
+                .define("NO_PAE_SUPPORT", None)
+                .define("USE_PAE_OLD_PARSER", None);
+        } else {
+            build
+                .flag_if_supported("-ffunction-sections")
+                .flag_if_supported("-fdata-sections");
+        }
+        build
+    };
+    let upstream_warnings = |build: &mut cc::Build| {
+        if target_env != "msvc" {
+            build
+                .flag("-Wno-unused-parameter")
+                .flag("-Wno-missing-field-initializers");
+        }
+    };
+    let mut build = configure(true);
+    upstream_warnings(&mut build);
+    let mut sources = Vec::new();
     for dir in [
-        "include",
-        "include/vrv",
-        "include/crc",
-        "include/midi",
-        "include/hum",
-        "include/json",
-        "include/pugi",
-        "include/zip",
+        "src",
+        "src/hum",
         "libmei/dist",
         "libmei/addons",
+        "external/midifile/src",
+        "external/crc",
     ] {
-        build.include(verovio_dir.join(dir));
-    }
-    if os == "windows" {
-        build.include(verovio_dir.join("include/win32"));
-    }
-    build
-        .define("NO_DARMS_SUPPORT", None)
-        .define("NO_RUNTIME", None)
-        .define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
-    if target_env == "msvc" {
-        build
-            .flag("/bigobj")
-            .flag("/W2")
-            .flag("/wd4244")
-            .define("NO_PAE_SUPPORT", None)
-            .define("USE_PAE_OLD_PARSER", None);
-    } else {
-        for flag in [
-            "-Wall",
-            "-W",
-            "-pedantic",
-            "-Wno-unused-parameter",
-            "-Wno-dollar-in-identifier-extension",
-            "-Wno-conversion",
-            "-Wno-float-conversion",
-            "-Wno-missing-braces",
-            "-Wno-missing-field-initializers",
-            "-Wno-overloaded-virtual",
-            "-Wno-shadow",
-            "-Wno-sign-conversion",
-            "-Wno-trigraphs",
-            "-Wno-unknown-pragmas",
-            "-Wno-unused-label",
-        ] {
-            build.flag(flag);
-        }
-    }
-    // Collect source files
-    let mut sources: Vec<PathBuf> = Vec::new();
-
-    // Main verovio sources (excluding main.cpp)
-    for entry in std::fs::read_dir(verovio_dir.join("src")).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "cpp")
-            && path.file_name().is_some_and(|name| name != "main.cpp")
-        {
-            sources.push(path);
-        }
-    }
-
-    // Humdrum sources
-    if let Ok(entries) = std::fs::read_dir(verovio_dir.join("src/hum")) {
-        for entry in entries {
-            let entry = entry.unwrap();
-            let path = entry.path();
-            if path.extension().is_some_and(|ext| ext == "cpp") {
+        for entry in fs::read_dir(verovio_dir.join(dir)).map_err(|e| e.to_string())? {
+            let path = entry.map_err(|e| e.to_string())?.path();
+            if path.extension().is_some_and(|x| x == "cpp")
+                && path.file_name().is_some_and(|x| x != "main.cpp")
+            {
                 sources.push(path);
             }
         }
     }
-
-    // MIDI sources
-    for entry in std::fs::read_dir(verovio_dir.join("src/midi")).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "cpp") {
-            sources.push(path);
-        }
-    }
-
-    // CRC sources
-    for entry in std::fs::read_dir(verovio_dir.join("src/crc")).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "cpp") {
-            sources.push(path);
-        }
-    }
-
-    // JSON source (note: .cc extension)
-    sources.push(verovio_dir.join("src/json/jsonxx.cc"));
-
-    // pugixml source
-    sources.push(verovio_dir.join("src/pugi/pugixml.cpp"));
-
-    // libmei dist sources
-    for entry in std::fs::read_dir(verovio_dir.join("libmei/dist")).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "cpp") {
-            sources.push(path);
-        }
-    }
-
-    // libmei addons sources
-    for entry in std::fs::read_dir(verovio_dir.join("libmei/addons")).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "cpp") {
-            sources.push(path);
-        }
-    }
-
-    // C wrapper
-    sources.push(verovio_dir.join("tools/c_wrapper.cpp"));
-
     sources.sort();
-    for file in &sources {
-        build.file(file);
-    }
+    build.files(sources);
+    build
+        .file(verovio_dir.join("external/pugixml/src/pugixml.cpp"))
+        .file(verovio_dir.join("tools/c_wrapper.cpp"));
     let compiler = build.get_compiler();
+    let mut objects = build.compile_intermediates();
+    let mut compatibility = configure(true);
+    compatibility.file(&shim);
+    objects.extend(compatibility.compile_intermediates());
+    let mut hb = configure(true);
+    upstream_warnings(&mut hb);
+    hb.define("HB_LEAN", None)
+        .define("HB_MINI", None)
+        .define("HB_OPTIMIZE_SIZE_MORE", None)
+        .define("HB_CONFIG_OVERRIDE_H", Some("\"verovio-hb-config.h\""))
+        .file(verovio_dir.join("external/harfbuzz/src/verovio-harfbuzz.cc"));
+    if target_env != "msvc" {
+        if hb.is_flag_supported("-Oz").unwrap_or(false) {
+            hb.flag("-Oz");
+        } else {
+            hb.flag("-Os");
+        }
+        hb.flag_if_supported("-Wno-format-pedantic");
+    }
+    let hb_compiler = hb.get_compiler();
+    objects.extend(hb.compile_intermediates());
+    let mut woff = configure(true);
+    upstream_warnings(&mut woff);
+    woff.file(verovio_dir.join("external/woff2/src/verovio-woff2.cc"));
+    if target_env != "msvc" {
+        woff.flag("-Os");
+    }
+    let woff_compiler = woff.get_compiler();
+    objects.extend(woff.compile_intermediates());
+    let mut brotli = configure(false);
+    upstream_warnings(&mut brotli);
+    brotli.file(verovio_dir.join("external/brotli/c/verovio-brotli.c"));
+    if target_env != "msvc" {
+        brotli.flag("-Os");
+    }
+    let brotli_compiler = brotli.get_compiler();
+    objects.extend(brotli.compile_intermediates());
+    let mut archive = cc::Build::new();
+    archive.cpp(true);
+    for object in objects {
+        archive.object(object);
+    }
     let config = json!({
+        "components": [compiler_config(&compiler), compiler_config(&hb_compiler),
+            compiler_config(&woff_compiler), compiler_config(&brotli_compiler)],
         "compiler": compiler.path(),
         "arguments": compiler.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>(),
-        "profile": env::var("PROFILE").ok(),
-        "opt_level": env::var("OPT_LEVEL").ok(),
-        "debug": env::var("DEBUG").ok(),
-        "target_features": env::var("CARGO_CFG_TARGET_FEATURE").ok(),
-        "build_script_sha256": file_hash(&PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("build.rs"), u64::MAX)?,
-        "build_support_sha256": file_hash(&PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("build_support.rs"), u64::MAX)?
+        "profile": env::var("PROFILE").ok(), "opt_level": env::var("OPT_LEVEL").ok(),
+        "debug": env::var("DEBUG").ok(), "target_features": env::var("CARGO_CFG_TARGET_FEATURE").ok(),
+        "build_script_sha256": file_hash(&manifest.join("build.rs"), u64::MAX)?,
+        "build_support_sha256": file_hash(&manifest.join("build_support.rs"), u64::MAX)?,
+        "shim_sha256": file_hash(&shim, u64::MAX)?
     });
-    build.compile("verovio");
+    archive.compile("verovio");
     identity(
         out,
         &out.join(library_name(os, target_env)),

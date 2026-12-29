@@ -15,13 +15,13 @@ use verovioxide::{Options, Toolkit};
 // =============================================================================
 
 /// Simple MusicXML file with a C major scale (4 measures, quarter notes).
-const SIMPLE_MUSICXML: &str = include_str!("../../../test-fixtures/musicxml/simple.musicxml");
+const SIMPLE_MUSICXML: &str = include_str!("fixtures/musicxml/simple.musicxml");
 
 /// Simple MEI file with a C major scale (4 measures, quarter notes).
-const SIMPLE_MEI: &str = include_str!("../../../test-fixtures/mei/simple.mei");
+const SIMPLE_MEI: &str = include_str!("fixtures/mei/simple.mei");
 
 /// Simple ABC notation file with "Twinkle Twinkle Little Star".
-const SIMPLE_ABC: &str = include_str!("../../../test-fixtures/abc/simple.abc");
+const SIMPLE_ABC: &str = include_str!("fixtures/abc/simple.abc");
 
 // =============================================================================
 // Helper Functions
@@ -551,11 +551,11 @@ fn test_logging() {
 // =============================================================================
 // These tests verify that the code examples in the README compile and work.
 
-/// Path to test fixtures relative to workspace root.
+/// Path to the packaged test fixtures.
 fn fixture_path(relative: &str) -> std::path::PathBuf {
     let manifest_dir = env!("CARGO_MANIFEST_DIR");
     std::path::PathBuf::from(manifest_dir)
-        .join("../../test-fixtures")
+        .join("tests/fixtures")
         .join(relative)
 }
 
@@ -948,7 +948,7 @@ fn test_render_to_json_fails_ambiguous() {
 fn query_fixture() -> Toolkit {
     let mut toolkit = Toolkit::new().expect("create toolkit");
     toolkit
-        .load(include_str!("../../../test-fixtures/mei/query-ids.mei"))
+        .load(include_str!("fixtures/mei/query-ids.mei"))
         .expect("load fixture");
     let svg: String = toolkit.render(Svg::page(1)).expect("paginate fixture");
     assert_valid_svg(&svg);
@@ -978,13 +978,27 @@ fn test_query_page_and_attributes() {
 #[test]
 #[serial]
 fn test_query_time_and_times() {
-    let toolkit = query_fixture();
+    // Stock 6.5 default expansion leaves the notation document's timing
+    // arrays unset. Explicitly select unexpanded output before loading.
+    let mut toolkit = Toolkit::new().unwrap();
+    let svg = toolkit
+        .render_data(
+            include_str!("fixtures/mei/query-ids.mei"),
+            Some(r#"{"expandNever":true}"#),
+        )
+        .unwrap();
+    assert_valid_svg(&svg);
+    let options: serde_json::Value = serde_json::from_str(&toolkit.get_options()).unwrap();
+    assert_eq!(options["expandNever"], true);
     assert_eq!(toolkit.get(Time::of("p02-c")).unwrap(), 0.0);
     assert_eq!(toolkit.get(Time::of("p02-d")).unwrap(), 500.0);
     assert_eq!(toolkit.get(Time::of("missing")).unwrap(), 0.0);
     let times = json_result(toolkit.get(Times::of("p02-d")));
-    assert_eq!(times["tstampOn"], serde_json::json!([500]));
-    assert_eq!(times["tstampOff"], serde_json::json!([1000]));
+    assert_eq!(times["tstampOn"], serde_json::json!([500.0]));
+    assert_eq!(times["tstampOff"], serde_json::json!([1000.0]));
+    assert_eq!(times["qfracOn"], serde_json::json!([[1, 1]]));
+    assert_eq!(times["qfracOff"], serde_json::json!([[2, 1]]));
+    assert_eq!(times["qfracDuration"], serde_json::json!([[1, 1]]));
     assert_eq!(
         json_result(toolkit.get(Times::of("missing"))),
         serde_json::json!({})
@@ -1588,8 +1602,8 @@ fn test_render_png_from_abc() {
 fn test_caller_zip_bytes_and_load_source() {
     use verovioxide::ZipBuffer;
 
-    let mxl = include_bytes!("../../../test-fixtures/musicxml/simple.mxl");
-    let missing = include_bytes!("../../../test-fixtures/musicxml/missing-container.zip");
+    let mxl = include_bytes!("fixtures/musicxml/simple.mxl");
+    let missing = include_bytes!("fixtures/musicxml/missing-container.zip");
     let mut toolkit = Toolkit::new().unwrap();
     toolkit.load_zip_data_buffer(mxl).unwrap();
     let mei = toolkit.get_mei().unwrap();
@@ -1616,7 +1630,7 @@ fn pagination_toolkit(limit: u32) -> Toolkit {
         .build();
     toolkit.set_options(&options).unwrap();
     toolkit
-        .load(include_str!("../../../test-fixtures/mei/pagination.mei"))
+        .load(include_str!("fixtures/mei/pagination.mei"))
         .unwrap();
     toolkit
 }
@@ -1651,6 +1665,13 @@ fn test_system_limit_changes_visible_pagination_without_losing_measures() {
             "system limit {limit}: {} pages, {systems_per_page:?} systems per page",
             toolkit.page_count()
         );
+        let expected: &[usize] = match limit {
+            0 => &[4],
+            1 => &[1, 1, 1, 1],
+            2 => &[2, 2],
+            _ => unreachable!(),
+        };
+        assert_eq!(systems_per_page, expected);
         assert_eq!(measures.len(), 16);
         for n in 1..=16 {
             assert!(measures.contains(&format!("m{n}-measure")));
@@ -1663,8 +1684,7 @@ fn test_system_limit_changes_visible_pagination_without_losing_measures() {
             );
         }
     }
-    assert!(page_counts[0] < page_counts[1]);
-    assert!(page_counts[2] < page_counts[1]);
+    assert_eq!(page_counts, [1, 4, 2]);
 }
 
 #[test]
@@ -1709,7 +1729,7 @@ fn test_caller_page_ranges_validate_before_effects() {
 fn test_caller_mei_mode_setters_change_real_xml() {
     let mut toolkit = Toolkit::new().unwrap();
     toolkit
-        .load(include_str!("../../../test-fixtures/mei/query-ids.mei"))
+        .load(include_str!("fixtures/mei/query-ids.mei"))
         .unwrap();
     let dir = tempfile::tempdir().unwrap();
     for (spec, score_based) in [

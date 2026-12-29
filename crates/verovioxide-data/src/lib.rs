@@ -1,41 +1,5 @@
-//! Bundled SMuFL fonts and resources for verovioxide.
-//!
-//! This crate embeds the SMuFL fonts and related resources from the Verovio
-//! project for use at runtime. The data includes glyph definitions, bounding
-//! boxes, and optional CSS files with embedded WOFF2 fonts for web output.
-//!
-//! # Font Features
-//!
-//! By default, only the Leipzig font is included. Additional fonts can be
-//! enabled via feature flags:
-//!
-//! - `font-leipzig` (default) - Leipzig SMuFL font
-//! - `font-bravura` - Bravura SMuFL font
-//! - `font-gootville` - Gootville SMuFL font
-//! - `font-leland` - Leland SMuFL font
-//! - `font-petaluma` - Petaluma SMuFL font
-//! - `all-fonts` - Enable all fonts
-//!
-//! Note: Bravura is always included as baseline because it's used to build
-//! the glyph name table in Verovio.
-//!
-//! # Example
-//!
-//! ```no_run
-//! use verovioxide_data::{resource_dir, extract_resources};
-//!
-//! // Access embedded resources directly (in-memory)
-//! let dir = resource_dir();
-//! if let Some(bravura) = dir.get_file("Bravura.xml") {
-//!     let contents = bravura.contents_utf8().unwrap();
-//!     println!("Bravura bounding boxes loaded: {} bytes", contents.len());
-//! }
-//!
-//! // Or extract to a temporary directory for file-based access
-//! let temp_dir = extract_resources().expect("Failed to extract resources");
-//! let path = temp_dir.path().join("Bravura.xml");
-//! assert!(path.exists());
-//! ```
+//! Bundled Verovio 6.5 resources. Leipzig and Bravura are included.
+//! Other fonts can be registered with the native toolkit at runtime.
 
 use include_dir::{Dir, include_dir};
 use std::io;
@@ -46,7 +10,7 @@ use thiserror::Error;
 /// The embedded verovio data directory.
 ///
 /// This contains all bundled SMuFL fonts and resources compiled into the binary.
-/// The actual contents depend on which font features are enabled at compile time.
+/// The bundle contains the stock Verovio 6.5 resources.
 static VEROVIO_DATA: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/data");
 
 /// Errors that can occur when working with verovioxide data resources.
@@ -94,8 +58,8 @@ pub enum DataError {
 ///     println!("File: {}", file.path().display());
 /// }
 ///
-/// // Access a specific file - Bravura.xml is always included
-/// let file = dir.get_file("Bravura.xml").expect("Bravura.xml should exist");
+/// // Access a specific file - fonts/Bravura_metadata.json is always included
+/// let file = dir.get_file("fonts/Bravura_metadata.json").expect("fonts/Bravura_metadata.json should exist");
 /// let contents = file.contents_utf8().expect("Should be valid UTF-8");
 /// assert!(contents.len() > 0);
 /// ```
@@ -126,7 +90,7 @@ pub fn resource_dir() -> &'static Dir<'static> {
 /// use verovioxide_data::extract_resources;
 ///
 /// let temp_dir = extract_resources().expect("Failed to extract resources");
-/// let bravura_path = temp_dir.path().join("Bravura.xml");
+/// let bravura_path = temp_dir.path().join("fonts/Bravura_metadata.json");
 /// assert!(bravura_path.exists());
 ///
 /// // Use the resources...
@@ -163,324 +127,210 @@ fn extract_dir_contents(dir: &Dir<'_>, target: &Path) -> Result<(), DataError> {
     Ok(())
 }
 
-/// Returns `true` if the Leipzig font is available.
-///
-/// Leipzig is the default font and is always included unless explicitly disabled.
+/// Whether Leipzig is bundled.
 #[must_use]
 pub const fn has_leipzig() -> bool {
-    cfg!(feature = "font-leipzig")
+    true
 }
-
-/// Returns `true` if the Bravura font is available.
-///
-/// Note: The Bravura baseline data (Bravura.xml and Bravura/) is always included
-/// because it's required for building the glyph name table. This function returns
-/// `true` only when the full Bravura feature is enabled.
+/// Whether Bravura is bundled.
 #[must_use]
 pub const fn has_bravura() -> bool {
-    cfg!(feature = "font-bravura")
+    true
 }
-
-/// Returns `true` if the Gootville font is available.
+/// Whether Gootville is bundled.
 #[must_use]
 pub const fn has_gootville() -> bool {
-    cfg!(feature = "font-gootville")
+    false
 }
-
-/// Returns `true` if the Leland font is available.
+/// Whether Leland is bundled.
 #[must_use]
 pub const fn has_leland() -> bool {
-    cfg!(feature = "font-leland")
+    false
 }
-
-/// Returns `true` if the Petaluma font is available.
+/// Whether Petaluma is bundled.
 #[must_use]
 pub const fn has_petaluma() -> bool {
-    cfg!(feature = "font-petaluma")
+    false
 }
-
-/// Lists all available SMuFL font names based on enabled features.
-///
-/// This always includes "Bravura" as it's required for baseline functionality.
-/// Additional fonts are included based on which feature flags are enabled.
-///
-/// # Example
+/// Names of the bundled music fonts.
 ///
 /// ```
-/// use verovioxide_data::available_fonts;
-///
-/// let fonts = available_fonts();
-/// // Bravura is always included as the baseline font
-/// assert!(fonts.contains(&"Bravura"));
-/// // Should have at least one font
-/// assert!(!fonts.is_empty());
+/// use verovioxide_data::{available_fonts, default_font};
+/// assert_eq!(available_fonts(), ["Leipzig", "Bravura"]);
+/// assert_eq!(default_font(), "Leipzig");
 /// ```
 #[must_use]
 pub fn available_fonts() -> Vec<&'static str> {
-    let mut fonts = vec!["Bravura"]; // Always included as baseline
-
-    if has_leipzig() {
-        fonts.push("Leipzig");
-    }
-    if has_bravura() && !fonts.contains(&"Bravura") {
-        fonts.push("Bravura");
-    }
-    if has_gootville() {
-        fonts.push("Gootville");
-    }
-    if has_leland() {
-        fonts.push("Leland");
-    }
-    if has_petaluma() {
-        fonts.push("Petaluma");
-    }
-
-    fonts
+    vec!["Leipzig", "Bravura"]
 }
-
-/// Returns the default font name.
-///
-/// The default font is Leipzig when the `font-leipzig` feature is enabled,
-/// otherwise falls back to Bravura (which is always available).
+/// The default Verovio music font.
 #[must_use]
 pub const fn default_font() -> &'static str {
-    if cfg!(feature = "font-leipzig") {
-        "Leipzig"
-    } else {
-        "Bravura"
-    }
+    "Leipzig"
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sha2::{Digest, Sha256};
 
-    #[test]
-    fn test_resource_dir_contains_bravura_xml() {
-        let dir = resource_dir();
-        let bravura = dir.get_file("Bravura.xml");
-        assert!(
-            bravura.is_some(),
-            "Bravura.xml should exist in embedded data"
-        );
-    }
-
-    #[test]
-    fn test_resource_dir_contains_bravura_directory() {
-        let dir = resource_dir();
-        let bravura_dir = dir.get_dir("Bravura");
-        assert!(
-            bravura_dir.is_some(),
-            "Bravura/ directory should exist in embedded data"
-        );
-    }
-
-    #[test]
-    fn test_resource_dir_contains_text_directory() {
-        let dir = resource_dir();
-        let text_dir = dir.get_dir("text");
-        assert!(
-            text_dir.is_some(),
-            "text/ directory should exist in embedded data"
-        );
-    }
-
-    #[test]
-    fn test_extract_resources_creates_files() {
-        let temp_dir = extract_resources().expect("Failed to extract resources");
-        let bravura_path = temp_dir.path().join("Bravura.xml");
-        assert!(bravura_path.exists(), "Bravura.xml should be extracted");
-    }
-
-    #[test]
-    fn test_extract_resources_creates_subdirectories() {
-        let temp_dir = extract_resources().expect("Failed to extract resources");
-        let text_path = temp_dir.path().join("text");
-        assert!(text_path.exists(), "text/ directory should be extracted");
-        assert!(text_path.is_dir(), "text should be a directory");
-    }
-
-    #[test]
-    fn test_available_fonts_includes_bravura() {
-        let fonts = available_fonts();
-        assert!(
-            fonts.contains(&"Bravura"),
-            "Bravura should always be available"
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "font-leipzig")]
-    fn test_available_fonts_includes_leipzig_when_feature_enabled() {
-        let fonts = available_fonts();
-        assert!(
-            fonts.contains(&"Leipzig"),
-            "Leipzig should be available when feature is enabled"
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "font-leipzig")]
-    fn test_default_font_is_leipzig_when_feature_enabled() {
-        assert_eq!(default_font(), "Leipzig");
-    }
-
-    #[test]
-    fn test_has_leipzig_matches_feature() {
-        // This test always passes - it just verifies the function works
-        let _ = has_leipzig();
-    }
-
-    #[test]
-    fn test_has_bravura_matches_feature() {
-        let _ = has_bravura();
-    }
-
-    #[test]
-    fn test_has_gootville_matches_feature() {
-        let _ = has_gootville();
-    }
-
-    #[test]
-    fn test_has_leland_matches_feature() {
-        let _ = has_leland();
-    }
-
-    #[test]
-    fn test_has_petaluma_matches_feature() {
-        let _ = has_petaluma();
-    }
-
-    #[test]
-    fn test_bravura_xml_has_content() {
-        let dir = resource_dir();
-        let bravura = dir
-            .get_file("Bravura.xml")
-            .expect("Bravura.xml should exist");
-        let contents = bravura.contents_utf8().expect("Should be valid UTF-8");
-        assert!(
-            contents.contains("bounding-boxes"),
-            "Bravura.xml should contain bounding-boxes element"
-        );
-    }
-
-    #[test]
-    fn test_text_directory_contains_times_font() {
-        let dir = resource_dir();
-        let text_dir = dir.get_dir("text").expect("text/ should exist");
-
-        // include_dir stores full paths from the included directory root
-        // So we need to check for "text/Times.xml" not just "Times.xml"
-        let times = text_dir.get_file("text/Times.xml");
-        assert!(
-            times.is_some(),
-            "text/Times.xml should exist in text directory"
-        );
-    }
-
-    #[test]
-    fn test_default_font_returns_valid_font() {
-        let font = default_font();
-        // Should be either Leipzig or Bravura
-        assert!(
-            font == "Leipzig" || font == "Bravura",
-            "Default font should be Leipzig or Bravura, got: {}",
-            font
-        );
-    }
-
-    #[test]
-    fn test_available_fonts_not_empty() {
-        let fonts = available_fonts();
-        assert!(!fonts.is_empty(), "Should have at least one font available");
-    }
-
-    #[test]
-    fn test_available_fonts_no_duplicates() {
-        let fonts = available_fonts();
-        let mut seen = std::collections::HashSet::new();
-        for font in &fonts {
-            assert!(seen.insert(*font), "Font {} appears more than once", font);
+    fn files(dir: &Dir<'_>, result: &mut Vec<(String, String)>) {
+        for file in dir.files() {
+            result.push((
+                file.path().to_string_lossy().into_owned(),
+                format!("{:x}", Sha256::digest(file.contents())),
+            ));
+        }
+        for child in dir.dirs() {
+            files(child, result);
         }
     }
 
     #[test]
-    fn test_extract_resources_preserves_content() {
-        let temp_dir = extract_resources().expect("Failed to extract resources");
-
-        // Read extracted file
-        let extracted_path = temp_dir.path().join("Bravura.xml");
-        let extracted_content =
-            std::fs::read_to_string(&extracted_path).expect("Failed to read extracted file");
-
-        // Read embedded file
-        let dir = resource_dir();
-        let embedded = dir
-            .get_file("Bravura.xml")
-            .expect("Bravura.xml should exist");
-        let embedded_content = embedded.contents_utf8().expect("Should be valid UTF-8");
-
+    fn test_bundle_matches_stock_paths_and_hashes() {
+        let expected = [
+            (
+                "fonts/Bravura.woff2",
+                "a10e9fb553a823203beed6dfa6d0f02464ca943a59d1cab91cf581cc4c0783c0",
+            ),
+            (
+                "fonts/Bravura_metadata.json",
+                "7083c7715937cf6a67f57463373a09bf1e9b0609906f8a7a20c56a9bf76b052e",
+            ),
+            (
+                "fonts/Bravura_subset.woff2",
+                "a1154d47d283712d67622fa55fa00f69d27e3b0b91a58caede5675c6cef801c5",
+            ),
+            (
+                "fonts/Leipzig.woff2",
+                "c7db72b33a382d5589612c1f3176ccdf5a0c38231fa839806ff1367a6cc69fe6",
+            ),
+            (
+                "fonts/Leipzig_metadata.json",
+                "ad6f0732e5a803a6bba89a5c4f64cb03f7e5e494949ef062bfa934e8defa79d8",
+            ),
+            (
+                "fonts/Leipzig_subset.woff2",
+                "b774ca972521994128afb4d727c42526b9f08f480a5525df0f417bebb162aecc",
+            ),
+            (
+                "fonts/README.md",
+                "39fbb7eab1613c7b2c1404eb0556ba879f778351278d2059ad1ce68b6c041375",
+            ),
+            (
+                "fonts/Tinos-Bold.woff2",
+                "06591737d8fd8215b2fb703cabefcccd3431a34dc383774127e76516790a2e82",
+            ),
+            (
+                "fonts/Tinos-BoldItalic.woff2",
+                "27aa9a1c511c5072c6d60475ae0a3d13fc33b3da8631005a05ecf1a431c8325e",
+            ),
+            (
+                "fonts/Tinos-Italic.woff2",
+                "c264ef6211fc500cf89d40777f0ab8eda3b7e57c7926ee8b4cfdd826c37828b9",
+            ),
+            (
+                "fonts/Tinos-METADATA.pb",
+                "e9db6bd24890351be0ac41486fbcf4ccb10b34ec19f2e77d7a5517f2eb1dbafe",
+            ),
+            (
+                "fonts/Tinos-OFL.txt",
+                "4f4bc3806a1e55789c6ef75ca5fc628297b05292f74966474dc0d40324abc609",
+            ),
+            (
+                "fonts/Tinos-Regular.woff2",
+                "90a44b1ca994c9f23f23a5d7417843bcdd3b88e87e5bd342d00205d6301dd453",
+            ),
+            (
+                "footer.svg",
+                "9d5f2f798262269cd0c375c9536bc6b16d7387e447eaf0e197a6a9b5e0ec28bf",
+            ),
+            (
+                "tuning-glyphnames.json",
+                "4d09dd45bc7b7b887dbb86b6adfd33c4dc1bdf1a870ec259754cf34a346bd3bb",
+            ),
+        ];
+        let mut actual = Vec::new();
+        files(resource_dir(), &mut actual);
+        actual.sort();
         assert_eq!(
-            extracted_content, embedded_content,
-            "Extracted content should match embedded content"
+            actual,
+            expected.map(|(path, hash)| (path.to_owned(), hash.to_owned()))
         );
+        let extracted = extract_resources().unwrap();
+        for (path, hash) in expected {
+            let data = std::fs::read(extracted.path().join(path)).unwrap();
+            assert_eq!(format!("{:x}", Sha256::digest(data)), hash, "{path}");
+        }
+        fn count(path: &Path) -> usize {
+            std::fs::read_dir(path)
+                .unwrap()
+                .map(|entry| {
+                    let path = entry.unwrap().path();
+                    if path.is_dir() { count(&path) } else { 1 }
+                })
+                .sum()
+        }
+        assert_eq!(count(extracted.path()), expected.len());
     }
 
     #[test]
-    fn test_data_error_display() {
-        // Test error Display implementations for coverage
-        let err = DataError::TempDirCreation(std::io::Error::new(
-            std::io::ErrorKind::PermissionDenied,
-            "test error",
+    fn test_bundled_fonts() {
+        assert!(has_leipzig() && has_bravura());
+        assert!(!has_gootville() && !has_leland() && !has_petaluma());
+        assert_eq!(available_fonts(), ["Leipzig", "Bravura"]);
+        assert_eq!(default_font(), "Leipzig");
+    }
+
+    #[test]
+    fn test_extracted_resources_removed_on_drop() {
+        let extracted = extract_resources().unwrap();
+        let path = extracted.path().to_owned();
+        assert!(path.join("fonts/Leipzig.woff2").is_file());
+        drop(extracted);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn test_extraction_reports_io_failures() {
+        let temp = TempDir::new().unwrap();
+        let missing = temp.path().join("missing");
+        assert!(matches!(
+            extract_dir_contents(resource_dir(), &missing),
+            Err(DataError::FileWrite { .. })
         ));
-        let msg = format!("{}", err);
-        assert!(msg.contains("temporary directory"));
-
-        let err = DataError::DirectoryCreation {
-            path: "/test/path".to_string(),
-            source: std::io::Error::new(std::io::ErrorKind::PermissionDenied, "test"),
-        };
-        let msg = format!("{}", err);
-        assert!(msg.contains("/test/path"));
-
-        let err = DataError::FileWrite {
-            path: "/test/file.txt".to_string(),
-            source: std::io::Error::new(std::io::ErrorKind::PermissionDenied, "test"),
-        };
-        let msg = format!("{}", err);
-        assert!(msg.contains("/test/file.txt"));
+        std::fs::write(temp.path().join("fonts"), b"not a directory").unwrap();
+        assert!(matches!(
+            extract_dir_contents(resource_dir(), temp.path()),
+            Err(DataError::DirectoryCreation { .. })
+        ));
     }
 
     #[test]
-    fn test_data_error_debug() {
-        let err =
-            DataError::TempDirCreation(std::io::Error::new(std::io::ErrorKind::Other, "test"));
-        let _ = format!("{:?}", err);
-
-        let err = DataError::DirectoryCreation {
-            path: "test".to_string(),
-            source: std::io::Error::new(std::io::ErrorKind::Other, "test"),
-        };
-        let _ = format!("{:?}", err);
-
-        let err = DataError::FileWrite {
-            path: "test".to_string(),
-            source: std::io::Error::new(std::io::ErrorKind::Other, "test"),
-        };
-        let _ = format!("{:?}", err);
-    }
-
-    #[test]
-    fn test_resource_dir_files_iteration() {
-        let dir = resource_dir();
-        let file_count = dir.files().count();
-        assert!(file_count > 0, "Should have at least one file in root");
-    }
-
-    #[test]
-    fn test_resource_dir_dirs_iteration() {
-        let dir = resource_dir();
-        let dir_count = dir.dirs().count();
-        assert!(dir_count > 0, "Should have at least one subdirectory");
+    fn test_data_errors_display_context() {
+        let error = io::Error::new(io::ErrorKind::PermissionDenied, "denied");
+        assert!(
+            DataError::TempDirCreation(error)
+                .to_string()
+                .contains("temporary")
+        );
+        let error = io::Error::new(io::ErrorKind::PermissionDenied, "denied");
+        assert!(
+            DataError::DirectoryCreation {
+                path: "dir".into(),
+                source: error
+            }
+            .to_string()
+            .contains("dir")
+        );
+        let error = io::Error::new(io::ErrorKind::PermissionDenied, "denied");
+        assert!(
+            DataError::FileWrite {
+                path: "file".into(),
+                source: error
+            }
+            .to_string()
+            .contains("file")
+        );
     }
 }

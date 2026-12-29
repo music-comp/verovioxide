@@ -13,11 +13,11 @@
 
 - **Multi-format input**: Load MusicXML, MEI, ABC, Humdrum, and Plaine & Easie notation
 - **Multi-format output**: Render to SVG, export to MEI/Humdrum/PAE, generate MIDI
-- **Bundled fonts**: Leipzig, Bravura, Gootville, Leland, and Petaluma (SMuFL-compliant)
+- **Bundled fonts**: Leipzig and Bravura (SMuFL-compliant)
 - **Type-safe API**: Builder pattern for options with serde serialization
 - **Zero runtime dependencies**: Verovio statically linked
 - **Complete API coverage**: 100% of the Verovio C++ API wrapped in safe Rust
-- **Production ready**: Comprehensive error handling and 95%+ test coverage
+- **Tested Rust API**: Workspace coverage is reported by `make coverage`, excluding sys and native code
 - **PNG support**: Verovioxide extends beyond the Verovio C++ API with PNG output (in-memory and to-file)
 
 ## Installation
@@ -28,30 +28,10 @@ cargo add verovioxide
 
 The first build compiles the Verovio C++ library from source, which takes several minutes. Subsequent builds use cached artifacts and are fast.
 
-### Faster Builds with Prebuilt Binaries
+### Prebuilt binaries
 
-For faster initial builds, use the prebuilt feature which downloads a pre-compiled Verovio library:
-
-```bash
-cargo add verovioxide-sys --features prebuilt
-cargo add verovioxide
-```
-
-Or in your `Cargo.toml`:
-
-```toml
-[dependencies]
-verovioxide = "0.3"
-verovioxide-sys = { version = "0.3", features = ["prebuilt"] }
-```
-
-Prebuilt binaries are available for:
-
-- macOS (x86_64, aarch64)
-- Linux (x86_64, aarch64)
-- Windows (x86_64 MSVC)
-
-If prebuilt binaries aren't available for your platform, it automatically falls back to compiling from source.
+No verified Verovio 6.5.0 prebuilt is available yet. The default bundled
+build compiles from source. See the sys crate for feature selection.
 
 ## Quick Start
 
@@ -171,9 +151,10 @@ Use `get()` with query types for type-safe element information:
 
 ```rust
 use verovioxide::{Toolkit, Page, Attrs, Time, Times};
+use std::path::Path;
 
 let mut voxide = Toolkit::new()?;
-voxide.load("score.mei")?;
+voxide.load(Path::new("score.mei"))?;
 
 // Get page containing an element
 let page: u32 = voxide.get(Page::of("note-001"))?;
@@ -239,7 +220,7 @@ let options = Options::builder()
     .spacing_system(6)
 
     // Font
-    .font("Leipzig")       // or "Bravura", "Gootville", "Leland", "Petaluma"
+    .font("Leipzig")       // or "Bravura"
     .lyric_size(0.8)
 
     // Layout
@@ -406,31 +387,24 @@ verovioxide = { version = "0.3", default-features = false, features = ["bundled-
 |---------|---------|-------------|
 | `bundled-data` | Yes | Include bundled SMuFL fonts and resources |
 | `png` | Yes | PNG rendering support via resvg |
-| `font-leipzig` | Yes | Leipzig SMuFL font (default font) |
-| `font-bravura` | No | Bravura SMuFL font |
-| `font-gootville` | No | Gootville SMuFL font |
-| `font-leland` | No | Leland SMuFL font |
-| `font-petaluma` | No | Petaluma SMuFL font |
-| `all-fonts` | No | Enable all fonts |
-
-Note: Bravura baseline data is always included as it is required for Verovio's glyph name table.
 
 ### verovioxide-sys
 
 | Feature | Default | Description |
 |---------|---------|-------------|
-| `bundled` | Yes | Compile Verovio C++ library from source |
-| `prebuilt` | No | Download pre-built library from GitHub releases (faster) |
-| `force-rebuild` | No | Select a bundled build instead of a prebuilt archive |
+| `bundled` | Yes | Compile Verovio from source |
+| `prebuilt` | No | Select a verified prebuilt when available |
+| `force-rebuild` | No | Select bundled compilation; Cargo may reuse unchanged outputs |
 
-The `prebuilt` and `bundled` features can be used together - if prebuilt download fails, it falls back to compilation.
+No verified 6.5.0 prebuilt is available yet. With `bundled` enabled the
+build falls back to source. A prebuilt-only build reports an error.
 
-### Enable Additional Fonts
+### Fonts
 
-```toml
-[dependencies]
-verovioxide = { version = "0.3", features = ["font-bravura", "font-leland"] }
-```
+Leipzig and Bravura are bundled together. Other fonts can be supplied
+through the stock native registration functions in `verovioxide-sys`.
+See the [raw registration example](crates/verovioxide-sys/examples/register_fonts.rs)
+for bytes, Base64 and files with matching SMuFL metadata.
 
 ### Custom Resource Path
 
@@ -514,7 +488,7 @@ cargo run --example render_all_pages -- \
 
 ```
 Creating Verovio toolkit with bundled resources...
-Verovio version: 5.7.0
+Verovio version: 6.5.0
 Setting page dimensions: width=2100, height=2970 (A4-like)
 Loading file: examples/Goldberg-Variationen-1-and-2.musicxml (format auto-detected)
 [Warning] MusicXML import: Dangling ending tag skipped
@@ -538,11 +512,11 @@ Done! Rendered 3 pages.
 
 ### Thread Safety
 
-`Toolkit` implements `Send` but not `Sync`. You can move a toolkit between threads, but cannot share references across threads. For concurrent rendering, create separate toolkit instances.
+`Toolkit` implements `Send` but not `Sync`. Native global state remains unguarded, including logging and Humdrum state. Serialize native operations across instances when using shared facilities.
 
 ### Verovio Version
 
-This release uses Verovio 5.7.0.
+This release uses Verovio 6.5.0.
 
 ### Logging
 
@@ -558,7 +532,7 @@ let log = voxide.get_log();
 
 ## License
 
-This project is licensed under the Apache License 2.0.
+First-party code is licensed under MIT OR Apache-2.0. See LICENSE-MIT, LICENSE-APACHE and NOTICE.
 
 **Dependencies:**
 

@@ -14,19 +14,15 @@ include = [
     "data/**/*",
     "Cargo.toml",
     "LICENSE*",
+    "NOTICE",
+    "third-party/**/*",
     "README.md",
 ]
-
-[features]
-default = ["font-leipzig"]
-font-leipzig = []
-font-bravura = []
-font-gootville = []
-font-leland = []
-font-petaluma = []
-all-fonts = ["font-leipzig", "font-bravura", "font-gootville", "font-leland", "font-petaluma"]
 
 [dependencies]
 include_dir = "0.7"
 tempfile = "3"
 thiserror = "2"
+
+[dev-dependencies]
+sha2 = "0.10"

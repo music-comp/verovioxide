@@ -11,6 +11,12 @@
 //! - String pointers must be valid null-terminated C strings
 //! - Returned string pointers are owned by the toolkit and may be invalidated by subsequent calls
 //! - The toolkit must be properly destroyed with `vrvToolkit_destructor` to avoid memory leaks
+//! - Native logging, locale and Humdrum state are shared. Serialize calls
+//!   involving shared state across handles and keep returned strings as owned copies.
+//! - MIDI and timing operations require a loaded score. Native code may assert
+//!   or throw on invalid input. The C wrapper has no exception barrier.
+//! - Font byte lengths must fit a nonnegative C int and describe readable
+//!   buffers. Metadata, aliases and paths must be valid NUL-terminated strings.
 //!
 //! # Example
 //!
@@ -133,7 +139,8 @@ unsafe extern "C" {
     /// `true` if the action was successful, `false` otherwise.
     pub fn vrvToolkit_edit(tkPtr: *mut c_void, editorAction: *const c_char) -> bool;
 
-    /// Get information about the last edit operation.
+    /// Legacy alias for `vrvToolkit_editResponse`.
+    /// The returned string has the same borrowed lifetime as that function.
     ///
     /// # Arguments
     ///
@@ -992,4 +999,61 @@ mod tests {
         let ptr: ToolkitPtr = std::ptr::null_mut();
         assert!(ptr.is_null());
     }
+}
+
+// Additional stock 6.5 entry points. Pointer ownership follows the module safety contract.
+unsafe extern "C" {
+    /// Copy the last edit response. The pointer is borrowed from the toolkit.
+    pub fn vrvToolkit_editResponse(tkPtr: *mut c_void) -> *const c_char;
+    /// Copy the edit status. This differs from the edit response.
+    pub fn vrvToolkit_editStatus(tkPtr: *mut c_void) -> *const c_char;
+    /// Export the loaded score as MusicXML in the toolkit string buffer.
+    pub fn vrvToolkit_exportToMusicXML(tkPtr: *mut c_void) -> *const c_char;
+    /// Export the loaded score to a MusicXML file.
+    pub fn vrvToolkit_exportToMusicXMLFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
+    /// Register readable font bytes under a NUL-terminated alias.
+    pub fn vrvToolkit_registerTextFont(
+        tkPtr: *mut c_void,
+        data: *const c_uchar,
+        length: c_int,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Register font bytes with NUL-terminated SMuFL metadata and alias.
+    pub fn vrvToolkit_registerMusicFont(
+        tkPtr: *mut c_void,
+        data: *const c_uchar,
+        length: c_int,
+        smuflMetadataJson: *const c_char,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Register a base64-encoded text font and alias.
+    pub fn vrvToolkit_registerTextFontBase64(
+        tkPtr: *mut c_void,
+        data: *const c_char,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Register base64 music font data with SMuFL metadata and alias.
+    pub fn vrvToolkit_registerMusicFontBase64(
+        tkPtr: *mut c_void,
+        data: *const c_char,
+        smuflMetadataJson: *const c_char,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Register a text font from a NUL-terminated file path and alias.
+    pub fn vrvToolkit_registerTextFontFile(
+        tkPtr: *mut c_void,
+        filename: *const c_char,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Register a music font and matching SMuFL metadata file under an alias.
+    pub fn vrvToolkit_registerMusicFontFile(
+        tkPtr: *mut c_void,
+        filename: *const c_char,
+        smuflMetadataFilename: *const c_char,
+        alias: *const c_char,
+    ) -> *const c_char;
+    /// Render the loaded score as MIDI JSON in the toolkit string buffer.
+    pub fn vrvToolkit_renderToMIDIJson(tkPtr: *mut c_void) -> *const c_char;
+    /// Render the loaded score to a MIDI JSON file.
+    pub fn vrvToolkit_renderToMIDIJsonFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 }

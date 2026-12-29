@@ -1168,6 +1168,7 @@ name = "verovioxide-data"
 version = "0.3.0"
 dependencies = [
  "include_dir",
+ "sha2",
  "tempfile",
  "thiserror",
 ]
@@ -1176,13 +1177,16 @@ dependencies = [
 name = "verovioxide-sys"
 version = "0.3.0"
 dependencies = [
+ "base64",
  "cc",
  "dunce",
  "flate2",
  "serde_json",
  "sha2",
  "tar",
+ "tempfile",
  "ureq",
+ "verovioxide-data",
 ]
 
 [[package]]

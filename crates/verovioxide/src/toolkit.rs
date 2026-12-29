@@ -1889,6 +1889,9 @@ impl Toolkit {
     /// - [`get_time_for_element`](Self::get_time_for_element) - Get time for a specific element
     pub fn render_to_timemap_with_options(&self, options: &str) -> Result<String> {
         let c_options = CString::new(options)?;
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
 
         // SAFETY: ptr is valid, c_options is a valid null-terminated string
         let timemap_ptr =
@@ -1904,6 +1907,9 @@ impl Toolkit {
     ///
     /// Returns an error if no document is loaded or export fails.
     pub fn render_to_expansion_map(&self) -> Result<String> {
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
         // SAFETY: ptr is valid
         let map_ptr = unsafe { verovioxide_sys::vrvToolkit_renderToExpansionMap(self.ptr) };
 
@@ -2386,6 +2392,10 @@ impl Toolkit {
     /// - [`get_time_for_element`](Self::get_time_for_element) - Get time for a specific element
     /// - [`render_to_timemap`](Self::render_to_timemap) - Get the full timemap
     pub fn get_elements_at_time(&self, millisec: i32) -> Result<String> {
+        // Stock 6.5 requires a loaded score before creating the MIDI document.
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
         // SAFETY: ptr is valid
         let elements_ptr =
             unsafe { verovioxide_sys::vrvToolkit_getElementsAtTime(self.ptr, millisec) };
@@ -2411,6 +2421,10 @@ impl Toolkit {
     /// - [`render_to_timemap`](Self::render_to_timemap) - Get the full timemap
     pub fn get_time_for_element(&self, xml_id: &str) -> Result<f64> {
         let c_id = CString::new(xml_id)?;
+        // Stock 6.5 requires a score before initializing its MIDI document.
+        if self.page_count() == 0 {
+            return Ok(0.0);
+        }
 
         // SAFETY: ptr is valid, c_id is a valid null-terminated string
         let time =
@@ -2453,6 +2467,10 @@ impl Toolkit {
     /// - [`get_notated_id_for_element`](Self::get_notated_id_for_element) - Get notated ID
     pub fn get_expansion_ids_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
+        // Stock 6.5 requires a score before initializing its MIDI document.
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
 
         // SAFETY: ptr is valid, c_id is a valid null-terminated string
         let result_ptr = unsafe {
@@ -2500,6 +2518,10 @@ impl Toolkit {
     /// - [`get_time_for_element`](Self::get_time_for_element) - Get timing for element
     pub fn get_midi_values_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
+        // Stock 6.5 requires a score before initializing its MIDI document.
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
 
         // SAFETY: ptr is valid, c_id is a valid null-terminated string
         let result_ptr =
@@ -2545,6 +2567,10 @@ impl Toolkit {
     /// - [`render_to_expansion_map`](Self::render_to_expansion_map) - Get the full expansion map
     pub fn get_notated_id_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
+        // Stock 6.5 requires a score before initializing its MIDI document.
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
 
         // SAFETY: ptr is valid, c_id is a valid null-terminated string
         let result_ptr =
@@ -2589,6 +2615,10 @@ impl Toolkit {
     /// - [`render_to_timemap`](Self::render_to_timemap) - Get full timemap
     pub fn get_times_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
+        // Stock 6.5 requires a score before initializing its MIDI document.
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
 
         // SAFETY: ptr is valid, c_id is a valid null-terminated string
         let result_ptr =
@@ -3254,24 +3284,20 @@ mod tests {
     #[test]
     fn test_toolkit_get_elements_at_time_no_data() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_elements_at_time(0);
-        // May return empty array or error
-        let _ = result;
+        assert!(toolkit.get_elements_at_time(0).is_err());
     }
 
     #[test]
     fn test_toolkit_get_elements_at_time_negative() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_elements_at_time(-1000);
-        let _ = result;
+        assert!(toolkit.get_elements_at_time(-1000).is_err());
     }
 
     #[test]
     fn test_toolkit_get_time_for_element_not_found() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
         let result = toolkit.get_time_for_element("nonexistent-id");
-        assert!(result.is_ok());
-        // Time may be 0 or negative when not found
+        assert_eq!(result.unwrap(), 0.0);
     }
 
     #[test]
@@ -4095,8 +4121,11 @@ mod tests {
     #[test]
     fn test_toolkit_get_expansion_ids_for_element_not_found() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_expansion_ids_for_element("nonexistent-id");
-        let _ = result;
+        assert!(
+            toolkit
+                .get_expansion_ids_for_element("nonexistent-id")
+                .is_err()
+        );
     }
 
     #[test]
@@ -4110,8 +4139,11 @@ mod tests {
     #[test]
     fn test_toolkit_get_midi_values_for_element_not_found() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_midi_values_for_element("nonexistent-id");
-        let _ = result;
+        assert!(
+            toolkit
+                .get_midi_values_for_element("nonexistent-id")
+                .is_err()
+        );
     }
 
     #[test]
@@ -4125,8 +4157,11 @@ mod tests {
     #[test]
     fn test_toolkit_get_notated_id_for_element_not_found() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_notated_id_for_element("nonexistent-id");
-        let _ = result;
+        assert!(
+            toolkit
+                .get_notated_id_for_element("nonexistent-id")
+                .is_err()
+        );
     }
 
     #[test]
@@ -4140,8 +4175,7 @@ mod tests {
     #[test]
     fn test_toolkit_get_times_for_element_not_found() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_times_for_element("nonexistent-id");
-        let _ = result;
+        assert!(toolkit.get_times_for_element("nonexistent-id").is_err());
     }
 
     #[test]

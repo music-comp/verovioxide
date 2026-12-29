@@ -16,8 +16,7 @@ build = "build.rs"
 default = ["bundled"]
 # Compile Verovio C++ library from source (slower first build, but works everywhere)
 bundled = []
-# Download pre-built Verovio library from GitHub releases (fast, but limited platforms)
-# Supported: x86_64-apple-darwin, aarch64-apple-darwin, x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc
+# Select a verified prebuilt when available. No 6.5.0 assets are published yet.
 prebuilt = []
 # Select a bundled native build even if prebuilt is enabled. Cargo still reuses unchanged outputs.
 # Use with: cargo build --features force-rebuild
@@ -36,3 +35,7 @@ ureq = "3"
 
 [dev-dependencies]
 sha2 = "0.10"
+verovioxide-data = { version = "0.3.0", path = "../verovioxide-data" }
+base64 = "0.22"
+tempfile = "3"
+serde_json = "1"

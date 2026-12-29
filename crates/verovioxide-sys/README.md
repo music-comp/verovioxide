@@ -1,84 +1,36 @@
 # verovioxide-sys
 
-[![][crate-badge]][crate]
-[![][docs-badge]][docs]
+Unsafe C bindings to stock Verovio 6.5.0, plus the legacy editInfo alias.
+See verovioxide for the safe Rust interface. The native C API has shared
+global state and no exception barrier. Copy returned strings before
+subsequent calls and serialize operations involving shared state.
 
-Raw FFI bindings to the [Verovio](https://www.verovio.org/) music notation engraving library.
+## Build
 
-## Overview
+The default `bundled` feature compiles the C++ and C sources. Supply a
+C++20 compiler and C compiler. A checkout with the Verovio submodule is
+preferred. Without it, the build downloads the pinned, hash-verified
+source archive into OUT_DIR. For offline builds set
+`VEROVIO_SOURCE_DIR=/path/to/verovio` to a 6.5.0 source tree.
 
-This crate provides low-level C bindings to Verovio. Most users should use the high-level [`verovioxide`](https://crates.io/crates/verovioxide) crate instead.
+`prebuilt` selects a verified release archive when one exists. No 6.5.0
+prebuilt is available yet, so bundled builds fall back to source and
+prebuilt-only builds fail explicitly. `force-rebuild` selects bundled
+compilation. Cargo reuses unchanged outputs; a fresh CARGO_TARGET_DIR
+requests a fresh compilation.
 
-## Installation
+OUT_DIR contains verovio-build-identity.json, recording source, compiler
+configuration and archive hashes. The native ABI remains unguarded.
 
-```bash
-cargo add verovioxide-sys
-```
+## Font registration
 
-## Features
-
-| Feature | Default | Description |
-|---------|---------|-------------|
-| `bundled` | Yes | Compile Verovio C++ library from source |
-| `prebuilt` | No | Download pre-built library from GitHub releases (faster) |
-| `force-rebuild` | No | Select bundled compilation instead of prebuilt; Cargo reuses unchanged outputs |
-
-### Faster Builds with Prebuilt Binaries
-
-For faster initial builds, enable the `prebuilt` feature:
-
-```toml
-[dependencies]
-verovioxide-sys = { version = "0.3", features = ["prebuilt"] }
-```
-
-Prebuilt binaries are available for:
-
-- macOS (x86_64, aarch64)
-- Linux (x86_64, aarch64)
-- Windows (x86_64 MSVC)
-
-If prebuilt binaries aren't available for your platform, it automatically falls back to compiling from source.
-
-## Build Caching
-
-Cargo owns the native build outputs in the sys crate's OUT_DIR. Unchanged
-inputs reuse Cargo's build-script output. Source and header changes trigger
-a rebuild. The output includes `verovio-build-identity.json` with target,
-source, compiler configuration and archive hashes. The identity currently
-marks the native ABI as unguarded.
-
-To select a bundled build even when prebuilt is enabled, use the feature below.
-Cargo still reuses unchanged outputs. A new CARGO_TARGET_DIR requests a fresh build.
-
-```bash
-cargo build --features force-rebuild
-```
-
-## Corporate/Restricted Networks
-
-If your network blocks GitHub downloads, provide a local Verovio source:
-
-```bash
-VEROVIO_SOURCE_DIR=/path/to/verovio cargo build
-```
-
-## Verovio Version
-
-This crate bundles Verovio 5.7.0.
-
-## Related Crates
-
-- [`verovioxide`](https://crates.io/crates/verovioxide) - High-level safe Rust API
-- [`verovioxide-data`](https://crates.io/crates/verovioxide-data) - Bundled SMuFL fonts and resources
+Run `cargo run -p verovioxide-sys --example register_fonts` in the workspace.
+The example registers text and music fonts from bytes, Base64 and files.
+Supply your own font data and matching SMuFL metadata for music fonts.
+The returned family is canonical and can differ from the alias. Copy
+returned strings immediately. Check lengths and NUL termination.
 
 ## License
 
-This project is licensed under the Apache License 2.0.
-
-Verovio is licensed under the LGPL-3.0.
-
-[crate]: https://crates.io/crates/verovioxide-sys
-[crate-badge]: https://img.shields.io/crates/v/verovioxide-sys.svg
-[docs]: https://docs.rs/verovioxide-sys/
-[docs-badge]: https://img.shields.io/badge/rust-documentation-blue.svg
+First-party code is MIT OR Apache-2.0. Verovio is LGPL-3.0 and the native
+components retain their own terms. See NOTICE and third-party/.

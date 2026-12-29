@@ -39,7 +39,7 @@
 //! println!("{}", svg);
 //! ```
 
-use std::ffi::{CStr, CString, c_void};
+use std::ffi::CString;
 use std::path::Path;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -74,6 +74,86 @@ fn write_output(path: &Path, output: &[u8]) -> Result<()> {
         return Err(Error::RenderError("native output is empty".into()));
     }
     std::fs::write(path, output).map_err(Error::IoError)
+}
+
+// Native font input is bounded by Verovio's MAX_FONT_INPUT.
+const MAX_FONT_BYTES: usize = 32 * 1024 * 1024;
+
+fn font_length(length: usize) -> Result<i32> {
+    if length == 0 || length > MAX_FONT_BYTES {
+        return Err(Error::FontError(
+            "font length must be between 1 byte and 32 MiB".into(),
+        ));
+    }
+    i32::try_from(length).map_err(|_| Error::FontError("font length exceeds native limit".into()))
+}
+
+fn decode_font(font: &str) -> Result<Vec<u8>> {
+    if font.len() > MAX_FONT_BYTES.div_ceil(3) * 4 {
+        return Err(Error::FontError("base64 font exceeds native limit".into()));
+    }
+    let bytes = STANDARD
+        .decode(font)
+        .map_err(|e| Error::FontError(e.to_string()))?;
+    font_length(bytes.len())?;
+    Ok(bytes)
+}
+
+fn read_font(path: &Path) -> Result<Vec<u8>> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)?
+        .take((MAX_FONT_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)?;
+    font_length(bytes.len())?;
+    Ok(bytes)
+}
+
+fn validate_options(json: &str) -> Result<()> {
+    CString::new(json)?;
+    let value: serde_json::Value =
+        serde_json::from_str(json).map_err(|e| Error::OptionsError(e.to_string()))?;
+    let object = value
+        .as_object()
+        .ok_or_else(|| Error::OptionsError("options must be a JSON object".into()))?;
+    fn contains_nul(value: &serde_json::Value) -> bool {
+        match value {
+            serde_json::Value::String(s) => s.contains('\0'),
+            serde_json::Value::Array(a) => a.iter().any(contains_nul),
+            serde_json::Value::Object(o) => {
+                o.iter().any(|(k, v)| k.contains('\0') || contains_nul(v))
+            }
+            _ => false,
+        }
+    }
+    if contains_nul(&value) {
+        return Err(Error::OptionsError("option contains a null byte".into()));
+    }
+    if object
+        .get("setLocale")
+        .is_some_and(|v| v != &serde_json::Value::Bool(false))
+    {
+        return Err(Error::OptionsError(
+            "setLocale is unavailable in the safe API; use false or omit it".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Native logging levels. Logging is process-global.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(i32)]
+pub enum LogLevel {
+    /// Disable logging.
+    Off = 0,
+    /// Log errors.
+    Error = 1,
+    /// Log warnings and errors.
+    Warning = 2,
+    /// Log informational messages and above.
+    Info = 3,
+    /// Log debug messages and above.
+    Debug = 4,
 }
 
 /// Marker type for loading base64-encoded ZIP data (compressed MusicXML).
@@ -190,6 +270,14 @@ impl<'a> LoadSource for ZipBuffer<'a> {
 /// `Toolkit` implements `Send` but not `Sync`. This means you can move a toolkit between
 /// threads, but you cannot share references to it across threads. Each toolkit instance
 /// has internal mutable state that is not thread-safe to access concurrently.
+/// The safe binding serializes native calls across instances. Raw callers
+/// must arrange their own coordination with other native users.
+///
+/// ```compile_fail
+/// use verovioxide::Toolkit;
+/// fn require_sync<T: Sync>() {}
+/// require_sync::<Toolkit>();
+/// ```
 ///
 /// # Resource Management
 ///
@@ -197,8 +285,9 @@ impl<'a> LoadSource for ZipBuffer<'a> {
 /// resources to a temporary directory that is automatically cleaned up when the toolkit
 /// is dropped.
 pub struct Toolkit {
-    /// Raw pointer to the Verovio toolkit instance.
-    ptr: *mut c_void,
+    native: std::cell::RefCell<cxx::UniquePtr<verovioxide_sys::bridge::ffi::Native>>,
+    poisoned: std::cell::Cell<bool>,
+    pending_error: std::cell::RefCell<Option<String>>,
 
     /// Temporary directory holding extracted resources.
     /// Kept alive for the lifetime of the toolkit.
@@ -206,25 +295,16 @@ pub struct Toolkit {
     _temp_dir: Option<TempDir>,
 }
 
-// SAFETY: Toolkit can be sent between threads because:
-// - The underlying Verovio toolkit pointer is owned exclusively
-// - No references are shared across threads
-// - The TempDir is also Send
+// SAFETY: The exclusively owned native object is moved, never shared. All
+// binding calls, including construction and destruction, hold the same lock.
+// Native resource paths and ID state are owned values, not TLS references.
+// See the loaded-toolkit migration tests for the thread boundary.
 unsafe impl Send for Toolkit {}
-
-// NOTE: We intentionally do NOT implement Sync because:
-// - The Verovio toolkit has internal mutable state
-// - Concurrent access to the same toolkit is not safe
-// - Users who need concurrent rendering should create separate toolkits
 
 impl Drop for Toolkit {
     fn drop(&mut self) {
-        if !self.ptr.is_null() {
-            // SAFETY: ptr is valid and was created by a constructor function
-            unsafe {
-                verovioxide_sys::vrvToolkit_destructor(self.ptr);
-            }
-        }
+        // Destruction precedes resource cleanup and uses the binding-wide lock.
+        crate::native::destroy(self.native.get_mut());
     }
 }
 
@@ -267,21 +347,9 @@ impl Toolkit {
             Error::InitializationError("resource path contains invalid UTF-8".into())
         })?;
 
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: c_path is a valid null-terminated string
-        let ptr = unsafe { verovioxide_sys::vrvToolkit_constructorResourcePath(c_path.as_ptr()) };
-
-        if ptr.is_null() {
-            return Err(Error::InitializationError(
-                "failed to create toolkit with resource path".into(),
-            ));
-        }
-
-        Ok(Self {
-            ptr,
-            _temp_dir: Some(temp_dir),
-        })
+        CString::new(path_str)?;
+        let path = path_str.to_owned();
+        Self::create(Some(&path), Some(temp_dir))
     }
 
     /// Creates a new toolkit with an explicit resource path.
@@ -313,22 +381,17 @@ impl Toolkit {
             Error::InitializationError("resource path contains invalid UTF-8".into())
         })?;
 
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: c_path is a valid null-terminated string
-        let ptr = unsafe { verovioxide_sys::vrvToolkit_constructorResourcePath(c_path.as_ptr()) };
-
-        if ptr.is_null() {
-            return Err(Error::InitializationError(
-                "failed to create toolkit with resource path".into(),
-            ));
-        }
-
-        Ok(Self {
-            ptr,
+        CString::new(path_str)?;
+        {
             #[cfg(feature = "bundled-data")]
-            _temp_dir: None,
-        })
+            {
+                Self::create(Some(path_str), None)
+            }
+            #[cfg(not(feature = "bundled-data"))]
+            {
+                Self::create(Some(path_str))
+            }
+        }
     }
 
     /// Creates a new toolkit without loading any resources.
@@ -349,20 +412,63 @@ impl Toolkit {
     /// println!("Verovio version: {}", toolkit.version());
     /// ```
     pub fn without_resources() -> Result<Self> {
-        // SAFETY: This function has no preconditions
-        let ptr = unsafe { verovioxide_sys::vrvToolkit_constructorNoResource() };
+        {
+            #[cfg(feature = "bundled-data")]
+            {
+                Self::create(None, None)
+            }
+            #[cfg(not(feature = "bundled-data"))]
+            {
+                Self::create(None)
+            }
+        }
+    }
 
-        if ptr.is_null() {
-            return Err(Error::InitializationError(
-                "failed to create toolkit without resources".into(),
+    fn create(
+        path: Option<&str>,
+        #[cfg(feature = "bundled-data")] temp_dir: Option<TempDir>,
+    ) -> Result<Self> {
+        let native = crate::native::create(path)?;
+        Ok(Self {
+            native: std::cell::RefCell::new(native),
+            poisoned: std::cell::Cell::new(false),
+            pending_error: std::cell::RefCell::new(None),
+            #[cfg(feature = "bundled-data")]
+            _temp_dir: temp_dir,
+        })
+    }
+
+    fn with_native<T>(
+        &self,
+        f: impl FnOnce(
+            std::pin::Pin<&mut verovioxide_sys::bridge::ffi::Native>,
+        ) -> std::result::Result<T, cxx::Exception>,
+    ) -> Result<T> {
+        if self.poisoned.get() {
+            return Err(Error::NativeError(
+                "toolkit is unusable after a native exception".into(),
             ));
         }
+        let result = crate::native::access(&self.native, f);
+        if let Err(Error::NativeError(message)) = &result {
+            self.poisoned.set(true);
+            let mut pending = self.pending_error.borrow_mut();
+            if pending.is_none() {
+                *pending = Some(message.clone());
+            }
+        } else if let Err(Error::NativeAccessError(message)) = &result {
+            let mut pending = self.pending_error.borrow_mut();
+            if pending.is_none() {
+                *pending = Some(message.clone());
+            }
+        }
+        result
+    }
 
-        Ok(Self {
-            ptr,
-            #[cfg(feature = "bundled-data")]
-            _temp_dir: None,
-        })
+    /// Retrieve the first unconsumed native exception or access error.
+    /// The toolkit remains unusable after an exception, even after retrieval.
+    pub fn take_native_error(&self) -> Option<String> {
+        self.pending_error.borrow_mut().take()
     }
 
     /// Loads music notation from various sources.
@@ -454,9 +560,8 @@ impl Toolkit {
     /// - [`load_file`](Self::load_file) - Load music data from a file
     pub fn load_data(&mut self, data: &str) -> Result<()> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let success = unsafe { verovioxide_sys::vrvToolkit_loadData(self.ptr, c_data.as_ptr()) };
+        let success =
+            self.with_native(|mut native| unsafe { native.as_mut().load_data(c_data.as_bytes()) })?;
 
         if success {
             Ok(())
@@ -513,9 +618,8 @@ impl Toolkit {
             .ok_or_else(|| Error::LoadError("file path contains invalid UTF-8".into()))?;
 
         let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success = unsafe { verovioxide_sys::vrvToolkit_loadFile(self.ptr, c_path.as_ptr()) };
+        let success =
+            self.with_native(|mut native| unsafe { native.as_mut().load_file(c_path.as_bytes()) })?;
 
         if success {
             Ok(())
@@ -560,10 +664,9 @@ impl Toolkit {
     /// - [`load_data`](Self::load_data) - Load music data
     pub fn set_input_from(&mut self, format: &str) -> Result<()> {
         let c_format = CString::new(format)?;
-
-        // SAFETY: ptr is valid, c_format is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_setInputFrom(self.ptr, c_format.as_ptr()) };
+        let success = self.with_native(|mut native| unsafe {
+            native.as_mut().set_input_from(c_format.as_bytes())
+        })?;
 
         if success {
             Ok(())
@@ -604,10 +707,9 @@ impl Toolkit {
     /// - [`render_data`](Self::render_data) - Render data with current output format
     pub fn set_output_to(&mut self, format: &str) -> Result<()> {
         let c_format = CString::new(format)?;
-
-        // SAFETY: ptr is valid, c_format is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_setOutputTo(self.ptr, c_format.as_ptr()) };
+        let success = self.with_native(|mut native| unsafe {
+            native.as_mut().set_output_to(c_format.as_bytes())
+        })?;
 
         if success {
             Ok(())
@@ -657,10 +759,9 @@ impl Toolkit {
     /// - [`load_data`](Self::load_data) - Load uncompressed data
     pub fn load_zip_data_base64(&mut self, data: &str) -> Result<()> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_loadZipDataBase64(self.ptr, c_data.as_ptr()) };
+        let success = self.with_native(|mut native| unsafe {
+            native.as_mut().load_zip_data_base64(c_data.as_bytes())
+        })?;
 
         if success {
             Ok(())
@@ -703,9 +804,9 @@ impl Toolkit {
     pub fn load_zip_data_buffer(&mut self, data: &[u8]) -> Result<()> {
         let length = zip_length(data.len())?;
         // SAFETY: data remains live for the call and length fits c_int.
-        let success = unsafe {
-            verovioxide_sys::vrvToolkit_loadZipDataBuffer(self.ptr, data.as_ptr(), length)
-        };
+        let success = self.with_native(|mut native| unsafe {
+            native.as_mut().load_zip_data_buffer(data, length)
+        })?;
         if success {
             Ok(())
         } else {
@@ -750,13 +851,10 @@ impl Toolkit {
     /// - [`render_to_pae`](Self::render_to_pae) - Export to PAE
     pub fn validate_pae(&self, data: &str) -> Result<String> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_validatePAE(self.ptr, c_data.as_ptr()) };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to validate PAE".into()))
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().validate_pae(c_data.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     /// Validates PAE code from a file.
@@ -798,14 +896,10 @@ impl Toolkit {
             .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
 
         let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_validatePAEFile(self.ptr, c_path.as_ptr()) };
-
-        self.ptr_to_string(result_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to validate PAE file: {}", path.display()))
-        })
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().validate_pae_file(c_path.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     // =========================================================================
@@ -844,9 +938,8 @@ impl Toolkit {
     /// - [`edit`](Self::edit) - Perform editor actions
     pub fn select(&mut self, selection: &str) -> Result<()> {
         let c_selection = CString::new(selection)?;
-
-        // SAFETY: ptr is valid, c_selection is a valid null-terminated string
-        let success = unsafe { verovioxide_sys::vrvToolkit_select(self.ptr, c_selection.as_ptr()) };
+        let success = self
+            .with_native(|mut native| unsafe { native.as_mut().select(c_selection.as_bytes()) })?;
 
         if success {
             Ok(())
@@ -874,8 +967,7 @@ impl Toolkit {
     ///
     /// - [`redo_layout`](Self::redo_layout) - Full layout recalculation
     pub fn redo_page_pitch_pos_layout(&mut self) {
-        // SAFETY: ptr is valid
-        unsafe { verovioxide_sys::vrvToolkit_redoPagePitchPosLayout(self.ptr) };
+        let _ = self.try_redo_page_pitch_pos_layout();
     }
 
     /// Resets the XML ID seed.
@@ -898,8 +990,7 @@ impl Toolkit {
     /// // Now newly generated IDs will be deterministic based on this seed
     /// ```
     pub fn reset_xml_id_seed(&mut self, seed: i32) {
-        // SAFETY: ptr is valid
-        unsafe { verovioxide_sys::vrvToolkit_resetXmlIdSeed(self.ptr, seed) };
+        let _ = self.try_reset_xml_id_seed(seed);
     }
 
     /// Gets the option usage string.
@@ -923,9 +1014,7 @@ impl Toolkit {
     /// - [`get_options`](Self::get_options) - Get current options
     #[must_use]
     pub fn get_option_usage_string(&self) -> String {
-        // SAFETY: ptr is valid
-        let usage_ptr = unsafe { verovioxide_sys::vrvToolkit_getOptionUsageString(self.ptr) };
-        self.ptr_to_string(usage_ptr).unwrap_or_default()
+        self.try_get_option_usage_string().unwrap_or_default()
     }
 
     // =========================================================================
@@ -1227,20 +1316,21 @@ impl Toolkit {
     /// - [`render_all_pages`](Self::render_all_pages) - Render all pages at once
     /// - [`page_count`](Self::page_count) - Get the total number of pages
     pub fn render_to_svg(&self, page: u32) -> Result<String> {
-        let page_count = self.page_count();
+        let page_count = self.try_page_count()?;
         if page == 0 || page > page_count {
             return Err(Error::RenderError(format!(
                 "page {} out of range (document has {} pages)",
                 page, page_count
             )));
         }
-
-        // SAFETY: ptr is valid, page number is in range
-        let svg_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_renderToSVG(self.ptr, page as i32, false) };
-
-        self.ptr_to_string(svg_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render SVG".into()))
+        let svg_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().render_to_svg(page as i32, false)
+        })?;
+        if svg_ptr.is_empty() {
+            Err(Error::RenderError("failed to render SVG".into()))
+        } else {
+            Ok(svg_ptr)
+        }
     }
 
     /// Renders a page to SVG with XML declaration.
@@ -1261,20 +1351,21 @@ impl Toolkit {
     /// - [`render_to_svg`](Self::render_to_svg) - Render without XML declaration
     /// - [`render_all_pages`](Self::render_all_pages) - Render all pages at once
     pub fn render_to_svg_with_declaration(&self, page: u32) -> Result<String> {
-        let page_count = self.page_count();
+        let page_count = self.try_page_count()?;
         if page == 0 || page > page_count {
             return Err(Error::RenderError(format!(
                 "page {} out of range (document has {} pages)",
                 page, page_count
             )));
         }
-
-        // SAFETY: ptr is valid, page number is in range
-        let svg_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_renderToSVG(self.ptr, page as i32, true) };
-
-        self.ptr_to_string(svg_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render SVG".into()))
+        let svg_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().render_to_svg(page as i32, true)
+        })?;
+        if svg_ptr.is_empty() {
+            Err(Error::RenderError("failed to render SVG".into()))
+        } else {
+            Ok(svg_ptr)
+        }
     }
 
     /// Renders all pages to SVG.
@@ -1315,7 +1406,7 @@ impl Toolkit {
     /// - [`render_to_svg`](Self::render_to_svg) - Render a single page
     /// - [`page_count`](Self::page_count) - Get the total number of pages
     pub fn render_all_pages(&self) -> Result<Vec<String>> {
-        let count = self.page_count();
+        let count = self.try_page_count()?;
         let mut pages = Vec::with_capacity(count as usize);
 
         for page in 1..=count {
@@ -1323,6 +1414,13 @@ impl Toolkit {
         }
 
         Ok(pages)
+    }
+
+    /// Fallible alternative to [`page_count`](Self::page_count).
+    pub fn try_page_count(&self) -> Result<u32> {
+        Ok(self
+            .with_native(|mut native| unsafe { native.as_mut().get_page_count() })?
+            .max(0) as u32)
     }
 
     /// Returns the number of pages in the loaded document.
@@ -1346,9 +1444,7 @@ impl Toolkit {
     /// - [`render_all_pages`](Self::render_all_pages) - Render all pages at once
     #[must_use]
     pub fn page_count(&self) -> u32 {
-        // SAFETY: ptr is valid
-        let count = unsafe { verovioxide_sys::vrvToolkit_getPageCount(self.ptr) };
-        count.max(0) as u32
+        self.try_page_count().unwrap_or_default()
     }
 
     /// Sets rendering options.
@@ -1402,10 +1498,13 @@ impl Toolkit {
             .to_json()
             .map_err(|e| Error::OptionsError(e.to_string()))?;
 
-        let c_json = CString::new(json)?;
+        self.set_options_json(&json)
+    }
 
-        // SAFETY: ptr is valid, c_json is a valid null-terminated string
-        let success = unsafe { verovioxide_sys::vrvToolkit_setOptions(self.ptr, c_json.as_ptr()) };
+    fn set_options_json_inner(&mut self, json: &str) -> Result<()> {
+        let c_json = CString::new(json)?;
+        let success = self
+            .with_native(|mut native| unsafe { native.as_mut().set_options(c_json.as_bytes()) })?;
 
         if success {
             Ok(())
@@ -1434,9 +1533,7 @@ impl Toolkit {
     /// - [`get_available_options`](Self::get_available_options) - Get all available options
     #[must_use]
     pub fn get_options(&self) -> String {
-        // SAFETY: ptr is valid
-        let options_ptr = unsafe { verovioxide_sys::vrvToolkit_getOptions(self.ptr) };
-        self.ptr_to_string(options_ptr).unwrap_or_default()
+        self.try_get_options().unwrap_or_default()
     }
 
     /// Gets the default options as a JSON string.
@@ -1458,9 +1555,7 @@ impl Toolkit {
     /// - [`reset_options`](Self::reset_options) - Reset to default options
     #[must_use]
     pub fn get_default_options(&self) -> String {
-        // SAFETY: ptr is valid
-        let options_ptr = unsafe { verovioxide_sys::vrvToolkit_getDefaultOptions(self.ptr) };
-        self.ptr_to_string(options_ptr).unwrap_or_default()
+        self.try_get_default_options().unwrap_or_default()
     }
 
     /// Gets all available options and their descriptions as a JSON string.
@@ -1482,9 +1577,7 @@ impl Toolkit {
     /// - [`get_default_options`](Self::get_default_options) - Get default options as JSON
     #[must_use]
     pub fn get_available_options(&self) -> String {
-        // SAFETY: ptr is valid
-        let options_ptr = unsafe { verovioxide_sys::vrvToolkit_getAvailableOptions(self.ptr) };
-        self.ptr_to_string(options_ptr).unwrap_or_default()
+        self.try_get_available_options().unwrap_or_default()
     }
 
     /// Resets all options to their default values.
@@ -1504,8 +1597,7 @@ impl Toolkit {
     /// - [`get_options`](Self::get_options) - Get current options as JSON
     /// - [`get_default_options`](Self::get_default_options) - Get default options as JSON
     pub fn reset_options(&mut self) {
-        // SAFETY: ptr is valid
-        unsafe { verovioxide_sys::vrvToolkit_resetOptions(self.ptr) };
+        let _ = self.try_reset_options();
     }
 
     /// Returns the Verovio version string.
@@ -1520,10 +1612,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn version(&self) -> String {
-        // SAFETY: ptr is valid
-        let version_ptr = unsafe { verovioxide_sys::vrvToolkit_getVersion(self.ptr) };
-        self.ptr_to_string(version_ptr)
-            .unwrap_or_else(|| "unknown".to_string())
+        self.try_version().unwrap_or_else(|_| "unknown".into())
     }
 
     /// Returns the log output from Verovio.
@@ -1545,9 +1634,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn get_log(&self) -> String {
-        // SAFETY: ptr is valid
-        let log_ptr = unsafe { verovioxide_sys::vrvToolkit_getLog(self.ptr) };
-        self.ptr_to_string(log_ptr).unwrap_or_default()
+        self.try_get_log().unwrap_or_default()
     }
 
     /// Exports the loaded document as MEI.
@@ -1593,12 +1680,9 @@ impl Toolkit {
     /// - [`get_mei`](Self::get_mei) - Export with default options
     pub fn get_mei_with_options(&self, options: &str) -> Result<String> {
         let c_options = CString::new(options)?;
-
-        // SAFETY: ptr is valid, c_options is a valid null-terminated string
-        let mei_ptr = unsafe { verovioxide_sys::vrvToolkit_getMEI(self.ptr, c_options.as_ptr()) };
-
-        self.ptr_to_string(mei_ptr)
-            .ok_or_else(|| Error::RenderError("failed to export MEI".into()))
+        let mei_ptr = self
+            .native_string(|mut native| unsafe { native.as_mut().get_mei(c_options.as_bytes()) })?;
+        Ok(mei_ptr)
     }
 
     /// Exports the loaded document as Humdrum.
@@ -1613,11 +1697,9 @@ impl Toolkit {
     /// - [`render_to_pae`](Self::render_to_pae) - Export as Plaine & Easie
     /// - [`render_to_midi`](Self::render_to_midi) - Export as MIDI
     pub fn get_humdrum(&self) -> Result<String> {
-        // SAFETY: ptr is valid
-        let humdrum_ptr = unsafe { verovioxide_sys::vrvToolkit_getHumdrum(self.ptr) };
-
-        self.ptr_to_string(humdrum_ptr)
-            .ok_or_else(|| Error::RenderError("failed to export Humdrum".into()))
+        let humdrum_ptr =
+            self.native_string(|mut native| unsafe { native.as_mut().get_humdrum() })?;
+        Ok(humdrum_ptr)
     }
 
     // =========================================================================
@@ -1658,14 +1740,18 @@ impl Toolkit {
     /// - [`get_humdrum`](Self::get_humdrum) - Get Humdrum from loaded document
     pub fn convert_humdrum_to_humdrum(&self, data: &str) -> Result<String> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let result_ptr = unsafe {
-            verovioxide_sys::vrvToolkit_convertHumdrumToHumdrum(self.ptr, c_data.as_ptr())
-        };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to convert Humdrum to Humdrum".into()))
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native
+                .as_mut()
+                .convert_humdrum_to_humdrum(c_data.as_bytes())
+        })?;
+        if result_ptr.is_empty() {
+            Err(Error::RenderError(
+                "failed to convert Humdrum to Humdrum".into(),
+            ))
+        } else {
+            Ok(result_ptr)
+        }
     }
 
     /// Converts Humdrum data to MIDI (base64-encoded).
@@ -1701,13 +1787,16 @@ impl Toolkit {
     /// - [`render_to_midi`](Self::render_to_midi) - Render loaded document to MIDI
     pub fn convert_humdrum_to_midi(&self, data: &str) -> Result<String> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_convertHumdrumToMIDI(self.ptr, c_data.as_ptr()) };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to convert Humdrum to MIDI".into()))
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().convert_humdrum_to_midi(c_data.as_bytes())
+        })?;
+        if result_ptr.is_empty() {
+            Err(Error::RenderError(
+                "failed to convert Humdrum to MIDI".into(),
+            ))
+        } else {
+            Ok(result_ptr)
+        }
     }
 
     /// Converts MEI data to Humdrum.
@@ -1743,13 +1832,16 @@ impl Toolkit {
     /// - [`convert_humdrum_to_humdrum`](Self::convert_humdrum_to_humdrum) - Process Humdrum
     pub fn convert_mei_to_humdrum(&self, data: &str) -> Result<String> {
         let c_data = CString::new(data)?;
-
-        // SAFETY: ptr is valid, c_data is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_convertMEIToHumdrum(self.ptr, c_data.as_ptr()) };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to convert MEI to Humdrum".into()))
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().convert_mei_to_humdrum(c_data.as_bytes())
+        })?;
+        if result_ptr.is_empty() {
+            Err(Error::RenderError(
+                "failed to convert MEI to Humdrum".into(),
+            ))
+        } else {
+            Ok(result_ptr)
+        }
     }
 
     /// Renders data with options in one step.
@@ -1788,15 +1880,18 @@ impl Toolkit {
     /// - [`render_to_svg`](Self::render_to_svg) - Render to SVG
     pub fn render_data(&mut self, data: &str, options: Option<&str>) -> Result<String> {
         let c_data = CString::new(data)?;
+        self.validate_option_schema(options.unwrap_or("{}"))?;
         let c_options = CString::new(options.unwrap_or("{}"))?;
-
-        // SAFETY: ptr is valid, c_data and c_options are valid null-terminated strings
-        let result_ptr = unsafe {
-            verovioxide_sys::vrvToolkit_renderData(self.ptr, c_data.as_ptr(), c_options.as_ptr())
-        };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render data".into()))
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native
+                .as_mut()
+                .render_data(c_data.as_bytes(), c_options.as_bytes())
+        })?;
+        if result_ptr.is_empty() {
+            Err(Error::RenderError("failed to render data".into()))
+        } else {
+            Ok(result_ptr)
+        }
     }
 
     /// Renders the loaded document to MIDI as base64-encoded data.
@@ -1819,15 +1914,16 @@ impl Toolkit {
     /// - [`render_to_pae`](Self::render_to_pae) - Export as Plaine & Easie
     /// - [`render_to_timemap`](Self::render_to_timemap) - Get timing information
     pub fn render_to_midi(&self) -> Result<String> {
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, data is loaded
-        let midi_ptr = unsafe { verovioxide_sys::vrvToolkit_renderToMIDI(self.ptr) };
-
-        self.ptr_to_string(midi_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render MIDI".into()))
+        let midi_ptr =
+            self.native_string(|mut native| unsafe { native.as_mut().render_to_midi() })?;
+        if midi_ptr.is_empty() {
+            Err(Error::RenderError("failed to render MIDI".into()))
+        } else {
+            Ok(midi_ptr)
+        }
     }
 
     /// Renders the loaded document to Plaine & Easie code.
@@ -1842,15 +1938,16 @@ impl Toolkit {
     /// - [`get_humdrum`](Self::get_humdrum) - Export as Humdrum
     /// - [`render_to_midi`](Self::render_to_midi) - Export as MIDI
     pub fn render_to_pae(&self) -> Result<String> {
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, data is loaded
-        let pae_ptr = unsafe { verovioxide_sys::vrvToolkit_renderToPAE(self.ptr) };
-
-        self.ptr_to_string(pae_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render PAE".into()))
+        let pae_ptr =
+            self.native_string(|mut native| unsafe { native.as_mut().render_to_pae() })?;
+        if pae_ptr.is_empty() {
+            Err(Error::RenderError("failed to render PAE".into()))
+        } else {
+            Ok(pae_ptr)
+        }
     }
 
     /// Gets the timemap as JSON.
@@ -1889,16 +1986,17 @@ impl Toolkit {
     /// - [`get_time_for_element`](Self::get_time_for_element) - Get time for a specific element
     pub fn render_to_timemap_with_options(&self, options: &str) -> Result<String> {
         let c_options = CString::new(options)?;
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, c_options is a valid null-terminated string
-        let timemap_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_renderToTimemap(self.ptr, c_options.as_ptr()) };
-
-        self.ptr_to_string(timemap_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render timemap".into()))
+        let timemap_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().render_to_timemap(c_options.as_bytes())
+        })?;
+        if timemap_ptr.is_empty() {
+            Err(Error::RenderError("failed to render timemap".into()))
+        } else {
+            Ok(timemap_ptr)
+        }
     }
 
     /// Gets the expansion map as JSON.
@@ -1907,14 +2005,16 @@ impl Toolkit {
     ///
     /// Returns an error if no document is loaded or export fails.
     pub fn render_to_expansion_map(&self) -> Result<String> {
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-        // SAFETY: ptr is valid
-        let map_ptr = unsafe { verovioxide_sys::vrvToolkit_renderToExpansionMap(self.ptr) };
-
-        self.ptr_to_string(map_ptr)
-            .ok_or_else(|| Error::RenderError("failed to render expansion map".into()))
+        let map_ptr =
+            self.native_string(|mut native| unsafe { native.as_mut().render_to_expansion_map() })?;
+        if map_ptr.is_empty() {
+            Err(Error::RenderError("failed to render expansion map".into()))
+        } else {
+            Ok(map_ptr)
+        }
     }
 
     // =========================================================================
@@ -2068,7 +2168,7 @@ impl Toolkit {
     /// - [`render_to_expansion_map`](Self::render_to_expansion_map) - Render to string
     pub fn render_to_expansion_map_file(&self, path: &Path) -> Result<()> {
         validate_output_path(path)?;
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
         let map = self.render_to_expansion_map()?;
@@ -2109,7 +2209,7 @@ impl Toolkit {
         validate_output_path(path)?;
         let options = options.unwrap_or("{}");
         CString::new(options)?;
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
         let map = self.render_to_timemap_with_options(options)?;
@@ -2218,8 +2318,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn get_scale(&self) -> i32 {
-        // SAFETY: ptr is valid
-        unsafe { verovioxide_sys::vrvToolkit_getScale(self.ptr) }
+        self.try_get_scale().unwrap_or_default()
     }
 
     /// Sets the rendering scale as a percentage.
@@ -2232,8 +2331,7 @@ impl Toolkit {
     ///
     /// Returns an error if the scale value is invalid.
     pub fn set_scale(&mut self, scale: i32) -> Result<()> {
-        // SAFETY: ptr is valid
-        let success = unsafe { verovioxide_sys::vrvToolkit_setScale(self.ptr, scale) };
+        let success = self.with_native(|mut native| unsafe { native.as_mut().set_scale(scale) })?;
 
         if success {
             Ok(())
@@ -2257,9 +2355,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn get_id(&self) -> String {
-        // SAFETY: ptr is valid
-        let id_ptr = unsafe { verovioxide_sys::vrvToolkit_getID(self.ptr) };
-        self.ptr_to_string(id_ptr).unwrap_or_default()
+        self.try_get_id().unwrap_or_default()
     }
 
     /// Gets the current resource path.
@@ -2277,9 +2373,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn get_resource_path(&self) -> String {
-        // SAFETY: ptr is valid
-        let path_ptr = unsafe { verovioxide_sys::vrvToolkit_getResourcePath(self.ptr) };
-        self.ptr_to_string(path_ptr).unwrap_or_default()
+        self.try_get_resource_path().unwrap_or_default()
     }
 
     /// Sets the resource path.
@@ -2297,10 +2391,9 @@ impl Toolkit {
             .ok_or_else(|| Error::OptionsError("resource path contains invalid UTF-8".into()))?;
 
         let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_setResourcePath(self.ptr, c_path.as_ptr()) };
+        let success = self.with_native(|mut native| unsafe {
+            native.as_mut().set_resource_path(c_path.as_bytes())
+        })?;
 
         if success {
             Ok(())
@@ -2336,10 +2429,9 @@ impl Toolkit {
     /// ```
     pub fn get_page_with_element(&self, xml_id: &str) -> Result<u32> {
         let c_id = CString::new(xml_id)?;
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let page =
-            unsafe { verovioxide_sys::vrvToolkit_getPageWithElement(self.ptr, c_id.as_ptr()) };
+        let page = self.with_native(|mut native| unsafe {
+            native.as_mut().get_page_with_element(c_id.as_bytes())
+        })?;
 
         Ok(page.max(0) as u32)
     }
@@ -2367,14 +2459,10 @@ impl Toolkit {
     /// ```
     pub fn get_element_attr(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let attr_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_getElementAttr(self.ptr, c_id.as_ptr()) };
-
-        self.ptr_to_string(attr_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to get attributes for element: {}", xml_id))
-        })
+        let attr_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().get_element_attr(c_id.as_bytes())
+        })?;
+        Ok(attr_ptr)
     }
 
     /// Gets elements at a specific time in milliseconds.
@@ -2393,16 +2481,13 @@ impl Toolkit {
     /// - [`render_to_timemap`](Self::render_to_timemap) - Get the full timemap
     pub fn get_elements_at_time(&self, millisec: i32) -> Result<String> {
         // Stock 6.5 requires a loaded score before creating the MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-        // SAFETY: ptr is valid
-        let elements_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_getElementsAtTime(self.ptr, millisec) };
-
-        self.ptr_to_string(elements_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to get elements at time: {}", millisec))
-        })
+        let elements_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().get_elements_at_time(millisec)
+        })?;
+        Ok(elements_ptr)
     }
 
     /// Gets the time (in milliseconds) for an element.
@@ -2422,13 +2507,14 @@ impl Toolkit {
     pub fn get_time_for_element(&self, xml_id: &str) -> Result<f64> {
         let c_id = CString::new(xml_id)?;
         // Stock 6.5 requires a score before initializing its MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Ok(0.0);
         }
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let time =
-            unsafe { verovioxide_sys::vrvToolkit_getTimeForElement(self.ptr, c_id.as_ptr()) };
+        let time = self
+            .with_native(|mut native| unsafe {
+                native.as_mut().get_time_for_element(c_id.as_bytes())
+            })?
+            .into();
 
         Ok(time)
     }
@@ -2468,21 +2554,15 @@ impl Toolkit {
     pub fn get_expansion_ids_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
         // Stock 6.5 requires a score before initializing its MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let result_ptr = unsafe {
-            verovioxide_sys::vrvToolkit_getExpansionIdsForElement(self.ptr, c_id.as_ptr())
-        };
-
-        self.ptr_to_string(result_ptr).ok_or_else(|| {
-            Error::RenderError(format!(
-                "failed to get expansion IDs for element: {}",
-                xml_id
-            ))
-        })
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native
+                .as_mut()
+                .get_expansion_ids_for_element(c_id.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     /// Gets MIDI values for an element.
@@ -2519,17 +2599,13 @@ impl Toolkit {
     pub fn get_midi_values_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
         // Stock 6.5 requires a score before initializing its MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_getMIDIValuesForElement(self.ptr, c_id.as_ptr()) };
-
-        self.ptr_to_string(result_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to get MIDI values for element: {}", xml_id))
-        })
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().get_midi_values_for_element(c_id.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     /// Gets the notated ID for an element.
@@ -2568,17 +2644,13 @@ impl Toolkit {
     pub fn get_notated_id_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
         // Stock 6.5 requires a score before initializing its MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_getNotatedIdForElement(self.ptr, c_id.as_ptr()) };
-
-        self.ptr_to_string(result_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to get notated ID for element: {}", xml_id))
-        })
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().get_notated_id_for_element(c_id.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     /// Gets timing information for an element.
@@ -2616,17 +2688,13 @@ impl Toolkit {
     pub fn get_times_for_element(&self, xml_id: &str) -> Result<String> {
         let c_id = CString::new(xml_id)?;
         // Stock 6.5 requires a score before initializing its MIDI document.
-        if self.page_count() == 0 {
+        if self.try_page_count()? == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
-
-        // SAFETY: ptr is valid, c_id is a valid null-terminated string
-        let result_ptr =
-            unsafe { verovioxide_sys::vrvToolkit_getTimesForElement(self.ptr, c_id.as_ptr()) };
-
-        self.ptr_to_string(result_ptr).ok_or_else(|| {
-            Error::RenderError(format!("failed to get times for element: {}", xml_id))
-        })
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native.as_mut().get_times_for_element(c_id.as_bytes())
+        })?;
+        Ok(result_ptr)
     }
 
     /// Gets descriptive features from the document.
@@ -2659,14 +2727,21 @@ impl Toolkit {
     /// ```
     pub fn get_descriptive_features(&self, options: Option<&str>) -> Result<String> {
         let c_options = CString::new(options.unwrap_or("{}"))?;
-
-        // SAFETY: ptr is valid, c_options is a valid null-terminated string
-        let result_ptr = unsafe {
-            verovioxide_sys::vrvToolkit_getDescriptiveFeatures(self.ptr, c_options.as_ptr())
-        };
-
-        self.ptr_to_string(result_ptr)
-            .ok_or_else(|| Error::RenderError("failed to get descriptive features".into()))
+        if self.try_page_count()? == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
+        }
+        let result_ptr = self.native_string(|mut native| unsafe {
+            native
+                .as_mut()
+                .get_descriptive_features(c_options.as_bytes())
+        })?;
+        if result_ptr.is_empty() {
+            Err(Error::RenderError(
+                "failed to get descriptive features".into(),
+            ))
+        } else {
+            Ok(result_ptr)
+        }
     }
 
     /// Redoes the layout with optional new options.
@@ -2675,10 +2750,11 @@ impl Toolkit {
     ///
     /// * `options` - Optional JSON string with layout options
     pub fn redo_layout(&mut self, options: Option<&str>) -> Result<()> {
+        validate_options(options.unwrap_or("{}"))?;
         let c_options = CString::new(options.unwrap_or("{}"))?;
-
-        // SAFETY: ptr is valid, c_options is a valid null-terminated string
-        unsafe { verovioxide_sys::vrvToolkit_redoLayout(self.ptr, c_options.as_ptr()) };
+        self.with_native(|mut native| unsafe {
+            native.as_mut().redo_layout(c_options.as_bytes())
+        })?;
 
         Ok(())
     }
@@ -2694,9 +2770,8 @@ impl Toolkit {
     /// Returns an error if the action fails.
     pub fn edit(&mut self, action: &str) -> Result<()> {
         let c_action = CString::new(action)?;
-
-        // SAFETY: ptr is valid, c_action is a valid null-terminated string
-        let success = unsafe { verovioxide_sys::vrvToolkit_edit(self.ptr, c_action.as_ptr()) };
+        let success =
+            self.with_native(|mut native| unsafe { native.as_mut().edit(c_action.as_bytes()) })?;
 
         if success {
             Ok(())
@@ -2723,9 +2798,7 @@ impl Toolkit {
     /// ```
     #[must_use]
     pub fn edit_info(&self) -> String {
-        // SAFETY: ptr is valid
-        let info_ptr = unsafe { verovioxide_sys::vrvToolkit_editInfo(self.ptr) };
-        self.ptr_to_string(info_ptr).unwrap_or_default()
+        self.try_edit_info().unwrap_or_default()
     }
 
     /// Enables or disables logging to stderr.
@@ -2735,7 +2808,7 @@ impl Toolkit {
     /// * `enable` - `true` to enable logging, `false` to disable
     pub fn enable_log(enable: bool) {
         // SAFETY: This function has no preconditions
-        unsafe { verovioxide_sys::enableLog(enable) };
+        crate::native::legacy_control(Self::try_enable_log(enable));
     }
 
     /// Enables or disables logging to an internal buffer.
@@ -2747,21 +2820,365 @@ impl Toolkit {
     /// * `enable` - `true` to enable buffer logging, `false` to disable
     pub fn enable_log_to_buffer(enable: bool) {
         // SAFETY: This function has no preconditions
-        unsafe { verovioxide_sys::enableLogToBuffer(enable) };
+        crate::native::legacy_control(Self::try_enable_log_to_buffer(enable));
+    }
+    /// Fallible alternative to [`version`](Self::version).
+    pub fn try_version(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_version() })
+    }
+    /// Fallible alternative to [`get_options`](Self::get_options).
+    pub fn try_get_options(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_options() })
+    }
+    /// Fallible alternative to [`get_default_options`](Self::get_default_options).
+    pub fn try_get_default_options(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_default_options() })
+    }
+    /// Fallible alternative to [`get_available_options`](Self::get_available_options).
+    pub fn try_get_available_options(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_available_options() })
+    }
+    /// Fallible alternative to [`get_option_usage_string`](Self::get_option_usage_string).
+    pub fn try_get_option_usage_string(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_option_usage_string() })
+    }
+    /// Fallible alternative to [`get_log`](Self::get_log).
+    pub fn try_get_log(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_log() })
+    }
+    /// Fallible alternative to [`get_id`](Self::get_id).
+    pub fn try_get_id(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_id() })
+    }
+    /// Fallible alternative to [`get_resource_path`](Self::get_resource_path).
+    pub fn try_get_resource_path(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().get_resource_path() })
+    }
+    /// Fallible alternative to [`edit_info`](Self::edit_info).
+    pub fn try_edit_info(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().edit_response() })
+    }
+    /// Fallible alternative to [`get_scale`](Self::get_scale).
+    pub fn try_get_scale(&self) -> Result<i32> {
+        self.with_native(|mut native| unsafe { native.as_mut().get_scale() })
+    }
+    /// Fallible alternative to [`reset_options`](Self::reset_options).
+    pub fn try_reset_options(&mut self) -> Result<()> {
+        self.with_native(|mut native| unsafe { native.as_mut().reset_options() })
+    }
+    /// Fallible alternative to [`reset_xml_id_seed`](Self::reset_xml_id_seed).
+    pub fn try_reset_xml_id_seed(&mut self, seed: i32) -> Result<()> {
+        self.with_native(|mut native| unsafe { native.as_mut().reset_xml_id_seed(seed) })
+    }
+    /// Fallible alternative to [`redo_page_pitch_pos_layout`](Self::redo_page_pitch_pos_layout).
+    pub fn try_redo_page_pitch_pos_layout(&mut self) -> Result<()> {
+        self.with_native(|mut native| unsafe { native.as_mut().redo_page_pitch_pos_layout() })
+    }
+    // The stock SetOptions reports success even for unknown keys and rejected
+    // values. Check its published metadata before applying a checked request.
+    fn validate_option_schema(&self, json: &str) -> Result<()> {
+        validate_options(json)?;
+        let values: serde_json::Value =
+            serde_json::from_str(json).map_err(|e| Error::OptionsError(e.to_string()))?;
+        let values = values.as_object().expect("validated object");
+        if values.is_empty() {
+            return Ok(());
+        }
+        let schema: serde_json::Value = serde_json::from_str(&self.try_get_available_options()?)
+            .map_err(|e| Error::OptionsError(format!("invalid native option metadata: {e}")))?;
+        let groups = schema["groups"]
+            .as_object()
+            .ok_or_else(|| Error::OptionsError("missing native option groups".into()))?;
+        for (key, value) in values {
+            let option = groups
+                .values()
+                .find_map(|group| group["options"].get(key))
+                .ok_or_else(|| Error::OptionsError(format!("unknown option {key}")))?;
+            if option["cmdOnly"] == true
+                && !matches!(
+                    key.as_str(),
+                    "inputFrom" | "outputTo" | "scale" | "xmlIdSeed"
+                )
+            {
+                return Err(Error::OptionsError(format!("command-only option {key}")));
+            }
+            let valid = match option["type"].as_str() {
+                Some("bool") => value.is_boolean(),
+                Some("int") => value.as_i64().is_some_and(|n| {
+                    i32::try_from(n).is_ok()
+                        && option["min"].as_i64().is_none_or(|min| n >= min)
+                        && option["max"].as_i64().is_none_or(|max| n <= max)
+                }),
+                Some("double") => value.as_f64().is_some_and(|n| {
+                    option["min"].as_f64().is_none_or(|min| n >= min)
+                        && option["max"].as_f64().is_none_or(|max| n <= max)
+                }),
+                Some("std::string") => value.is_string(),
+                Some("std::string-list") => option["values"]
+                    .as_array()
+                    .is_some_and(|allowed| allowed.contains(value)),
+                Some("array") => value
+                    .as_array()
+                    .is_some_and(|a| a.iter().all(|v| v.is_string())),
+                None if key == "engravingDefaults" => value
+                    .as_object()
+                    .is_some_and(|o| o.values().all(|v| v.as_f64().is_some())),
+                None if key == "transposeMdiv" => value
+                    .as_object()
+                    .is_some_and(|o| o.values().all(serde_json::Value::is_string)),
+                _ => false,
+            };
+            let valid = valid
+                && (key != "inputFrom"
+                    || value.as_str().is_some_and(|v| {
+                        matches!(
+                            v,
+                            "abc"
+                                | "pae"
+                                | "darms"
+                                | "volpiano"
+                                | "cmme.xml"
+                                | "esac"
+                                | "gabc"
+                                | "humdrum"
+                                | "hum"
+                                | "mei"
+                                | "musicxml"
+                                | "xml"
+                                | "md"
+                                | "musedata"
+                                | "musedata-hum"
+                                | "musicxml-hum"
+                                | "mei-hum"
+                                | "mei-pb-serialized"
+                                | "auto"
+                        )
+                    }))
+                && (key != "outputTo"
+                    || value.as_str().is_some_and(|v| {
+                        matches!(
+                            v,
+                            "humdrum"
+                                | "hum"
+                                | "mei"
+                                | "mei-basic"
+                                | "mei-pb"
+                                | "mei-facs"
+                                | "midi"
+                                | "hummidi"
+                                | "timemap"
+                                | "expansionmap"
+                                | "pae"
+                                | "musicxml"
+                                | "mei-pb-serialized"
+                                | "svg"
+                        )
+                    }));
+            if !valid {
+                return Err(Error::OptionsError(format!("invalid value for {key}")));
+            }
+        }
+        Ok(())
     }
 
-    /// Converts a C string pointer to an owned Rust string.
-    ///
-    /// Returns `None` if the pointer is null or contains invalid UTF-8.
-    fn ptr_to_string(&self, ptr: *const std::ffi::c_char) -> Option<String> {
-        if ptr.is_null() {
-            return None;
+    /// Apply a JSON option object. The process-global `setLocale` option
+    /// must be false or absent in the safe API.
+    pub fn set_options_json(&mut self, json: &str) -> Result<()> {
+        self.validate_option_schema(json)?;
+        self.set_options_json_inner(json)
+    }
+
+    /// Retrieve option help for a native category such as `midi`, `layout` or `all`.
+    pub fn option_usage(&self, category: &str) -> Result<String> {
+        CString::new(category)?;
+        self.native_string(|mut native| unsafe {
+            native.as_mut().print_option_usage(category.as_bytes())
+        })
+    }
+
+    /// Write category help to a Rust writer, propagating write failures.
+    pub fn write_option_usage(
+        &self,
+        category: &str,
+        writer: &mut impl std::io::Write,
+    ) -> Result<()> {
+        writer.write_all(self.option_usage(category)?.as_bytes())?;
+        Ok(())
+    }
+
+    /// Return the editor's response JSON.
+    pub fn edit_response(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().edit_response() })
+    }
+
+    /// Return the editor's status JSON.
+    pub fn edit_status(&self) -> Result<String> {
+        self.native_string(|mut native| unsafe { native.as_mut().edit_status() })
+    }
+
+    /// Export the loaded score as MusicXML.
+    pub fn export_to_musicxml(&self) -> Result<String> {
+        self.require_score()?;
+        self.nonempty_native_string(|mut native| unsafe { native.as_mut().export_to_music_xml() })
+    }
+
+    /// Export the loaded score's MIDI data as JSON.
+    pub fn render_to_midi_json(&self) -> Result<String> {
+        self.require_score()?;
+        self.nonempty_native_string(|mut native| unsafe { native.as_mut().render_to_midi_json() })
+    }
+
+    /// Export MusicXML to a file after successful generation.
+    pub fn export_to_musicxml_file(&self, path: &Path) -> Result<()> {
+        validate_output_path(path)?;
+        write_output(path, self.export_to_musicxml()?.as_bytes())
+    }
+
+    /// Export MIDI JSON to a file after successful generation.
+    pub fn render_to_midi_json_file(&self, path: &Path) -> Result<()> {
+        validate_output_path(path)?;
+        write_output(path, self.render_to_midi_json()?.as_bytes())
+    }
+
+    /// Register a text font from bytes, optionally under an alias.
+    pub fn register_text_font(&mut self, font: &[u8], alias: &str) -> Result<String> {
+        let length = font_length(font.len())?;
+        CString::new(alias)?;
+        self.font_result(|mut native| unsafe {
+            native
+                .as_mut()
+                .register_text_font(font, length, alias.as_bytes())
+        })
+    }
+
+    /// Register a music font and its SMuFL metadata, optionally under an alias.
+    pub fn register_music_font(
+        &mut self,
+        font: &[u8],
+        metadata: &str,
+        alias: &str,
+    ) -> Result<String> {
+        let length = font_length(font.len())?;
+        CString::new(metadata)?;
+        CString::new(alias)?;
+        self.font_result(|mut native| unsafe {
+            native
+                .as_mut()
+                .register_music_font(font, length, metadata.as_bytes(), alias.as_bytes())
+        })
+    }
+
+    /// Register a base64-encoded text font.
+    pub fn register_text_font_base64(&mut self, font: &str, alias: &str) -> Result<String> {
+        let bytes = decode_font(font)?;
+        self.register_text_font(&bytes, alias)
+    }
+
+    /// Register a base64-encoded music font and its SMuFL metadata.
+    pub fn register_music_font_base64(
+        &mut self,
+        font: &str,
+        metadata: &str,
+        alias: &str,
+    ) -> Result<String> {
+        let bytes = decode_font(font)?;
+        self.register_music_font(&bytes, metadata, alias)
+    }
+
+    /// Register a text font from a filesystem path.
+    pub fn register_text_font_file(&mut self, path: &Path, alias: &str) -> Result<String> {
+        self.register_text_font(&read_font(path)?, alias)
+    }
+
+    /// Register a music font and its metadata from filesystem paths.
+    pub fn register_music_font_file(
+        &mut self,
+        path: &Path,
+        metadata: &Path,
+        alias: &str,
+    ) -> Result<String> {
+        self.register_music_font(
+            &read_font(path)?,
+            &std::fs::read_to_string(metadata)?,
+            alias,
+        )
+    }
+
+    fn native_string(
+        &self,
+        f: impl FnOnce(
+            std::pin::Pin<&mut verovioxide_sys::bridge::ffi::Native>,
+        ) -> std::result::Result<Vec<u8>, cxx::Exception>,
+    ) -> Result<String> {
+        String::from_utf8(self.with_native(f)?).map_err(|_| Error::InvalidUtf8)
+    }
+
+    fn nonempty_native_string(
+        &self,
+        f: impl FnOnce(
+            std::pin::Pin<&mut verovioxide_sys::bridge::ffi::Native>,
+        ) -> std::result::Result<Vec<u8>, cxx::Exception>,
+    ) -> Result<String> {
+        let text = self.native_string(f)?;
+        if text.is_empty() {
+            Err(Error::RenderError("native output is empty".into()))
+        } else {
+            Ok(text)
         }
+    }
 
-        // SAFETY: ptr is non-null and points to a valid C string owned by the toolkit
-        let c_str = unsafe { CStr::from_ptr(ptr) };
+    fn font_result(
+        &self,
+        f: impl FnOnce(
+            std::pin::Pin<&mut verovioxide_sys::bridge::ffi::Native>,
+        ) -> std::result::Result<Vec<u8>, cxx::Exception>,
+    ) -> Result<String> {
+        let family = self.native_string(f)?;
+        if family.is_empty() {
+            Err(Error::FontError("font registration failed".into()))
+        } else {
+            Ok(family)
+        }
+    }
 
-        c_str.to_str().ok().map(String::from)
+    fn require_score(&self) -> Result<()> {
+        if self.try_page_count()? == 0 {
+            Err(Error::RenderError("no data loaded".into()))
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Set the native resource default for this thread.
+    pub fn set_default_resource_path(path: &Path) -> Result<()> {
+        let path = path.to_str().ok_or(Error::InvalidUtf8)?;
+        CString::new(path)?;
+        crate::native::set_default_resource_path(path.as_bytes())
+    }
+
+    /// Get the native resource default for this thread.
+    pub fn default_resource_path() -> Result<String> {
+        crate::native::default_resource_path()
+    }
+
+    /// Set the process-wide Verovio log level through the binding lock.
+    pub fn set_log_level(level: LogLevel) -> Result<()> {
+        crate::native::set_log_level(level as i32)
+    }
+
+    /// Fallible alternative to [`enable_log`](Self::enable_log).
+    pub fn try_enable_log(enable: bool) -> Result<()> {
+        crate::native::set_log_level(i32::from(enable))
+    }
+
+    /// Fallible alternative to [`enable_log_to_buffer`](Self::enable_log_to_buffer).
+    pub fn try_enable_log_to_buffer(enable: bool) -> Result<()> {
+        crate::native::set_log_buffer(enable)
+    }
+
+    /// Retrieve this thread's first unconsumed legacy global-control error.
+    pub fn take_control_error() -> Option<String> {
+        crate::native::take_control_error()
     }
 }
 
@@ -4189,15 +4606,16 @@ mod tests {
     #[test]
     fn test_toolkit_get_descriptive_features_no_data() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_descriptive_features(None);
-        let _ = result;
+        assert!(matches!(
+            toolkit.get_descriptive_features(None),
+            Err(Error::RenderError(_))
+        ));
     }
 
     #[test]
     fn test_toolkit_get_descriptive_features_with_options() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
-        let result = toolkit.get_descriptive_features(Some("{}"));
-        let _ = result;
+        assert!(toolkit.get_descriptive_features(Some("{}")).is_err());
     }
 
     #[test]
@@ -4862,5 +5280,451 @@ mod checked_output_tests {
         assert!(validate_output_path(Path::new(std::ffi::OsStr::from_bytes(b"bad\xff"))).is_err());
         assert!(validate_output_path(Path::new(std::ffi::OsStr::from_bytes(b"bad\0"))).is_err());
         assert!(validate_output_path(Path::new("valid")).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod direct_tests {
+    use super::*;
+
+    const SCORE: &str = include_str!("../tests/fixtures/mei/query-ids.mei");
+
+    #[test]
+    fn test_native_exception_poison_and_sticky_error() {
+        // Isolate native exception probes from other tests and process state.
+        const CHILD: &str = "VEROVO_S5_EXCEPTION_CHILD";
+        if std::env::var_os(CHILD).is_none() {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "toolkit::direct_tests::test_native_exception_poison_and_sticky_error",
+                ])
+                .env(CHILD, "1")
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return;
+        }
+        for kind in 0..=2 {
+            let toolkit = Toolkit::without_resources().unwrap();
+            let error = toolkit
+                .with_native(|_| unsafe { verovioxide_sys::bridge::ffi::test_exception(kind) })
+                .unwrap_err();
+            assert!(matches!(error, Error::NativeError(_)));
+            let first = toolkit.take_native_error().unwrap();
+            assert!(!first.is_empty());
+            assert!(toolkit.take_native_error().is_none());
+            assert!(matches!(toolkit.try_version(), Err(Error::NativeError(_))));
+            assert_eq!(toolkit.version(), "unknown");
+            assert!(toolkit.take_native_error().is_none());
+        }
+    }
+
+    #[test]
+    fn test_locale_options_rejected_before_native_mutation() {
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        let before = toolkit.try_get_options().unwrap();
+        for json in [
+            r#"{"setLocale":true}"#,
+            r#"{"setLocale":"true"}"#,
+            r#"{"setLocale":1}"#,
+            r#"{"set\u004cocale":true,"scale":80}"#,
+            r#"{"setLocale":false,"setLocale":true}"#,
+        ] {
+            assert!(matches!(
+                toolkit.set_options_json(json),
+                Err(Error::OptionsError(_))
+            ));
+            assert!(toolkit.render_data(SCORE, Some(json)).is_err());
+            assert!(toolkit.redo_layout(Some(json)).is_err());
+            assert_eq!(before, toolkit.try_get_options().unwrap());
+        }
+        toolkit.set_options_json(r#"{"setLocale":false}"#).unwrap();
+        assert!(toolkit.set_options_json("[]").is_err());
+        assert!(toolkit.set_options_json("{").is_err());
+    }
+
+    #[test]
+    fn test_loaded_toolkit_thread_transfer_and_resource_lifetime() {
+        fn assert_send<T: Send>() {}
+        assert_send::<Toolkit>();
+        let mut toolkit = Toolkit::new().unwrap();
+        let path = std::path::PathBuf::from(toolkit.try_get_resource_path().unwrap());
+        toolkit.set_options_json(r#"{"expandNever":true}"#).unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let original = toolkit.get_mei().unwrap();
+        let toolkit = std::thread::spawn(move || {
+            // Create and destroy another handle on the destination thread.
+            drop(Toolkit::without_resources().unwrap());
+            assert!(toolkit.render_to_svg(1).unwrap().contains("<svg"));
+            assert_eq!(toolkit.get_time_for_element("p02-d").unwrap(), 500.0);
+            assert!(toolkit.get_mei().unwrap().contains("p02-d"));
+            toolkit
+        })
+        .join()
+        .unwrap();
+        assert_eq!(toolkit.get_mei().unwrap(), original);
+        let mut toolkit = toolkit;
+        toolkit.load_data(SCORE).unwrap();
+        assert!(toolkit.get_mei().unwrap().contains("p02-d"));
+        assert!(path.exists());
+        drop(toolkit);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn test_competing_native_calls_and_controls() {
+        let threads: Vec<_> = (0..3)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    let mut toolkit = Toolkit::new().unwrap();
+                    toolkit.load_data(SCORE).unwrap();
+                    for _ in 0..3 {
+                        Toolkit::try_enable_log_to_buffer(false).unwrap();
+                        assert!(toolkit.render_to_svg(1).unwrap().contains("<svg"));
+                        assert!(!toolkit.try_version().unwrap().is_empty());
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn test_native_returned_strings_are_owned() {
+        let mut toolkit = Toolkit::new().unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let mei = toolkit.get_mei().unwrap();
+        let version = toolkit.try_version().unwrap();
+        toolkit
+            .load_data(include_str!("../tests/fixtures/mei/simple.mei"))
+            .unwrap();
+        drop(toolkit);
+        assert!(mei.contains("p02-d"));
+        assert!(version.contains("6.5"));
+    }
+
+    #[test]
+    fn test_reentrant_native_access_preserves_first_error() {
+        let toolkit = Toolkit::without_resources().unwrap();
+        crate::native::in_native_scope(|| {
+            assert!(matches!(
+                toolkit.try_version(),
+                Err(Error::NativeAccessError(_))
+            ));
+            let _ = toolkit.version();
+        })
+        .unwrap();
+        assert!(toolkit.try_version().is_ok());
+        assert!(toolkit.take_native_error().unwrap().contains("reentrant"));
+        assert!(toolkit.take_native_error().is_none());
+    }
+
+    #[test]
+    fn test_new_outputs_and_writer_failures() {
+        struct FailingWriter;
+        impl std::io::Write for FailingWriter {
+            fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::other("injected write failure"))
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut toolkit = Toolkit::new().unwrap();
+        assert!(toolkit.export_to_musicxml().is_err());
+        assert!(toolkit.render_to_midi_json().is_err());
+        let midi = toolkit.option_usage("midi").unwrap();
+        let layout = toolkit.option_usage("layout").unwrap();
+        assert!(!midi.is_empty() && midi != layout);
+        assert!(matches!(
+            toolkit.write_option_usage("all", &mut FailingWriter),
+            Err(Error::IoError(_))
+        ));
+        toolkit.set_options_json(r#"{"expandNever":true}"#).unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let xml = toolkit.export_to_musicxml().unwrap();
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        assert_eq!(doc.root_element().tag_name().name(), "score-partwise");
+        let midi: serde_json::Value =
+            serde_json::from_str(&toolkit.render_to_midi_json().unwrap()).unwrap();
+        assert!(midi["tracks"].is_array());
+        let dir = tempfile::tempdir().unwrap();
+        let xml_path = dir.path().join("out.xml");
+        let midi_path = dir.path().join("out.json");
+        toolkit.export_to_musicxml_file(&xml_path).unwrap();
+        toolkit.render_to_midi_json_file(&midi_path).unwrap();
+        assert_eq!(std::fs::read_to_string(xml_path).unwrap(), xml);
+        let file_midi: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(midi_path).unwrap()).unwrap();
+        assert_eq!(file_midi, midi);
+    }
+
+    #[test]
+    fn test_font_limits_and_failed_initialization_cleanup() {
+        assert!(font_length(0).is_err());
+        assert_eq!(font_length(MAX_FONT_BYTES).unwrap(), MAX_FONT_BYTES as i32);
+        assert!(font_length(MAX_FONT_BYTES + 1).is_err());
+        assert!(decode_font("not base64!").is_err());
+        assert!(Toolkit::with_resource_path(Path::new("/nonexistent/mandatory/fonts")).is_err());
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        assert!(toolkit.register_text_font(b"invalid", "alias").is_err());
+        assert!(
+            toolkit
+                .register_text_font_file(Path::new("/nonexistent/font"), "")
+                .is_err()
+        );
+        assert!(
+            toolkit
+                .register_music_font(b"invalid", "{}", "alias")
+                .is_err()
+        );
+        assert!(toolkit.register_music_font_base64("!", "{}", "").is_err());
+    }
+
+    #[test]
+    fn test_checked_options_reject_invalid_before_native_mutation() {
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        let before = toolkit.try_get_options().unwrap();
+        for json in [
+            r#"{"unknownOption":true}"#,
+            r#"{"systemMaxPerPage":25}"#,
+            r#"{"systemMaxPerPage":-1}"#,
+            r#"{"systemMaxPerPage":"1"}"#,
+            r#"{"scale":4294967295}"#,
+            r#"{"scale":1e999}"#,
+            r#"{"font":"bad\u0000font"}"#,
+            r#"{"inputFrom":"unknown"}"#,
+        ] {
+            assert!(matches!(
+                toolkit.set_options_json(json),
+                Err(Error::OptionsError(_))
+            ));
+            assert!(toolkit.render_data(SCORE, Some(json)).is_err());
+            assert_eq!(before, toolkit.try_get_options().unwrap());
+        }
+        assert!(
+            toolkit
+                .set_options(&Options::builder().scale(u32::MAX).build())
+                .is_err()
+        );
+        assert!(
+            toolkit
+                .set_options(&Options::builder().system_max_per_page(25).build())
+                .is_err()
+        );
+        for n in [0, 1, 24] {
+            toolkit
+                .set_options(&Options::builder().system_max_per_page(n).build())
+                .unwrap();
+            let actual: serde_json::Value =
+                serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
+            assert_eq!(actual["systemMaxPerPage"], n);
+        }
+        assert!(Options::from_json(r#"{"midiTempo":120}"#).is_err());
+    }
+
+    #[test]
+    fn test_all_supported_typed_options_match_native_state() {
+        use crate::{BreakMode, CondenseMode, FooterMode, HeaderMode};
+        let options = Options {
+            scale: Some(80),
+            page_width: Some(2100),
+            page_height: Some(2970),
+            adjust_page_height: Some(true),
+            page_margin_top: Some(80),
+            page_margin_bottom: Some(70),
+            page_margin_left: Some(60),
+            page_margin_right: Some(50),
+            font: Some("Bravura".into()),
+            lyric_size: Some(4.5),
+            breaks: Some(BreakMode::Auto),
+            system_max_per_page: Some(2),
+            condense: Some(CondenseMode::Encoded),
+            condense_first_page: Some(true),
+            condense_tempo_pages: Some(true),
+            even_note_spacing: Some(true),
+            min_measure_width: Some(25),
+            header: Some(HeaderMode::Encoded),
+            footer: Some(FooterMode::Always),
+            svg_bounding_boxes: Some(true),
+            svg_view_box: Some(true),
+            svg_remove_xlink: Some(true),
+            svg_css: Some("svg { fill: red; }".into()),
+            svg_format_raw: Some(true),
+            input_from: Some("mei".into()),
+            mdiv_x_path_query: Some("//mdiv".into()),
+            expansion: Some("p02-exp".into()),
+            transpose: Some("M2".into()),
+            transpose_selected_only: Some(true),
+            transpose_to_sounding_pitch: Some(true),
+            spacing_staff: Some(14),
+            spacing_system: Some(8),
+            spacing_linear: Some(0.3),
+            spacing_non_linear: Some(0.7),
+        };
+        let mut toolkit = Toolkit::new().unwrap();
+        let expected: serde_json::Value =
+            serde_json::from_str(&options.to_json().unwrap()).unwrap();
+        toolkit.set_options(&options).unwrap();
+        let actual: serde_json::Value =
+            serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
+        for (key, value) in expected.as_object().unwrap() {
+            // Native GetOptions omits inputFrom; prove its effect by loading MEI.
+            if key != "inputFrom" {
+                assert_eq!(&actual[key], value, "{key}");
+            }
+        }
+        toolkit.load_data(SCORE).unwrap();
+        assert!(toolkit.render_to_svg(1).unwrap().contains("<svg"));
+    }
+
+    #[test]
+    fn test_typed_option_keys_reach_native() {
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        let options = Options::builder()
+            .scale(80)
+            .min_measure_width(25)
+            .expansion("p02-exp")
+            .build();
+        let json: serde_json::Value = serde_json::from_str(&options.to_json().unwrap()).unwrap();
+        assert_eq!(json["measureMinWidth"], 25);
+        assert_eq!(json["expand"], "p02-exp");
+        toolkit.set_options(&options).unwrap();
+        let actual: serde_json::Value =
+            serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
+        assert_eq!(actual["scale"], 80);
+        assert_eq!(actual["measureMinWidth"], 25);
+        assert_eq!(actual["expand"], "p02-exp");
+    }
+
+    #[test]
+    fn test_checked_json_native_object_and_format_options() {
+        let mut toolkit = Toolkit::new().unwrap();
+        for options in [
+            r#"{"inputFrom":"mei","outputTo":"svg"}"#,
+            r#"{"outputTo":"midi"}"#,
+            r#"{"engravingDefaults":{"staffLineThickness":0.15}}"#,
+            r#"{"transposeMdiv":{"p02-mdiv":"M2"}}"#,
+        ] {
+            toolkit.set_options_json(options).unwrap();
+        }
+        for options in [
+            r#"{"outputTo":"unknown"}"#,
+            r#"{"outputTo":3}"#,
+            r#"{"engravingDefaults":"{}"}"#,
+            r#"{"engravingDefaults":{"staffLineThickness":"bad"}}"#,
+            r#"{"transposeMdiv":[]}"#,
+            r#"{"transposeMdiv":{"p02-mdiv":3}}"#,
+            r#"{"scale":4294967295}"#,
+            r#"{"scale":1e100}"#,
+        ] {
+            assert!(toolkit.set_options_json(options).is_err(), "{options}");
+            assert!(
+                toolkit.render_data(SCORE, Some(options)).is_err(),
+                "{options}"
+            );
+        }
+        assert!(toolkit.render_data("not a score", None).is_err());
+    }
+    #[test]
+    fn test_edit_response_status_and_selection() {
+        let mut toolkit = Toolkit::new().unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let action =
+            r#"{"action":"set","param":{"elementId":"p02-d","attribute":"pname","value":"e"}}"#;
+        toolkit.edit(action).unwrap();
+        let response: serde_json::Value =
+            serde_json::from_str(&toolkit.edit_response().unwrap()).unwrap();
+        let status: serde_json::Value =
+            serde_json::from_str(&toolkit.edit_status().unwrap()).unwrap();
+        assert!(response.is_object() && status.is_object());
+        let mei = toolkit.get_mei().unwrap();
+        let doc = roxmltree::Document::parse(&mei).unwrap();
+        let note = doc
+            .descendants()
+            .find(|node| {
+                node.attribute(("http://www.w3.org/XML/1998/namespace", "id")) == Some("p02-d")
+            })
+            .unwrap();
+        assert_eq!(note.attribute("pname"), Some("e"));
+        assert!(toolkit.edit(r#"{"action":"unknown","param":{}}"#).is_err());
+        toolkit
+            .load_data(include_str!("../tests/fixtures/mei/pagination.mei"))
+            .unwrap();
+        toolkit.select(r#"{"measureRange":"1-2"}"#).unwrap();
+        toolkit.redo_layout(None).unwrap();
+        let selected = toolkit.get_mei().unwrap();
+        assert!(selected.contains("<measure"));
+        assert!(toolkit.export_to_musicxml().is_err());
+    }
+
+    #[cfg(feature = "bundled-data")]
+    #[test]
+    fn test_font_registration_routes_and_alias_geometry() {
+        let resources = verovioxide_data::extract_resources().unwrap();
+        let fonts = resources.path().join("fonts");
+        let text_path = fonts.join("Tinos-Regular.woff2");
+        let music_path = fonts.join("Bravura.woff2");
+        let metadata_path = fonts.join("Bravura_metadata.json");
+        let text = std::fs::read(&text_path).unwrap();
+        let music = std::fs::read(&music_path).unwrap();
+        let metadata = std::fs::read_to_string(&metadata_path).unwrap();
+        let mut toolkit = Toolkit::with_resource_path(resources.path()).unwrap();
+        assert_eq!(
+            toolkit.register_text_font(&text, "TextBytes").unwrap(),
+            "Tinos"
+        );
+        assert_eq!(
+            toolkit
+                .register_music_font(&music, &metadata, "MusicBytes")
+                .unwrap(),
+            "Bravura"
+        );
+        assert_eq!(
+            toolkit
+                .register_text_font_base64(&STANDARD.encode(&text), "Text64")
+                .unwrap(),
+            "Tinos"
+        );
+        assert_eq!(
+            toolkit
+                .register_music_font_base64(&STANDARD.encode(&music), &metadata, "Music64")
+                .unwrap(),
+            "Bravura"
+        );
+        assert_eq!(
+            toolkit
+                .register_text_font_file(&text_path, "TextFile")
+                .unwrap(),
+            "Tinos"
+        );
+        assert_eq!(
+            toolkit
+                .register_music_font_file(&music_path, &metadata_path, "MusicFile")
+                .unwrap(),
+            "Bravura"
+        );
+        toolkit
+            .set_options_json(
+                r#"{"font":"MusicBytes","fontText":"TextBytes","svgTextAsPaths":true}"#,
+            )
+            .unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let alias = toolkit.render_to_svg(1).unwrap();
+        toolkit
+            .set_options_json(r#"{"font":"Bravura","fontText":"Tinos","svgTextAsPaths":true}"#)
+            .unwrap();
+        let canonical = toolkit.render_to_svg(1).unwrap();
+        fn paths(svg: &str) -> Vec<&str> {
+            svg.split(" d=\"")
+                .skip(1)
+                .map(|part| part.split('"').next().unwrap())
+                .collect()
+        }
+        assert!(!paths(&alias).is_empty());
+        assert_eq!(paths(&alias), paths(&canonical));
     }
 }

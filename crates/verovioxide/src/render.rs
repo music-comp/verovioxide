@@ -163,7 +163,7 @@ impl RenderSpec for SvgPage {
 }
 
 fn checked_pages(toolkit: &Toolkit, start: u32, end: u32) -> Result<std::ops::RangeInclusive<u32>> {
-    let count = toolkit.page_count();
+    let count = toolkit.try_page_count()?;
     if start == 0 || start > end || end > count {
         return Err(Error::RenderError(format!(
             "page range {start}..={end} is invalid for a {count}-page document"
@@ -244,7 +244,7 @@ impl RenderOutput for SvgAllPages {
     type Output = Vec<String>;
 
     fn render(self, toolkit: &Toolkit) -> Result<Self::Output> {
-        let count = toolkit.page_count();
+        let count = toolkit.try_page_count()?;
         if count == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
@@ -264,7 +264,7 @@ impl RenderOutput for SvgAllPages {
 
 impl RenderSpec for SvgAllPages {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        let count = toolkit.page_count();
+        let count = toolkit.try_page_count()?;
         if count == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
@@ -305,6 +305,38 @@ impl RenderOutput for Midi {
 impl RenderSpec for Midi {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
         toolkit.render_to_midi_file(path)
+    }
+}
+
+/// MusicXML partwise export.
+#[derive(Debug, Clone, Copy)]
+pub struct MusicXml;
+
+impl RenderOutput for MusicXml {
+    type Output = String;
+    fn render(self, toolkit: &Toolkit) -> Result<String> {
+        toolkit.export_to_musicxml()
+    }
+}
+impl RenderSpec for MusicXml {
+    fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
+        toolkit.export_to_musicxml_file(path)
+    }
+}
+
+/// MIDI data as JSON.
+#[derive(Debug, Clone, Copy)]
+pub struct MidiJson;
+
+impl RenderOutput for MidiJson {
+    type Output = String;
+    fn render(self, toolkit: &Toolkit) -> Result<String> {
+        toolkit.render_to_midi_json()
+    }
+}
+impl RenderSpec for MidiJson {
+    fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
+        toolkit.render_to_midi_json_file(path)
     }
 }
 
@@ -877,7 +909,7 @@ impl RenderOutput for PngAllPages {
     type Output = Vec<Vec<u8>>;
 
     fn render(self, toolkit: &Toolkit) -> Result<Self::Output> {
-        let count = toolkit.page_count();
+        let count = toolkit.try_page_count()?;
         if count == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }
@@ -895,7 +927,7 @@ impl RenderOutput for PngAllPages {
 #[cfg(feature = "png")]
 impl RenderSpec for PngAllPages {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        let count = toolkit.page_count();
+        let count = toolkit.try_page_count()?;
         if count == 0 {
             return Err(Error::RenderError("no data loaded".into()));
         }

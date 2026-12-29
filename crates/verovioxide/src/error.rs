@@ -16,6 +16,17 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// - [`Result`] - The result type alias using this error
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    /// A font could not be read, validated or registered.
+    #[error("font error: {0}")]
+    FontError(String),
+
+    /// Native access was rejected before entering C++.
+    #[error("native access error: {0}")]
+    NativeAccessError(String),
+
+    /// A C++ exception or an unusable native toolkit.
+    #[error("native toolkit error: {0}")]
+    NativeError(String),
     /// Failed to initialize the Verovio toolkit.
     ///
     /// This typically occurs when:

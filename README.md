@@ -221,7 +221,7 @@ let options = Options::builder()
 
     // Font
     .font("Leipzig")       // or "Bravura"
-    .lyric_size(0.8)
+    .lyric_size(4.5)
 
     // Layout
     .breaks(BreakMode::Auto)
@@ -232,10 +232,6 @@ let options = Options::builder()
     .svg_view_box(true)
     .svg_remove_xlink(true)
     .svg_css("svg { background: white; }")
-
-    // MIDI generation
-    .midi_tempo(120.0)
-    .midi_velocity(80)
 
     // Transposition
     .transpose("M2")       // Up a major second
@@ -253,10 +249,37 @@ voxide.set_options(&options)?;
 | **Scale/Spacing** | `scale`, `spacing_staff`, `spacing_system`, `spacing_linear`, `spacing_non_linear`, `even_note_spacing`, `min_measure_width` |
 | **Font** | `font`, `lyric_size` |
 | **Layout** | `breaks`, `condense`, `condense_first_page`, `condense_tempo_pages`, `header`, `footer` |
-| **SVG** | `svg_xml_declaration`, `svg_bounding_boxes`, `svg_view_box`, `svg_remove_xlink`, `svg_css`, `svg_format_raw`, `svg_font_face_include` |
-| **MIDI** | `midi_tempo`, `midi_velocity` |
+| **SVG** | `svg_bounding_boxes`, `svg_view_box`, `svg_remove_xlink`, `svg_css`, `svg_format_raw` |
 | **Input** | `input_from`, `mdiv_x_path_query`, `expansion` |
 | **Transposition** | `transpose`, `transpose_selected_only`, `transpose_to_sounding_pitch` |
+
+### 0.4 migration notes
+
+The safe toolkit uses direct C++ bindings and returns owned outputs.
+The four unsupported fields and builders `svg_xml_declaration`,
+`svg_font_face_include`, `midi_tempo` and `midi_velocity` were removed.
+Use `render_to_svg_with_declaration` for XML declarations. Configure MIDI
+tempo and dynamics in the score. Font embedding is controlled by the
+supported native SVG text options when appropriate.
+
+Use `set_options_json` for additional native options and
+`register_text_font` / `register_music_font` or their Base64/file variants
+for runtime fonts. The safe API rejects `setLocale` except when explicitly
+false. It changes process-global locale and can outlive a call. The native
+and raw interfaces retain their own contracts.
+
+Legacy infallible getters and controls keep their fallback values. Prefer
+`try_*` methods to receive errors directly. A native exception poisons the
+handle. Retrieve the first error with `take_native_error`, then discard the
+handle. Retrieving the error does not restore the handle. Global legacy
+control errors are available through `take_control_error` on the calling
+thread. Native assertions, noexcept failures and allocation exhaustion are
+outside the exception barrier's recovery guarantees.
+
+Stock 6.5 default timing can disagree between scalar time and the detailed
+Times response. Explicit `{"expandNever":true}` before loading is a
+workaround for the documented fixture. The default is unchanged and the
+native timing issue remains open for release review.
 
 ### Option Modes
 
@@ -512,7 +535,7 @@ Done! Rendered 3 pages.
 
 ### Thread Safety
 
-`Toolkit` implements `Send` but not `Sync`. Native global state remains unguarded, including logging and Humdrum state. Serialize native operations across instances when using shared facilities.
+`Toolkit` implements `Send` but not `Sync`. The safe binding serializes its native calls, including construction and destruction. Raw or foreign callers do not participate in this lock. Native logging is process-global and Humdrum buffer isolation remains limited. See the 0.4 migration notes.
 
 ### Verovio Version
 

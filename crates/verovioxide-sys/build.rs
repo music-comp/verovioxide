@@ -220,8 +220,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let shim = manifest.join("compat.cpp");
     println!("cargo:rerun-if-changed={}", shim.display());
-    let configure = |cpp: bool| {
-        let mut build = cc::Build::new();
+    let configure = |cpp: bool, mut build: cc::Build| {
         build.cpp(cpp).include(&generated);
         if cpp {
             build.std("c++20");
@@ -277,7 +276,17 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
                 .flag("-Wno-missing-field-initializers");
         }
     };
-    let mut build = configure(true);
+    #[cfg(feature = "bridge")]
+    {
+        let mut bridge = configure(true, cxx_build::bridge("src/bridge.rs"));
+        bridge.include(&manifest).file(manifest.join("bridge.cpp"));
+        upstream_warnings(&mut bridge);
+        bridge.compile("verovioxide_bridge");
+        for path in ["src/bridge.rs", "bridge.h", "bridge.cpp"] {
+            println!("cargo:rerun-if-changed={path}");
+        }
+    }
+    let mut build = configure(true, cc::Build::new());
     upstream_warnings(&mut build);
     let mut sources = Vec::new();
     for dir in [
@@ -304,10 +313,10 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
         .file(verovio_dir.join("tools/c_wrapper.cpp"));
     let compiler = build.get_compiler();
     let mut objects = build.compile_intermediates();
-    let mut compatibility = configure(true);
+    let mut compatibility = configure(true, cc::Build::new());
     compatibility.file(&shim);
     objects.extend(compatibility.compile_intermediates());
-    let mut hb = configure(true);
+    let mut hb = configure(true, cc::Build::new());
     upstream_warnings(&mut hb);
     hb.define("HB_LEAN", None)
         .define("HB_MINI", None)
@@ -324,7 +333,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     }
     let hb_compiler = hb.get_compiler();
     objects.extend(hb.compile_intermediates());
-    let mut woff = configure(true);
+    let mut woff = configure(true, cc::Build::new());
     upstream_warnings(&mut woff);
     woff.file(verovio_dir.join("external/woff2/src/verovio-woff2.cc"));
     if target_env != "msvc" {
@@ -332,7 +341,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     }
     let woff_compiler = woff.get_compiler();
     objects.extend(woff.compile_intermediates());
-    let mut brotli = configure(false);
+    let mut brotli = configure(false, cc::Build::new());
     upstream_warnings(&mut brotli);
     brotli.file(verovio_dir.join("external/brotli/c/verovio-brotli.c"));
     if target_env != "msvc" {
@@ -354,7 +363,12 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
         "debug": env::var("DEBUG").ok(), "target_features": env::var("CARGO_CFG_TARGET_FEATURE").ok(),
         "build_script_sha256": file_hash(&manifest.join("build.rs"), u64::MAX)?,
         "build_support_sha256": file_hash(&manifest.join("build_support.rs"), u64::MAX)?,
-        "shim_sha256": file_hash(&shim, u64::MAX)?
+        "shim_sha256": file_hash(&shim, u64::MAX)?,
+        "bridge": cfg!(feature = "bridge"),
+        "bridge_inputs": if cfg!(feature = "bridge") {
+            ["src/bridge.rs", "bridge.h", "bridge.cpp"].iter()
+                .map(|p| file_hash(&manifest.join(p), u64::MAX)).collect::<Result<Vec<_>, _>>()?
+        } else { Vec::new() }
     });
     archive.compile("verovio");
     identity(

@@ -16,9 +16,10 @@ bundled-data = ["verovioxide-data", "tempfile"]
 png = ["resvg"]
 
 [dependencies]
-verovioxide-sys = { version = "0.3.0", path = "../verovioxide-sys" }
+verovioxide-sys = { version = "0.3.0", path = "../verovioxide-sys", features = ["bridge"] }
 verovioxide-data = { version = "0.3.0", path = "../verovioxide-data", optional = true }
 tempfile = { version = "3", optional = true }
+cxx = "=1.0.198"
 base64 = "0.22.1"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }

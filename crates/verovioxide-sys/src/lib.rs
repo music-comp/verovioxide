@@ -1057,3 +1057,8 @@ unsafe extern "C" {
     /// Render the loaded score to a MIDI JSON file.
     pub fn vrvToolkit_renderToMIDIJsonFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 }
+
+/// Internal, unsafe CXX transport used by the safe crate.
+#[cfg(feature = "bridge")]
+#[doc(hidden)]
+pub mod bridge;

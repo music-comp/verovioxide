@@ -100,8 +100,8 @@
 //! # Thread Safety
 //!
 //! [`Toolkit`] implements `Send` but not `Sync`. You can move a toolkit between
-//! threads, but you cannot share references across threads. For concurrent rendering,
-//! create separate toolkit instances.
+//! threads, but you cannot share references across threads. For rendering from multiple threads,
+//! create separate toolkit instances. Native calls are serialized.
 //!
 //! # Error Handling
 //!
@@ -188,66 +188,16 @@
 //!
 //! ## Thread Safety Model
 //!
-//! [`Toolkit`] implements [`Send`] but not [`Sync`]:
+//! `Toolkit` is `Send` and `!Sync`. The safe binding serializes its native
+//! operations across instances, including construction and destruction.
+//! Separate instances can be moved to separate threads. Their native calls
+//! run under the binding lock. Raw and foreign callers do not acquire it.
+//! Native logging is process-global, and stock Humdrum buffer isolation has
+//! limitations. The safe JSON API rejects enabling the global locale option.
 //!
-//! - **Send**: A toolkit can be moved between threads. This is safe because
-//!   each toolkit owns its Verovio instance exclusively.
-//!
-//! - **Not Sync**: A toolkit cannot be shared between threads via references.
-//!   The underlying Verovio C++ code maintains internal mutable state that is
-//!   not thread-safe to access concurrently.
-//!
-//! For parallel rendering scenarios:
-//!
-//! - Create a separate [`Toolkit`] instance for each thread.
-//! - Each toolkit must load its own copy of the document.
-//! - Consider using [`Toolkit::with_resource_path`] with a shared pre-extracted
-//!   resource directory to avoid redundant extraction overhead.
-//!
-//! # Performance Considerations
-//!
-//! Understanding the performance characteristics of verovioxide helps you write
-//! efficient applications:
-//!
-//! ## Toolkit Creation
-//!
-//! [`Toolkit::new()`] extracts bundled resources (fonts, symbols) to a temporary
-//! directory. This involves disk I/O and typically takes a few hundred milliseconds.
-//! For better performance:
-//!
-//! - **Reuse toolkit instances** when rendering multiple documents
-//! - **Use [`Toolkit::with_resource_path()`]** with a pre-extracted directory
-//!   if you need to create many toolkit instances
-//! - **Use [`Toolkit::without_resources()`]** for operations that don't require
-//!   font rendering (e.g., format conversion, metadata extraction)
-//!
-//! ## Document Loading and Parsing
-//!
-//! Parsing time scales with document complexity. Simple scores parse in milliseconds;
-//! complex orchestral works may take longer. Tips:
-//!
-//! - **Load once, render many**: After loading a document, you can render pages
-//!   and change options without reloading
-//! - **Use [`redo_layout()`](Toolkit::redo_layout)** instead of reloading when
-//!   changing layout-affecting options
-//!
-//! ## Rendering
-//!
-//! SVG rendering is CPU-intensive. Each page renders independently, so:
-//!
-//! - **Cache rendered SVGs** if you display the same page multiple times
-//! - **Render on demand** rather than pre-rendering all pages for large documents
-//! - **Consider lower scale values** for preview rendering
-//!
-//! ## Concurrent Rendering
-//!
-//! Each [`Toolkit`] instance has its own internal state and is `Send` but not `Sync`.
-//! For concurrent rendering:
-//!
-//! - **Create separate toolkit instances** for each thread
-//! - **Each instance needs its own loaded document copy**
-//! - For rendering different pages of the same document concurrently, you would
-//!   need multiple toolkits each with the document loaded
+//! Prefer fallible `try_*` methods for legacy getters and controls. A native
+//! exception poisons its handle. `take_native_error` retrieves the first
+//! error without calling native code. Drop the handle after an exception.
 //!
 //! ## Memory Usage
 //!
@@ -271,10 +221,10 @@ pub use query::{
     QueryOutput, Time, Times,
 };
 pub use render::{
-    ExpansionMap, Humdrum, Mei, MeiOptionsBuilder, Midi, Pae, RenderOutput, RenderSpec, Svg,
-    SvgAllPages, SvgPage, SvgPages, Timemap, TimemapOptionsBuilder,
+    ExpansionMap, Humdrum, Mei, MeiOptionsBuilder, Midi, MidiJson, MusicXml, Pae, RenderOutput,
+    RenderSpec, Svg, SvgAllPages, SvgPage, SvgPages, Timemap, TimemapOptionsBuilder,
 };
-pub use toolkit::{LoadSource, Toolkit, ZipBase64, ZipBuffer};
+pub use toolkit::{LoadSource, LogLevel, Toolkit, ZipBase64, ZipBuffer};
 
 // PNG exports (feature-gated)
 #[cfg(feature = "png")]
@@ -323,3 +273,5 @@ mod tests {
         let _ = has_bravura();
     }
 }
+
+mod native;

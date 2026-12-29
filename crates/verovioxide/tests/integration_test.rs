@@ -977,6 +977,20 @@ fn test_query_page_and_attributes() {
 
 #[test]
 #[serial]
+fn test_stock_default_timing_discrepancy_p02_d01() {
+    // Track the observed stock 6.5 behavior until the native owner resolves
+    // P02-D01. This is a discrepancy witness, not the desired timing contract.
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit
+        .load_data(include_str!("fixtures/mei/query-ids.mei"))
+        .unwrap();
+    assert_eq!(toolkit.get(Time::of("p02-d")).unwrap(), 500.0);
+    let times = json_result(toolkit.get(Times::of("p02-d")));
+    assert_ne!(times["tstampOn"], serde_json::json!([500.0]));
+}
+
+#[test]
+#[serial]
 fn test_query_time_and_times() {
     // Stock 6.5 default expansion leaves the notation document's timing
     // arrays unset. Explicitly select unexpanded output before loading.

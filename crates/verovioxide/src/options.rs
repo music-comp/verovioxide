@@ -124,7 +124,7 @@ impl TextFont {
 /// - [`OptionsBuilder`] - Builder for constructing options
 /// - [`Toolkit::set_options`](crate::Toolkit::set_options) - Apply options to a toolkit
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Options {
     // =========================================================================
     // General Options
@@ -168,7 +168,7 @@ pub struct Options {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub font: Option<String>,
 
-    /// Lyric size as a percentage of the staff size.
+    /// Lyric font size in native units (2.0 through 8.0).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lyric_size: Option<f64>,
 
@@ -192,7 +192,7 @@ pub struct Options {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub condense_first_page: Option<bool>,
 
-    /// Minimum width for condensed scores.
+    /// Whether tempo pages are condensed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub condense_tempo_pages: Option<bool>,
 
@@ -202,6 +202,7 @@ pub struct Options {
 
     /// The minimum measure width.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "measureMinWidth")]
     pub min_measure_width: Option<u32>,
 
     /// Header display mode.
@@ -215,10 +216,6 @@ pub struct Options {
     // =========================================================================
     // SVG Output Options
     // =========================================================================
-    /// Whether to include the XML declaration in SVG output.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub svg_xml_declaration: Option<bool>,
-
     /// Whether to include bounding boxes in SVG output.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub svg_bounding_boxes: Option<bool>,
@@ -235,25 +232,13 @@ pub struct Options {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub svg_css: Option<String>,
 
-    /// Whether to format SVG output with indentation.
+    /// Whether to emit compact SVG output.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub svg_format_raw: Option<bool>,
-
-    /// Whether to include font fallback in SVG output.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub svg_font_face_include: Option<bool>,
 
     // =========================================================================
     // MIDI Options
     // =========================================================================
-    /// Default MIDI tempo.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub midi_tempo: Option<f64>,
-
-    /// MIDI velocity for notes without dynamics.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub midi_velocity: Option<u8>,
-
     // =========================================================================
     // Input Options
     // =========================================================================
@@ -266,10 +251,12 @@ pub struct Options {
     // =========================================================================
     /// Starting measure for selection.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "mdivXPathQuery")]
     pub mdiv_x_path_query: Option<String>,
 
     /// Expansion to use from the MEI document.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "expand")]
     pub expansion: Option<String>,
 
     // =========================================================================
@@ -522,13 +509,6 @@ impl OptionsBuilder {
         self
     }
 
-    /// Sets whether to include the XML declaration in SVG output.
-    #[must_use]
-    pub fn svg_xml_declaration(mut self, include: bool) -> Self {
-        self.options.svg_xml_declaration = Some(include);
-        self
-    }
-
     /// Sets whether to include bounding boxes in SVG output.
     #[must_use]
     pub fn svg_bounding_boxes(mut self, include: bool) -> Self {
@@ -561,27 +541,6 @@ impl OptionsBuilder {
     #[must_use]
     pub fn svg_format_raw(mut self, raw: bool) -> Self {
         self.options.svg_format_raw = Some(raw);
-        self
-    }
-
-    /// Sets whether to include font fallback in SVG output.
-    #[must_use]
-    pub fn svg_font_face_include(mut self, include: bool) -> Self {
-        self.options.svg_font_face_include = Some(include);
-        self
-    }
-
-    /// Sets the default MIDI tempo.
-    #[must_use]
-    pub fn midi_tempo(mut self, tempo: f64) -> Self {
-        self.options.midi_tempo = Some(tempo);
-        self
-    }
-
-    /// Sets the MIDI velocity for notes without dynamics.
-    #[must_use]
-    pub fn midi_velocity(mut self, velocity: u8) -> Self {
-        self.options.midi_velocity = Some(velocity);
         self
     }
 
@@ -863,16 +822,12 @@ mod tests {
     #[test]
     fn test_options_builder_svg_options() {
         let options = Options::builder()
-            .svg_xml_declaration(false)
             .svg_bounding_boxes(true)
             .svg_view_box(true)
             .svg_remove_xlink(true)
             .svg_css("svg { background: white; }")
             .svg_format_raw(false)
-            .svg_font_face_include(true)
             .build();
-
-        assert_eq!(options.svg_xml_declaration, Some(false));
         assert_eq!(options.svg_bounding_boxes, Some(true));
         assert_eq!(options.svg_view_box, Some(true));
         assert_eq!(options.svg_remove_xlink, Some(true));
@@ -881,18 +836,6 @@ mod tests {
             Some("svg { background: white; }".to_string())
         );
         assert_eq!(options.svg_format_raw, Some(false));
-        assert_eq!(options.svg_font_face_include, Some(true));
-    }
-
-    #[test]
-    fn test_options_builder_midi_options() {
-        let options = Options::builder()
-            .midi_tempo(120.0)
-            .midi_velocity(80)
-            .build();
-
-        assert_eq!(options.midi_tempo, Some(120.0));
-        assert_eq!(options.midi_velocity, Some(80));
     }
 
     #[test]
@@ -964,11 +907,8 @@ mod tests {
 
     #[test]
     fn test_options_from_json_unknown_fields() {
-        // serde should ignore unknown fields by default
         let result = Options::from_json(r#"{"unknownField": "value", "scale": 100}"#);
-        assert!(result.is_ok());
-        let options = result.unwrap();
-        assert_eq!(options.scale, Some(100));
+        assert!(result.is_err());
     }
 
     #[test]
@@ -1310,15 +1250,11 @@ mod tests {
             .min_measure_width(150)
             .header(HeaderMode::Auto)
             .footer(FooterMode::Always)
-            .svg_xml_declaration(true)
             .svg_bounding_boxes(false)
             .svg_view_box(true)
             .svg_remove_xlink(false)
             .svg_css("svg { background: white; }")
             .svg_format_raw(true)
-            .svg_font_face_include(false)
-            .midi_tempo(120.0)
-            .midi_velocity(80)
             .input_from("mei")
             .mdiv_x_path_query("/score")
             .expansion("expanded")
@@ -1344,16 +1280,12 @@ mod tests {
         assert!(json.contains("lyricSize"));
         assert!(json.contains("condenseFirstPage"));
         assert!(json.contains("evenNoteSpacing"));
-        assert!(json.contains("minMeasureWidth"));
-        assert!(json.contains("svgXmlDeclaration"));
+        assert!(json.contains("measureMinWidth"));
         assert!(json.contains("svgBoundingBoxes"));
         assert!(json.contains("svgViewBox"));
         assert!(json.contains("svgRemoveXlink"));
         assert!(json.contains("svgCss"));
         assert!(json.contains("svgFormatRaw"));
-        assert!(json.contains("svgFontFaceInclude"));
-        assert!(json.contains("midiTempo"));
-        assert!(json.contains("midiVelocity"));
         assert!(json.contains("inputFrom"));
         assert!(json.contains("mdivXPathQuery"));
         assert!(json.contains("transposeSelectedOnly"));
@@ -1377,8 +1309,6 @@ mod tests {
             .condense(CondenseMode::Encoded)
             .header(HeaderMode::Encoded)
             .footer(FooterMode::Encoded)
-            .midi_tempo(120.0)
-            .midi_velocity(80)
             .spacing_linear(0.25)
             .spacing_non_linear(0.6)
             .build();
@@ -1399,8 +1329,6 @@ mod tests {
         assert_eq!(original.condense, parsed.condense);
         assert_eq!(original.header, parsed.header);
         assert_eq!(original.footer, parsed.footer);
-        assert_eq!(original.midi_tempo, parsed.midi_tempo);
-        assert_eq!(original.midi_velocity, parsed.midi_velocity);
         assert_eq!(original.spacing_linear, parsed.spacing_linear);
         assert_eq!(original.spacing_non_linear, parsed.spacing_non_linear);
     }
@@ -1579,18 +1507,6 @@ mod tests {
 
         let options3 = Options::builder().lyric_size(2.5).build();
         assert_eq!(options3.lyric_size, Some(2.5));
-    }
-
-    #[test]
-    fn test_options_midi_velocity_edge_values() {
-        let options1 = Options::builder().midi_velocity(0).build();
-        assert_eq!(options1.midi_velocity, Some(0));
-
-        let options2 = Options::builder().midi_velocity(127).build();
-        assert_eq!(options2.midi_velocity, Some(127));
-
-        let options3 = Options::builder().midi_velocity(255).build();
-        assert_eq!(options3.midi_velocity, Some(255));
     }
 
     #[test]

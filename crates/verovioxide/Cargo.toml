@@ -14,6 +14,8 @@ categories = ["multimedia::encoding", "parsing"]
 default = ["bundled-data", "png"]
 bundled-data = ["verovioxide-data", "tempfile"]
 png = ["resvg"]
+prebuilt = ["verovioxide-sys/prebuilt"]
+force-rebuild = ["verovioxide-sys/force-rebuild"]
 
 [dependencies]
 verovioxide-sys = { version = "0.3.0", path = "../verovioxide-sys", features = ["bridge"] }
@@ -48,4 +50,8 @@ required-features = ["bundled-data"]
 
 [[example]]
 name = "render_all_pages"
+required-features = ["bundled-data"]
+
+[[example]]
+name = "contract_witness"
 required-features = ["bundled-data"]

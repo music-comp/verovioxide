@@ -28,8 +28,9 @@ pending native policy review.
 unrelated keys without applying them as options.
 
 The raw editInfo name remains available as an alias of editResponse.
-The distinct editStatus reports status. No verified 6.5.0 prebuilt
-is available yet. Enable bundled compilation until matching assets exist.
+The distinct editStatus reports status. Prebuilt use requires a trusted
+local manifest and matching profile. Safe consumers also supply matching
+headers for the local CXX bridge. No remote prebuilt is downloaded.
 
 First-party licensing is MIT OR Apache-2.0. Third-party components
 retain their respective licences and notices.

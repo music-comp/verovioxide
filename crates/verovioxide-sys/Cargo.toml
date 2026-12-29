@@ -18,7 +18,7 @@ default = ["bundled"]
 bundled = []
 # Internal typed transport for the safe crate.
 bridge = ["dep:cxx", "dep:cxx-build"]
-# Select a verified prebuilt when available. No 6.5.0 assets are published yet.
+# Select a caller-trusted local prebuilt manifest when supplied.
 prebuilt = []
 # Select a bundled native build even if prebuilt is enabled. Cargo still reuses unchanged outputs.
 # Use with: cargo build --features force-rebuild

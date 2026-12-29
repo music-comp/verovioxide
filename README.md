@@ -130,7 +130,7 @@ includes a [raw registration example](https://github.com/music-comp/verovioxide/
 - `verovioxide` provides the safe Toolkit and typed rendering and query APIs.
 - `verovioxide-sys` provides raw C bindings. Its default `bundled` feature
   compiles the native library. A no-default build also selects source unless
-  `prebuilt` alone is requested. No verified 6.5.0 prebuilt is available.
+  `prebuilt` alone is requested without a trusted local manifest. No remote prebuilt is downloaded.
   The `bridge` feature adds the typed transport used by the safe crate.
 - `verovioxide-data` embeds the stock resource files.
 
@@ -173,7 +173,9 @@ Run `make help` for the local checks. `make coverage` measures Rust
 lines with sys and native code excluded. Run
 `scripts/check-fixtures.sh` and `scripts/check-verovio-surface.py` to
 check the local inventories. See [upgrade guidance](https://github.com/music-comp/verovioxide/blob/main/docs/upgrading-verovio.md)
-for the source-pin review process.
+for the source-pin review process. See
+[local prebuilt instructions](https://github.com/music-comp/verovioxide/blob/main/docs/local-prebuilt.md)
+for trust, profile and header requirements.
 
 Paul Schuegraf ([@pschuegr](https://github.com/pschuegr)) contributed
 pagination support in [PR 1](https://github.com/music-comp/verovioxide/pull/1),

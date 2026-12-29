@@ -186,12 +186,6 @@ fn identity(
     .map_err(|e| e.to_string())
 }
 
-fn prebuilt(_out: &Path, target: &str, _os: &str, _target_env: &str) -> Result<(), String> {
-    Err(format!(
-        "no verified Verovio {VEROVIO_VERSION} prebuilt is available for {target}"
-    ))
-}
-
 fn compiler_config(tool: &cc::Tool) -> serde_json::Value {
     json!({"path": tool.path(), "arguments": tool.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>()})
 }
@@ -214,6 +208,397 @@ fn macos_deployment_target(os: &str) -> Result<Option<String>, String> {
         ));
     }
     Ok(Some(target))
+}
+
+fn native_config(
+    verovio_dir: &Path,
+    generated: &Path,
+    os: &str,
+    target_env: &str,
+    deployment: &Option<String>,
+    cpp: bool,
+    mut build: cc::Build,
+) -> cc::Build {
+    build.cpp(cpp).include(generated);
+    if let Some(target) = deployment {
+        build.flag(format!("-mmacosx-version-min={target}"));
+    }
+    if cpp {
+        build.std("c++20");
+    }
+    for dir in [
+        "include",
+        "include/vrv",
+        "include/hum",
+        "libmei/dist",
+        "libmei/addons",
+        "external/crc",
+        "external/json",
+        "external/midifile/include",
+        "external/miniz-cpp",
+        "external/pugixml/src",
+        "external/tuning-library/include",
+        "external/harfbuzz/src",
+        "external/woff2/include",
+        "external/woff2/src",
+        "external/brotli/c/include",
+    ] {
+        build.include(verovio_dir.join(dir));
+    }
+    if os == "windows" {
+        build.include(verovio_dir.join("include/win32"));
+    }
+    build
+        .define("NO_DARMS_SUPPORT", None)
+        .define("NO_RUNTIME", None)
+        .define("BROTLI_STATIC", None)
+        .define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
+    if os != "macos" && os != "ios" {
+        build.define("PUGIXML_CHARCONV_FLOAT", None);
+    }
+    if target_env == "msvc" {
+        build
+            .flag("/bigobj")
+            .flag("/W2")
+            .flag("/wd4244")
+            .define("NO_PAE_SUPPORT", None)
+            .define("USE_PAE_OLD_PARSER", None);
+    } else {
+        build
+            .flag_if_supported("-ffunction-sections")
+            .flag_if_supported("-fdata-sections");
+    }
+    build
+}
+
+// A portable contract for stock host-native GNU/Linux and macOS builds.
+// The source digest covers every consumed upstream input and its headers.
+const STOCK_INPUT_SHA256: &str = "2449bb147563888ed74f78dc2f782bc2db09d1d34067ba6a3947444b89a3d131";
+const NATIVE_PIN: &str = "7b6b58d8201a1f42245a09f20c024806bd9ae6ec";
+
+fn tool_identity(tool: &cc::Tool, cpp: bool) -> Result<serde_json::Value, String> {
+    use std::process::{Command, Stdio};
+    let version = tool
+        .to_command()
+        .arg("--version")
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !version.status.success() {
+        return Err("cannot identify compiler".into());
+    }
+    let version = String::from_utf8(version.stdout)
+        .map_err(|e| e.to_string())?
+        .lines()
+        .next()
+        .ok_or("empty compiler version")?
+        .to_owned();
+    let arguments: Vec<String> = tool
+        .args()
+        .iter()
+        .map(|s| {
+            s.to_string_lossy()
+                .replace("/__verovioxide__/source", "$SOURCE")
+                .replace("/__verovioxide__/generated", "$GENERATED")
+        })
+        .collect();
+    if arguments
+        .iter()
+        .any(|s| s.contains("/__verovioxide__/") || (s.starts_with('/') && !s.starts_with("/D")))
+    {
+        return Err("compiler arguments contain unsupported absolute paths".into());
+    }
+    let arguments = build_support::normalize_compiler_args(arguments);
+    let macros = if cpp {
+        use std::io::Write;
+        let mut command: Command = tool.to_command();
+        let mut child = command
+            .args(["-dM", "-E", "-x", "c++", "-"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        child
+            .stdin
+            .take()
+            .ok_or("compiler stdin")?
+            .write_all(b"#include <string>\n")
+            .map_err(|e| e.to_string())?;
+        let result = child.wait_with_output().map_err(|e| e.to_string())?;
+        if !result.status.success() {
+            return Err("cannot inspect C++ ABI macros".into());
+        }
+        let text = String::from_utf8(result.stdout).map_err(|e| e.to_string())?;
+        let names = [
+            "__cplusplus",
+            "__GXX_ABI_VERSION",
+            "__EXCEPTIONS",
+            "__GXX_RTTI",
+            "__SIZEOF_POINTER__",
+            "_GLIBCXX_USE_CXX11_ABI",
+            "__GLIBCXX__",
+            "_LIBCPP_ABI_VERSION",
+            "_LIBCPP_VERSION",
+            "_ITERATOR_DEBUG_LEVEL",
+            "_GLIBCXX_RELEASE",
+            "__GLIBC__",
+            "__GLIBC_MINOR__",
+            "__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__",
+            "_LIBCPP_HARDENING_MODE",
+            "__SIZEOF_LONG__",
+            "__BYTE_ORDER__",
+        ];
+        let mut selected: Vec<&str> = text
+            .lines()
+            .filter(|line| {
+                names.iter().any(|name| {
+                    line.strip_prefix("#define ")
+                        .and_then(|s| s.strip_prefix(name))
+                        .is_some_and(|s| s.starts_with(' '))
+                })
+            })
+            .collect();
+        selected.sort_unstable();
+        serde_json::json!(selected)
+    } else {
+        serde_json::Value::Null
+    };
+    Ok(json!({"version": version, "arguments": arguments, "abi_macros": macros}))
+}
+
+// Keep this list shared with Cargo invalidation. cc also accepts HOST_/TARGET_
+// and target-suffixed forms of compiler and flag variables.
+const PREBUILT_OVERRIDES: &[&str] = &[
+    "CC",
+    "CXX",
+    "AR",
+    "CFLAGS",
+    "CXXFLAGS",
+    "CPPFLAGS",
+    "ARFLAGS",
+    "CXXSTDLIB",
+    "RUSTFLAGS",
+    "CARGO_ENCODED_RUSTFLAGS",
+    "CPATH",
+    "CPLUS_INCLUDE_PATH",
+    "C_INCLUDE_PATH",
+    "LIBRARY_PATH",
+    "SDKROOT",
+    "GCC_EXEC_PREFIX",
+    "COMPILER_PATH",
+    "CCC_OVERRIDE_OPTIONS",
+    "CRATE_CC_NO_DEFAULTS",
+    "CROSS_COMPILE",
+    "CC_KNOWN_WRAPPER_CUSTOM",
+    "CC_SHELL_ESCAPED_FLAGS",
+    "CC_FORCE_DISABLE",
+];
+
+fn track_compiler_environment() {
+    let target = env::var("TARGET").unwrap_or_default();
+    let underscored = target.replace('-', "_");
+    for key in PREBUILT_OVERRIDES {
+        for name in [
+            (*key).to_owned(),
+            format!("HOST_{key}"),
+            format!("TARGET_{key}"),
+            format!("{key}_{target}"),
+            format!("{key}_{underscored}"),
+        ] {
+            println!("cargo:rerun-if-env-changed={name}");
+        }
+    }
+    // Tool discovery can change even when no explicit compiler is selected.
+    for key in ["PATH", "RUSTC_LINKER", "RUSTC_WRAPPER"] {
+        println!("cargo:rerun-if-env-changed={key}");
+    }
+}
+
+fn portable_identity(
+    target: &str,
+    os: &str,
+    target_env: &str,
+    deployment: &Option<String>,
+) -> Result<serde_json::Value, String> {
+    if env::var("HOST").as_deref() != Ok(target)
+        || !((os == "macos" && target.ends_with("apple-darwin"))
+            || (os == "linux" && target_env == "gnu" && target.ends_with("linux-gnu")))
+    {
+        return Err("local prebuilts support host-native macOS and GNU/Linux only".into());
+    }
+    // Custom toolchain flags and runtime selection can alter C++ ABI. Until
+    // explicitly modelled, reject them even when a compiler accepts them.
+    for (key, value) in env::vars_os() {
+        let key = key.to_string_lossy();
+        let base = key
+            .strip_prefix("HOST_")
+            .or_else(|| key.strip_prefix("TARGET_"))
+            .unwrap_or(&key);
+        if !value.is_empty()
+            && PREBUILT_OVERRIDES
+                .iter()
+                .any(|prefix| base == *prefix || base.starts_with(&format!("{prefix}_")))
+        {
+            return Err(format!("unsupported prebuilt override {key}"));
+        }
+    }
+    let root = Path::new("/__verovioxide__/source");
+    let generated = Path::new("/__verovioxide__/generated");
+    let cpp = native_config(
+        root,
+        generated,
+        os,
+        target_env,
+        deployment,
+        true,
+        cc::Build::new(),
+    )
+    .get_compiler();
+    let c = native_config(
+        root,
+        generated,
+        os,
+        target_env,
+        deployment,
+        false,
+        cc::Build::new(),
+    )
+    .get_compiler();
+    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").ok_or("manifest directory")?);
+    let mut hashes = serde_json::Map::new();
+    for path in [
+        "build.rs",
+        "build_support.rs",
+        "compat.cpp",
+        "src/lib.rs",
+        "src/bindings.rs",
+    ] {
+        hashes.insert(
+            path.into(),
+            json!(file_hash(&manifest.join(path), u64::MAX)?),
+        );
+    }
+    let cpp = tool_identity(&cpp, true)?;
+    let macros = cpp["abi_macros"]
+        .as_array()
+        .ok_or("missing C++ ABI macros")?;
+    let has = |definition: &str| macros.iter().any(|v| v.as_str() == Some(definition));
+    if !has("#define __EXCEPTIONS 1")
+        || !has("#define __GXX_RTTI 1")
+        || (os == "macos" && !has("#define _LIBCPP_ABI_VERSION 1"))
+        || (os == "linux" && !has("#define _GLIBCXX_USE_CXX11_ABI 1"))
+    {
+        return Err("unsupported C++ runtime, exception or RTTI ABI".into());
+    }
+    Ok(json!({"engine": VEROVIO_VERSION, "native_pin": NATIVE_PIN,
+        "source_sha256": STOCK_INPUT_SHA256, "header_identity": STOCK_INPUT_SHA256,
+        "crate_version": env::var("CARGO_PKG_VERSION").map_err(|e| e.to_string())?,
+        "abi": "stock-unguarded-c-wrapper-plus-editInfo-v1", "recipe": hashes,
+        "target": target, "runtime": if os == "macos" { "c++" } else { "stdc++" },
+        "deployment": deployment, "profile": env::var("PROFILE").ok(),
+        "opt_level": env::var("OPT_LEVEL").ok(), "debug": env::var("DEBUG").ok(),
+        "cpp": cpp, "c": tool_identity(&c, false)?}))
+}
+
+fn compile_bridge(
+    root: &Path,
+    generated: &Path,
+    os: &str,
+    target_env: &str,
+    deployment: &Option<String>,
+) {
+    #[cfg(feature = "bridge")]
+    {
+        let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+        let mut bridge = native_config(
+            root,
+            generated,
+            os,
+            target_env,
+            deployment,
+            true,
+            cxx_build::bridge("src/bridge.rs"),
+        );
+        bridge.include(&manifest).file(manifest.join("bridge.cpp"));
+        if target_env != "msvc" {
+            bridge
+                .flag("-Wno-unused-parameter")
+                .flag("-Wno-missing-field-initializers");
+        }
+        bridge.compile("verovioxide_bridge");
+        for path in ["src/bridge.rs", "bridge.h", "bridge.cpp"] {
+            println!("cargo:rerun-if-changed={path}");
+        }
+    }
+    #[cfg(not(feature = "bridge"))]
+    let _ = (root, generated, os, target_env, deployment);
+}
+
+fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
+    use build_support::{ARCHIVE_NAME, MANIFEST_LIMIT, copy_verified, validate_manifest};
+    use std::io::Read;
+    let manifest_path = PathBuf::from(
+        env::var_os("VEROVIOXIDE_PREBUILT_MANIFEST")
+            .ok_or("set VEROVIOXIDE_PREBUILT_MANIFEST to a trusted local manifest.json")?,
+    );
+    if manifest_path.file_name().and_then(|s| s.to_str()) != Some("manifest.json") {
+        return Err("manifest must be named manifest.json".into());
+    }
+    if !manifest_path.is_absolute() {
+        return Err("trusted manifest path must be absolute".into());
+    }
+    println!("cargo:rerun-if-changed={}", manifest_path.display());
+    if let Some(source) = env::var_os("VEROVIO_SOURCE_DIR") {
+        let source = dunce::canonicalize(PathBuf::from(source)).map_err(|e| e.to_string())?;
+        verify_hash(&source_identity(&source, true)?, STOCK_INPUT_SHA256)?;
+    }
+    let deployment = macos_deployment_target(os)?;
+    let expected = portable_identity(target, os, target_env, &deployment)?;
+    let mut bytes = Vec::new();
+    File::open(&manifest_path)
+        .map_err(|e| format!("open manifest {}: {e}", manifest_path.display()))?
+        .take(MANIFEST_LIMIT + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    let (size, digest) = validate_manifest(&bytes, &expected)?;
+    let dir = manifest_path.parent().ok_or("manifest directory")?;
+    let archive = dir.join(ARCHIVE_NAME);
+    println!("cargo:rerun-if-changed={}", archive.display());
+    let generated = out.join("verovio-include");
+    #[cfg(feature = "bridge")]
+    {
+        let root = PathBuf::from(
+            env::var_os("VEROVIOXIDE_HEADER_DIR")
+                .ok_or("set VEROVIOXIDE_HEADER_DIR to matching stock source for the CXX bridge")?,
+        );
+        let root = dunce::canonicalize(root).map_err(|e| e.to_string())?;
+        verify_hash(&source_identity(&root, true)?, STOCK_INPUT_SHA256)?;
+        fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
+        fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")
+            .map_err(|e| e.to_string())?;
+        compile_bridge(&root, &generated, os, target_env, &deployment);
+    }
+    #[cfg(not(feature = "bridge"))]
+    let _ = generated;
+    let partial = out.join("verified-verovio.partial");
+    let result = (|| {
+        let input =
+            File::open(&archive).map_err(|e| format!("open archive {}: {e}", archive.display()))?;
+        let output = File::create(&partial).map_err(|e| e.to_string())?;
+        copy_verified(input, output, size, &digest)?;
+        fs::rename(&partial, out.join(ARCHIVE_NAME)).map_err(|e| e.to_string())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&partial);
+    }
+    result?;
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-lib=static=verovio");
+    println!(
+        "cargo:rustc-link-lib=dylib={}",
+        if os == "macos" { "c++" } else { "stdc++" }
+    );
+    Ok(())
 }
 
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
@@ -241,57 +626,16 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let shim = manifest.join("compat.cpp");
     println!("cargo:rerun-if-changed={}", shim.display());
-    let configure = |cpp: bool, mut build: cc::Build| {
-        build.cpp(cpp).include(&generated);
-        if let Some(target) = &deployment {
-            build.flag(format!("-mmacosx-version-min={target}"));
-        }
-        if cpp {
-            build.std("c++20");
-        }
-        for dir in [
-            "include",
-            "include/vrv",
-            "include/hum",
-            "libmei/dist",
-            "libmei/addons",
-            "external/crc",
-            "external/json",
-            "external/midifile/include",
-            "external/miniz-cpp",
-            "external/pugixml/src",
-            "external/tuning-library/include",
-            "external/harfbuzz/src",
-            "external/woff2/include",
-            "external/woff2/src",
-            "external/brotli/c/include",
-        ] {
-            build.include(verovio_dir.join(dir));
-        }
-        if os == "windows" {
-            build.include(verovio_dir.join("include/win32"));
-        }
-        build
-            .define("NO_DARMS_SUPPORT", None)
-            .define("NO_RUNTIME", None)
-            .define("BROTLI_STATIC", None)
-            .define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
-        if os != "macos" && os != "ios" {
-            build.define("PUGIXML_CHARCONV_FLOAT", None);
-        }
-        if target_env == "msvc" {
-            build
-                .flag("/bigobj")
-                .flag("/W2")
-                .flag("/wd4244")
-                .define("NO_PAE_SUPPORT", None)
-                .define("USE_PAE_OLD_PARSER", None);
-        } else {
-            build
-                .flag_if_supported("-ffunction-sections")
-                .flag_if_supported("-fdata-sections");
-        }
-        build
+    let configure = |cpp, build| {
+        native_config(
+            &verovio_dir,
+            &generated,
+            os,
+            target_env,
+            &deployment,
+            cpp,
+            build,
+        )
     };
     let upstream_warnings = |build: &mut cc::Build| {
         if target_env != "msvc" {
@@ -300,16 +644,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
                 .flag("-Wno-missing-field-initializers");
         }
     };
-    #[cfg(feature = "bridge")]
-    {
-        let mut bridge = configure(true, cxx_build::bridge("src/bridge.rs"));
-        bridge.include(&manifest).file(manifest.join("bridge.cpp"));
-        upstream_warnings(&mut bridge);
-        bridge.compile("verovioxide_bridge");
-        for path in ["src/bridge.rs", "bridge.h", "bridge.cpp"] {
-            println!("cargo:rerun-if-changed={path}");
-        }
-    }
+    compile_bridge(&verovio_dir, &generated, os, target_env, &deployment);
     let mut build = configure(true, cc::Build::new());
     upstream_warnings(&mut build);
     let mut sources = Vec::new();
@@ -378,7 +713,13 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     for object in objects {
         archive.object(object);
     }
+    let portable = if source == STOCK_INPUT_SHA256 {
+        portable_identity(target, os, target_env, &deployment).ok()
+    } else {
+        None
+    };
     let config = json!({
+        "portable": portable,
         "components": [compiler_config(&compiler), compiler_config(&hb_compiler),
             compiler_config(&woff_compiler), compiler_config(&brotli_compiler)],
         "compiler": compiler.path(),
@@ -407,10 +748,16 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
 }
 
 fn main() {
+    track_compiler_environment();
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=build_support.rs");
     println!("cargo:rerun-if-env-changed=VEROVIO_SOURCE_DIR");
+    println!("cargo:rerun-if-env-changed=VEROVIOXIDE_PREBUILT_MANIFEST");
+    println!("cargo:rerun-if-env-changed=VEROVIOXIDE_HEADER_DIR");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
+    for path in ["compat.cpp", "src/lib.rs", "src/bindings.rs"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
     let target = env::var("TARGET").expect("TARGET");
     let os = env::var("CARGO_CFG_TARGET_OS").expect("target OS");
@@ -420,12 +767,15 @@ fn main() {
     if env::var_os("CARGO_FEATURE_PREBUILT").is_some()
         && env::var_os("CARGO_FEATURE_FORCE_REBUILD").is_none()
     {
-        match prebuilt(&out, &target, &os, &target_env) {
-            Ok(()) => return,
-            Err(e) if bundled_enabled => {
-                println!("cargo:warning=Prebuilt unavailable, compiling source: {e}")
-            }
-            Err(e) => panic!("Prebuilt unavailable: {e}"),
+        if env::var_os("VEROVIOXIDE_PREBUILT_MANIFEST").is_some() {
+            prebuilt(&out, &target, &os, &target_env)
+                .unwrap_or_else(|e| panic!("Selected prebuilt rejected: {e}"));
+            return;
+        }
+        if !bundled_enabled {
+            panic!(
+                "Prebuilt unavailable: set VEROVIOXIDE_PREBUILT_MANIFEST to a trusted local manifest.json"
+            );
         }
     }
     if bundled_enabled {

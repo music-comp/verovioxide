@@ -38,18 +38,19 @@ other edits. Record architectural decisions in the planning worktree.
 ## Make checks
 
 Start with `make help`. For code changes use `make format` and inspect the
-diff, then `make lint` (Clippy with warnings denied and formatting check),
-`make test` (workspace) and `make coverage`. Verify at least 95% line coverage
-from the report. The llvm-cov target excludes verovioxide-sys by filename
-and does not enforce the threshold. Report the scope and any gaps.
+diff, then `make lint` (all-target/all-feature Clippy with warnings denied
+and formatting check), `make test` (locked workspace) and `make coverage`.
+The llvm-cov target excludes verovioxide-sys by filename and enforces a 95%
+line threshold. Report the population, scope and gaps.
 
-`make build` and `make build-release` compile the workspace and clean `bin/`
-first. Protect existing outputs. The binary name is a placeholder.
-`make check` combines build, lint and test. `make check-all` combines build,
-lint and coverage. Check the existing Verovio submodule, native library cache
-and `VEROVIO_SOURCE_DIR` before troubleshooting builds. `make sync-fonts`
-replaces vendored data. Use setup, cleanup, publishing and push targets only
-within explicit scope.
+`make build` and `make build-release` compile the locked library workspace
+without cleaning outputs. `make check` combines build, lint and test.
+`make check-all` combines build, lint and coverage. Check the pinned Verovio
+submodule and `VEROVIO_SOURCE_DIR` before troubleshooting. `make package`
+and `make publish-dry-run` run nonpublishing Cargo validation in new temporary
+targets. Setup via `make verovio` updates the local submodule checkout only
+when explicitly needed. Publishing, pushing and cleanup targets have been
+retired. Keep resource changes subject to the project scope.
 
 ## Commit attribution
 

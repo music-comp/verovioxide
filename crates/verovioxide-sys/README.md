@@ -13,13 +13,18 @@ Set `VEROVIO_SOURCE_DIR` to a matching local source tree to avoid downloading
 the pinned source archive. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`
 for the entire consumer build.
 
-The default `bundled` feature selects source compilation. No-default builds
-also select source unless `prebuilt` alone is enabled, which currently
-reports an error because no verified 6.5.0 prebuilt is available. The
-`bridge` feature enables the typed CXX transport used by the safe crate.
-`force-rebuild` selects bundled source when prebuilt is also enabled.
-Cargo can reuse unchanged outputs. Use a new `CARGO_TARGET_DIR` for a
-fresh build.
+The default `bundled` feature selects source compilation. No-default
+builds also select source unless `prebuilt` alone is enabled. Set
+`VEROVIOXIDE_PREBUILT_MANIFEST` to an absolute, trusted local
+`manifest.json` to use the verified archive. Invalid explicit selections
+fail. With no manifest, bundled builds compile source and prebuilt-only
+builds fail. `force-rebuild` always selects source. Cargo can reuse
+unchanged outputs.
+
+The `bridge` feature adds the typed transport used by the safe crate.
+It also requires `VEROVIOXIDE_HEADER_DIR` when consuming a prebuilt.
+See [local prebuilt instructions](https://github.com/music-comp/verovioxide/blob/main/docs/local-prebuilt.md)
+for supported profiles and trust requirements.
 
 Raw functions require the caller to uphold their documented safety and
 lifetime requirements. They do not participate in the safe crate's

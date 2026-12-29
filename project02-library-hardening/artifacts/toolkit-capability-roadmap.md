@@ -1,0 +1,584 @@
+# Toolkit capability roadmap
+
+Planning baseline 2026-12-28. This is the living design and inventory for
+Rust access to `vrv::Toolkit`. The target is ordinary public Toolkit use in
+0.4.0, with staged access to the wider engine over time. This document grants
+no implementation or publication authority. Proposed APIs and checks below
+remain proposals until the owning slice executes and independent review accepts
+them.
+
+## Evidence and boundaries
+
+Current Rust source `hardening/0.4.0` at
+`dc50036ee974cc348f47eebb617b58900e6bddeb`, native gitlink
+`7135340c3cbcdf3980e1c11c5311dab59fc17094` (5.7.0). Stock target
+6.5.0 is commit `7b6b58d8201a1f42245a09f20c024806bd9ae6ec`, archive
+SHA256 `9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a`.
+The supplied extracted archive is at
+`/private/tmp/verovioxide-p02-cross.PIRjQV/upstream650/verovio`.
+Generated `git_commit.h` in disposable CMake outputs is not a source change.
+The accepted 5.7 S1 lives at `archive/project02-s1-5.7.0` / `b5d658f`.
+Sofie integrated Paul’s original `edadb30` and replayed the two S1 patches
+with equal range-diff. Preserve his authorship, ancestry and
+`system_max_per_page` behavior.
+
+Sources are `include/vrv/toolkit.h`, its implementation
+`src/toolkit.cpp`, `tools/c_wrapper.{h,cpp}`, `include/vrv/toolkitdef.h`,
+current `crates/verovioxide{,-sys}` exports, tests and examples, and the
+supplied `options.json`, AST `cpp-api.tsv`, probe sources and logs under
+`upstream650`. Source inspection and reconciliation are CC work. Sofie supplied
+the compiled probes, AST, font and pagination runs, static CXX links and
+limited-output tests. None were executed by CC in this planning slice.
+Mac ARM64 static CXX proof uses 311 CMake objects, Rust 1.85 and
+cxx/cxx-build 1.0.198. SVG is 33585 bytes; category output differs for MIDI
+(420) and layout (9206), all categories 24471. An injected std::runtime_error
+became Err. `otool -L` listed libc++ and libSystem, no Verovio dylib.
+Sofie also linked an ARM Linux ELF with stock 6.5 objects archived by Zig.
+No Linux execution, Cargo source producer, packaged consumer, all-target
+support, catch-all or isolation proof follows from those links. The direct
+proof references Toolkit C++ symbols without `vrvToolkit_` calls. External
+C++ runtime libraries remain relevant even with static Verovio.
+
+## Public declaration inventory
+
+Clang AST and source count 85 explicit public declarations. The 69 main
+declarations include constructor and destructor, leaving 67 methods. Sixteen
+further declarations are marked nodoc. Of the 67 methods, 66 have a named
+upstream C counterpart. The missing method is the category/ostream
+`PrintOptionUsage`. The 72 C exports comprise three constructors, destructor,
+66 methods and two environment exports. The third constructor is a C
+convenience. The old Rust raw set has 61 names including legacy `editInfo`.
+Of the main declarations, 56 have current raw name routes and 57 nominal safe
+routes including the legacy edit route. Eleven methods are C-only relative
+to the current Rust raw surface. Name routes do not prove equal behavior,
+error handling or complete typed access. `EditResponse` and `EditStatus`
+are distinct from the old `editInfo` route. Environment functions and options
+have separate denominators.
+
+The C suffix below omits `vrvToolkit_`. Raw “yes” means the current Rust
+binding declares a corresponding route, and safe names identify the current
+nominal public route, including convenience methods. A dash marks no direct
+route. Signatures are stock 6.5, so a yes does not imply the 5.7 implementation
+already supports all 6.5 semantics. Exact line anchors refer to toolkit.h.
+Default arguments and reference qualifiers matter.
+| toolkit.h line | C++ declaration | C suffix | current raw | current safe route |
+| --- | --- | --- | --- | --- |
+| 51 | `Toolkit(bool initFont = true)` | `constructor / constructorResourcePath / constructorNoResource` | yes | `new / without_resources / with_resource_path` |
+| 52 | `virtual ~Toolkit()` | `destructor` | yes | `Drop` |
+| 70 | `std::string GetID()` | `getID` | yes | `get_id` |
+| 79 | `std::string GetResourcePath() const` | `getResourcePath` | yes | `get_resource_path` |
+| 92 | `bool SetResourcePath(const std::string &path)` | `setResourcePath` | yes | `set_resource_path` |
+| 99 | `std::string GetLog()` | `getLog` | yes | `get_log` |
+| 106 | `std::string GetVersion() const` | `getVersion` | yes | `version` |
+| 116 | `void ResetXmlIdSeed(int seed)` | `resetXmlIdSeed` | yes | `reset_xml_id_seed` |
+| 137 | `bool LoadFile(const std::string &filename)` | `loadFile` | yes | `load_file` |
+| 147 | `bool LoadData(const std::string &data)` | `loadData` | yes | `load_data / load` |
+| 155 | `bool LoadZipDataBase64(const std::string &data)` | `loadZipDataBase64` | yes | `load_zip_data_base64 / ZipBase64` |
+| 164 | `bool LoadZipDataBuffer(const unsigned char *data, int length)` | `loadZipDataBuffer` | yes | `load_zip_data_buffer / ZipBuffer` |
+| 174 | `std::string RegisterTextFont(const unsigned char *fontData, int fontLength, const std::string &alias = "")` | `registerTextFont` | C only | — |
+| 185 | `std::string RegisterMusicFont(const unsigned char *fontData, int fontLength, const std::string &smuflMetadataJson, const std::string &alias = "")` | `registerMusicFont` | C only | — |
+| 195 | `std::string RegisterTextFontBase64(const std::string &data, const std::string &alias = "")` | `registerTextFontBase64` | C only | — |
+| 205 | `std::string RegisterMusicFontBase64( const std::string &data, const std::string &smuflMetadataJson, const std::string &alias = "")` | `registerMusicFontBase64` | C only | — |
+| 217 | `std::string RegisterTextFontFile(const std::string &filename, const std::string &alias = "")` | `registerTextFontFile` | C only | — |
+| 229 | `std::string RegisterMusicFontFile( const std::string &filename, const std::string &smuflMetadataFilename, const std::string &alias = "")` | `registerMusicFontFile` | C only | — |
+| 242 | `std::string ValidatePAEFile(const std::string &filename)` | `validatePAEFile` | yes | `validate_pae_file` |
+| 255 | `std::string ValidatePAE(const std::string &data)` | `validatePAE` | yes | `validate_pae` |
+| 264 | `int GetPageCount()` | `getPageCount` | yes | `page_count` |
+| 280 | `std::string GetOptions() const` | `getOptions` | yes | `get_options` |
+| 287 | `std::string GetDefaultOptions() const` | `getDefaultOptions` | yes | `get_default_options` |
+| 296 | `std::string GetAvailableOptions() const` | `getAvailableOptions` | yes | `get_available_options` |
+| 306 | `bool SetOptions(const std::string &jsonOptions)` | `setOptions` | yes | `set_options (typed Options)` |
+| 311 | `void ResetOptions()` | `resetOptions` | yes | `reset_options` |
+| 316 | `void PrintOptionUsage(const std::string &category, std::ostream &output) const` | — | — | — |
+| 321 | `std::string GetOptionUsageString() const` | `getOptionUsageString` | yes | `get_option_usage_string` |
+| 331 | `bool SetScale(int scale)` | `setScale` | yes | `set_scale` |
+| 340 | `int GetScale()` | `getScale` | yes | `get_scale` |
+| 350 | `bool SetInputFrom(std::string const &inputFrom)` | `setInputFrom` | yes | `set_input_from` |
+| 360 | `bool SetOutputTo(std::string const &outputTo)` | `setOutputTo` | yes | `set_output_to` |
+| 372 | `bool Select(const std::string &selection)` | `select` | yes | `select` |
+| 389 | `bool Edit(const std::string &editorAction)` | `edit` | yes | `edit` |
+| 396 | `std::string EditResponse()` | `editResponse` | legacy editInfo only | `edit_info (legacy editInfo, verify semantics)` |
+| 403 | `std::string EditStatus()` | `editStatus` | C only | — |
+| 424 | `std::string RenderData(const std::string &data, const std::string &jsonOptions)` | `renderData` | yes | `render_data` |
+| 433 | `std::string RenderToSVG(int pageNo = 1, bool xmlDeclaration = false)` | `renderToSVG` | yes | `render(Svg::page) / render_to_svg[_with_declaration]` |
+| 444 | `bool RenderToSVGFile(const std::string &filename, int pageNo = 1)` | `renderToSVGFile` | yes | `render_to_svg_file / render_to_as` |
+| 451 | `std::string RenderToMIDI()` | `renderToMIDI` | yes | `render(Midi) / render_to_midi` |
+| 461 | `bool RenderToMIDIFile(const std::string &filename)` | `renderToMIDIFile` | yes | `render_to_midi_file` |
+| 471 | `std::string RenderToMIDIJson()` | `renderToMIDIJson` | C only | — |
+| 481 | `bool RenderToMIDIJsonFile(const std::string &filename)` | `renderToMIDIJsonFile` | C only | — |
+| 488 | `std::string ExportToMusicXML()` | `exportToMusicXML` | C only | — |
+| 498 | `bool ExportToMusicXMLFile(const std::string &filename)` | `exportToMusicXMLFile` | C only | — |
+| 507 | `std::string RenderToPAE()` | `renderToPAE` | yes | `render(Pae) / render_to_pae` |
+| 519 | `bool RenderToPAEFile(const std::string &filename)` | `renderToPAEFile` | yes | `render_to_pae_file` |
+| 527 | `std::string RenderToTimemap(const std::string &jsonOptions = "")` | `renderToTimemap` | yes | `render(Timemap) / render_to_timemap_with_options` |
+| 534 | `std::string RenderToExpansionMap()` | `renderToExpansionMap` | yes | `render(ExpansionMap) / render_to_expansion_map` |
+| 545 | `bool RenderToTimemapFile(const std::string &filename, const std::string &jsonOptions = "")` | `renderToTimemapFile` | yes | `render_to_timemap_file` |
+| 554 | `bool RenderToExpansionMapFile(const std::string &filename)` | `renderToExpansionMapFile` | yes | `render_to_expansion_map_file` |
+| 570 | `std::string GetHumdrum()` | `getHumdrum` | yes | `get_humdrum` |
+| 577 | `std::string ConvertMEIToHumdrum(const std::string &meiData)` | `convertMEIToHumdrum` | yes | `convert_mei_to_humdrum` |
+| 584 | `std::string ConvertHumdrumToHumdrum(const std::string &humdrumData)` | `convertHumdrumToHumdrum` | yes | `convert_humdrum_to_humdrum` |
+| 591 | `std::string ConvertHumdrumToMIDI(const std::string &humdrumData)` | `convertHumdrumToMIDI` | yes | `convert_humdrum_to_midi` |
+| 601 | `bool GetHumdrumFile(const std::string &filename)` | `getHumdrumFile` | yes | `save_humdrum_to_file` |
+| 621 | `std::string GetMEI(const std::string &jsonOptions = "")` | `getMEI` | yes | `get_mei[_with_options] / render(Mei)` |
+| 632 | `bool SaveFile(const std::string &filename, const std::string &jsonOptions = "")` | `saveFile` | yes | `save_file` |
+| 651 | `std::string GetDescriptiveFeatures(const std::string &jsonOptions)` | `getDescriptiveFeatures` | yes | `get_descriptive_features / get(Features)` |
+| 659 | `std::string GetElementsAtTime(int millisec)` | `getElementsAtTime` | yes | `get_elements_at_time / get(Elements)` |
+| 669 | `int GetPageWithElement(const std::string &xmlId)` | `getPageWithElement` | yes | `get_page_with_element / get(Page)` |
+| 679 | `std::string GetElementAttr(const std::string &xmlId)` | `getElementAttr` | yes | `get_element_attr / get(Attrs)` |
+| 687 | `std::string GetNotatedIdForElement(const std::string &xmlId)` | `getNotatedIdForElement` | yes | `get_notated_id_for_element / get(NotatedId)` |
+| 695 | `std::string GetExpansionIdsForElement(const std::string &xmlId)` | `getExpansionIdsForElement` | yes | `get_expansion_ids_for_element / get(ExpansionIds)` |
+| 705 | `int GetTimeForElement(const std::string &xmlId)` | `getTimeForElement` | yes | `get_time_for_element / get(Time)` |
+| 716 | `std::string GetMIDIValuesForElement(const std::string &xmlId)` | `getMIDIValuesForElement` | yes | `get_midi_values_for_element / get(MidiValues)` |
+| 727 | `std::string GetTimesForElement(const std::string &xmlId)` | `getTimesForElement` | yes | `get_times_for_element / get(Times)` |
+| 745 | `void RedoLayout(const std::string &jsonOptions = "")` | `redoLayout` | yes | `redo_layout` |
+| 753 | `void RedoPagePitchPosLayout()` | `redoPagePitchPosLayout` | yes | `redo_page_pitch_pos_layout` |
+| 775 | `bool RenderToDeviceContext(int pageNo, DeviceContext *deviceContext)` | — | — | — |
+| 782 | `Options *GetOptionsObj()` | — | — | — |
+| 789 | `void SetCString(const std::string &data)` | — | — | — |
+| 798 | `const char *GetCString()` | — | — | — |
+| 805 | `void GetHumdrum(std::ostream &output)` | — | — | `— (copy get_humdrum() into Rust Write)` |
+| 812 | `void SetHumdrumBuffer(const char *contents)` | — | — | — |
+| 821 | `const char *GetHumdrumBuffer()` | — | — | — |
+| 828 | `void ClearHumdrumBuffer()` | — | — | — |
+| 837 | `FileFormat GetInputFrom()` | — | — | — |
+| 842 | `FileFormat GetOutputTo()` | — | — | — |
+| 848 | `void SetLocale()` | — | — | — |
+| 849 | `void ResetLocale()` | — | — | — |
+| 858 | `void InitClock()` | — | — | — |
+| 859 | `void ResetClock()` | — | — | — |
+| 860 | `double GetRuntimeInSeconds() const` | — | — | — |
+| 861 | `void LogRuntime() const` | — | — | — |
+
+### Use cases and behavioral contracts
+
+The line numbers in the inventory key these contracts to the declarations above.
+All returned `std::string` values are owned C++ values. The upstream C wrapper
+instead uses a toolkit-owned C string buffer for string results. Copy before
+another string-returning call or destruction. The safe Rust surface should
+return owned values and never expose that buffer. Check null and invalid UTF-8
+at the boundary. Where native uses an empty string, false, zero or negative
+sentinel, retain the raw value and document the operation-specific meaning.
+Do not manufacture success from an empty result.
+
+| Lines | User task and ordering | Planned Rust direction and independent witness |
+| --- | --- | --- |
+| 51–52, 70–106 | Construct, set instance resources, identify and inspect logs/version. Initialization may load fonts; destructor owns native cleanup. | Owned RAII Toolkit, fallible resource setup, owned strings. Start without resource initialization when supplying a path. Verify valid and missing paths, version and drop after partial initialization. Avoid C constructor helpers that change the process default. |
+| 116–164 | Set XML ID seed before loading. Distinguish filename, notation text, Base64 ZIP and byte ZIP. Native takes an `int` byte count. | Separate `load_file`, `load_data`, and ZIP entry points. Check length before conversion and pointer lifetime through call. Compare fixture IDs and score contents for file/text/ZIP. Reject missing files, corrupt ZIP and overlarge length. `load("score.mei")` is notation text, not a file. |
+| 174–229 | Register text/music fonts from bytes, Base64 or files before selecting font or rendering. Music additionally needs SMuFL metadata. Empty alias adds no alias. An empty result signals failure. | Expose owned Rust results for all six forms with checked byte length and explicit alias. Test bundled font bytes under another alias, select it and compare SVG geometry/embedded data. Reject malformed metadata/font and missing files without claiming registration. See resource contract below. |
+| 242–264 | Validate PAE file or text, then count pages after loading/layout. Validation returns a result string. | Keep distinct validation methods and parse only documented response shapes. Compare valid/invalid PAE and known page counts; do not treat validation text as a Boolean. |
+| 280–340 | Inspect current/default/available options, apply JSON or reset, request category usage, set/get scale. Category usage writes to a C++ stream. Scale has native range constraints. | Preserve owned JSON and typed options, add explicit JSON route and category usage as owned text with optional Rust writer. Verify category MIDI vs layout vs all, invalid JSON and effective scale. Unknown keys can be ignored with true return, so validate separately. |
+| 350–403 | Set input/output format before load/conversion, select score, edit then obtain edit response and status. The old edit-info route is not the two new methods. | Keep existing compatibility form with documented meaning, expose distinct owned response/status and checked edit outcome. Use valid/invalid selection and edits, inspect changed MEI and status. Compare format conversion before and after setters. |
+| 424–519 | Render notation data with JSON options, or render loaded score as SVG, MIDI, MIDI JSON, MusicXML and PAE. SVG pages are one-based. XML declaration is a call argument. File forms return bool. | Keep typed output requests plus direct named operations where needed. Test known score content, one-based page limits, XML declaration, MIDI/JSON/XML structure and real output failures. `RenderData` loads and changes options/state before rendering. File success requires open/write/flush/close evidence. |
+| 527–554 | Generate timemap or expansion map, in memory or to file. Timemap accepts optional JSON. Layout/load state and expansion selection affect output. | Return owned JSON/text, retain options and file variants. Check event timing and expanded IDs against fixture. Malformed options and unwritable/full destination must fail honestly. |
+| 570–601 | Convert MEI to Humdrum, Humdrum to Humdrum/MIDI, or retrieve/write the conversion buffer. Conversion state can outlive a call and is currently shared across handles. | Preserve owned results, isolate buffer ownership. Compare expected notes and file content. Interleave two independent toolkits and drop either one. Do not promise isolation while native static storage remains. |
+| 621–651 | Serialize MEI with JSON output options, save the loaded format, or obtain descriptive features. MEI structure changes with score-based/page-based options. | Preserve explicit options, fix page-based inversion, inspect actual score/section structures. Test both forms and save failure, plus known descriptive feature fields. |
+| 659–727 | Query elements at time, page/attributes, notated and expansion IDs, time, MIDI values and times. Queries require the relevant loaded score and rendering/timing state. Native time is an `int`, while the C wrapper declares `double`. | Preserve legacy sentinels with documented units and add fallible/optional typed queries where unambiguous. Use known IDs and events, unknown IDs and boundary times. Decode native JSON instead of constructing JSON with interpolated IDs. |
+| 745–753 | Recompute full layout or page pitch positions after changing the score/options. Both mutate layout. | Preserve named operations and document invalidation. Check visible pagination and unchanged musical content, including Paul's system limit. |
+
+These are behavior groups, not additional declarations. Native option changes can
+require an explicit layout redo. In particular `Toolkit::RenderData` calls `SetOptions` before `LoadData` and
+`RenderToSVG` (toolkit.cpp:1827–1830). `SetOptions` calls `SetLocale` at
+1346 when applicable; locale-sensitive
+formatting inside native calls is a separate process-state concern. See the
+native-state root map before promising concurrent use.
+
+### Operating environment
+
+The three documented namespace functions in `include/vrv/toolkitdef.h:49,55,56`
+are separate from the 85 members. They are `SetDefaultResourcePath`,
+`EnableLog` and `EnableLogToBuffer`. The [upstream environment reference](https://book.verovio.org/toolkit-reference/environment-functions.html)
+describes their process-wide scope. The C wrapper exposes two environment
+functions, including `enableLog(bool)`, which can represent only off/error
+rather than all native levels 0–4. These affect process-wide state. The
+C constructor with a path also sets the process default
+(`tools/c_wrapper.cpp:31–48`). Prefer constructing without initialization and
+setting a resource path per instance. Decide any process-wide controls explicitly
+and document interactions with other native users. Native logs and locale
+remain held policy questions under C01/C02.
+
+### Public nodoc members
+
+These 16 declarations are publicly callable in C++, but are excluded from the
+69 main declarations above. None has a direct current C/raw route. Classify
+them individually before claiming C++ parity.
+
+| Lines | Capability | Direction and reason |
+| --- | --- | --- |
+| 775 | DeviceContext rendering | Deferred extension. Native virtual device callbacks need a separate lifetime, thread-affinity and panic-containment contract. |
+| 782 | Mutable Options pointer | Do not expose borrowed native storage. Return owned option snapshots and apply validated changes; pointer mutation can bypass invariants. |
+| 789, 798 | C-string setter/getter | Internal transport only. Return owned Rust strings; pointer is invalidated by subsequent writes or destruction. |
+| 805 | Humdrum ostream overload | Safe convenience after obtaining owned text. Write to a Rust `Write` and propagate its I/O error. |
+| 812, 821, 828 | Set/get/clear Humdrum buffer | Internal native state today. A future owned copy can support advanced conversion, after C05 isolates instances. Never expose the borrowed pointer. |
+| 837, 842 | Input/output format getters | Useful owned enum snapshots. Map unknown formats explicitly and test after setters and auto detection. |
+| 848, 849 | Locale set/reset | Global side effects. Hold exposed control pending C02; use scoped native restoration only if host process semantics are agreed. |
+| 858–861 | Clock init/reset/elapsed/log | Native timing may be disabled by `NO_RUNTIME`. Prefer a Rust-owned `Instant` for elapsed time; native logging is global. Defer native-equivalent logging pending C01. |
+
+### Beyond Toolkit
+
+A bounded source trace identifies extension points without treating every engine
+class as a public Rust API. `Doc` derives from `Object`
+(`include/vrv/doc.h:41`), whose child, parent and descendant traversal and
+`Process` methods are in `include/vrv/object.h:350,358,415,534,760`.
+`EditorToolkit` is in `include/vrv/editortoolkit.h:31` and
+`Functor` traversal in `include/vrv/functor.h:101,151`. A medium-term
+score API can return owned IDs, attributes and snapshots, then submit ordered
+edit commands with per-command status. Native pointers become stale on edit,
+layout, reload or drop. Use document generations for handles if handles are
+needed, reject stale generations, and test deletion, reload and failed edits.
+A batch needs an explicit partial-failure or rollback contract before it is
+called transactional.
+
+`View` (`include/vrv/view.h:109`) draws through the abstract
+`DeviceContext` (`include/vrv/devicecontext.h:57`), including
+`DrawLine`, `DrawMusicText` and `StartPage` at 208, 213 and 337.
+A later rendering extension could first record an owned display list, then
+consider callback adapters. Implement every required virtual method, define
+callback lifetime and reentrancy, contain Rust panics before C++ sees them,
+and test a failing sink and repeated pages. Never let callbacks outlive the
+render call. Font storage and resources (`include/vrv/fontstore.h:105,120`,
+`include/vrv/doc.h:92`) support later scoped resource inspection. Expose
+stable task-level operations first. Direct access to arbitrary engine internals
+requires a separate ownership and compatibility design. The long-term goal is
+C++ capability access, with explicit safe or advanced boundaries, not a claim
+that the entire engine has been inventoried.
+
+## Options and resource contract
+
+The integrated Rust `Options` has 38 fields, including Paul’s
+`system_max_per_page`. The supplied native schema has 227
+entries in 9 groups. That is a schema count, including command-only entries,
+not 227 independently verified settable Toolkit controls. Thirty-two Rust keys
+match native names directly, two need mapping and four have no equivalent.
+The proposed 0.4.0 projection therefore has 34 supported typed controls.
+The table gives native schema types, defaults and numeric ranges. It describes
+the target schema, not proof that today's Rust serialization changes output.
+Rust fields are in `crates/verovioxide/src/options.rs:134–312`.
+
+| Current Rust field | Native key | 6.5 schema type, default and range | 0.4.0 direction |
+| --- | --- | --- | --- |
+| `scale` | `scale` | `int`, `100`, 1..1000 | Retain, verify effect |
+| `page_width` | `pageWidth` | `int`, `2100`, 100..100000 | Retain, verify effect |
+| `page_height` | `pageHeight` | `int`, `2970`, 100..60000 | Retain, verify effect |
+| `adjust_page_height` | `adjustPageHeight` | `bool`, `false` | Retain, verify effect |
+| `page_margin_top` | `pageMarginTop` | `int`, `50`, 0..500 | Retain, verify effect |
+| `page_margin_bottom` | `pageMarginBottom` | `int`, `50`, 0..500 | Retain, verify effect |
+| `page_margin_left` | `pageMarginLeft` | `int`, `50`, 0..500 | Retain, verify effect |
+| `page_margin_right` | `pageMarginRight` | `int`, `50`, 0..500 | Retain, verify effect |
+| `font` | `font` | `std::string`, `"Leipzig"` | Retain, verify effect |
+| `lyric_size` | `lyricSize` | `double`, `4.5`, 2.0..8.0 | Retain, verify effect |
+| `breaks` | `breaks` | `std::string-list`, `"auto"` | Retain, verify effect |
+| `system_max_per_page` | `systemMaxPerPage` | `int`, `0`, 0..24 | Retain, verify effect |
+| `condense` | `condense` | `std::string-list`, `"auto"` | Retain, verify effect |
+| `condense_first_page` | `condenseFirstPage` | `bool`, `false` | Retain, verify effect |
+| `condense_tempo_pages` | `condenseTempoPages` | `bool`, `false` | Retain, verify effect |
+| `even_note_spacing` | `evenNoteSpacing` | `bool`, `false` | Retain, verify effect |
+| `min_measure_width` | `measureMinWidth` | `int`, `15`, 1..30 | Serialize as `measureMinWidth` |
+| `header` | `header` | `std::string-list`, `"auto"` | Retain, verify effect |
+| `footer` | `footer` | `std::string-list`, `"auto"` | Retain, verify effect |
+| `svg_xml_declaration` | — | — | Remove field/builder, use SVG call argument |
+| `svg_bounding_boxes` | `svgBoundingBoxes` | `bool`, `false` | Retain, verify effect |
+| `svg_view_box` | `svgViewBox` | `bool`, `false` | Retain, verify effect |
+| `svg_remove_xlink` | `svgRemoveXlink` | `bool`, `false` | Retain, verify effect |
+| `svg_css` | `svgCss` | `std::string`, `empty string` | Retain, verify effect |
+| `svg_format_raw` | `svgFormatRaw` | `bool`, `false` | Retain, verify effect |
+| `svg_font_face_include` | — | — | Remove field/builder, no equivalent |
+| `midi_tempo` | — | — | Remove field/builder, absolute tempo unsupported |
+| `midi_velocity` | — | — | Remove field/builder, no native option |
+| `input_from` | `inputFrom` | `std::string`, `"mei"` | Retain, verify effect |
+| `mdiv_x_path_query` | `mdivXPathQuery` | `std::string`, `empty string` | Retain, verify effect |
+| `expansion` | `expand` | `std::string`, `empty string` | Serialize as `expand` (ID) |
+| `transpose` | `transpose` | `std::string`, `empty string` | Retain, verify effect |
+| `transpose_selected_only` | `transposeSelectedOnly` | `bool`, `false` | Retain, verify effect |
+| `transpose_to_sounding_pitch` | `transposeToSoundingPitch` | `bool`, `false` | Retain, verify effect |
+| `spacing_staff` | `spacingStaff` | `int`, `12`, 0..48 | Retain, verify effect |
+| `spacing_system` | `spacingSystem` | `int`, `4`, 0..48 | Retain, verify effect |
+| `spacing_linear` | `spacingLinear` | `double`, `0.25`, 0.0..1.0 | Retain, verify effect |
+| `spacing_non_linear` | `spacingNonLinear` | `double`, `0.6`, 0.0..1.0 | Retain, verify effect |
+
+The native `SetOptions` implementation (toolkit.cpp:1278–1365) rejects a
+non-object parse but can log an unsupported key and still return true.
+It dispatches by JSON type and may ignore inappropriate values. A successful
+Boolean is not proof of application. Base keys `inputFrom`, `outputTo`,
+`scale` and `xmlIdSeed` have special handling. Offer a raw JSON route for
+forward compatibility and a checked route that reports unknown keys, invalid
+types and ranges, with explicitly handled base keys and native schema version.
+Check effective `GetOptions` and independent rendered behavior. Correct
+`lyricSize` documentation to MEI units. The 6.5 `systemMaxPerPage` control
+is 0..24, default 0. Sofie’s independent page probe reports 0/1/2 giving
+1/4/2 pages and [4]/[1,1,1,1]/[2,2] systems, retaining all 16 measures.
+Preserve Paul’s control, authorship and visible effect through migration.
+
+Remove the four unsupported fields and builders in 0.4.0 as Duncan chose.
+Document migration to the SVG declaration argument, supported embedding
+controls where appropriate, and the distinction between absolute MIDI tempo
+and `midiTempoAdjustment`. There is no equivalent for arbitrary MIDI velocity.
+Do not silently substitute a different meaning. The renamed fields must emit
+the actual native keys. Verify both builder and JSON forms by observable
+effects, including negative controls.
+
+Stock 6.5 `src/resources.cpp:65–118` loads Leipzig and Bravura music faces
+and metadata and four Tinos text styles. The 15-file data tree comprises the
+two full and two subset music WOFF2 files, two metadata JSON files, four
+Tinos WOFF2 styles, `Tinos-METADATA.pb`, `Tinos-OFL.txt`, font README,
+`footer.svg` and `tuning-glyphnames.json`. Subsets are optional for loading
+but needed for the intended SVG embedding contract. Retire obsolete font
+selection flags. Ship the actual bytes and retain applicable third-party
+notices independently of the first-party MIT OR Apache-2.0 declaration.
+Test missing mandatory files, selected face and embedding. Six native
+registration methods accept bytes, Base64 or files for text and music;
+music requires SMuFL metadata. Copy inputs for the call, check `int` length,
+return the registered name or explicit failure, and invalidate layout as
+required. Sofie’s supplied font probe registered Leland/Gootville and observed
+different geometry. Use bundled Bravura/Tinos aliases in repository tests
+so an external font is unnecessary. Check distinct handles and malformed
+metadata as well as successful rendering.
+
+## Bridge choice
+
+| Approach | Fit and costs |
+| --- | --- |
+| Direct CXX with narrow adapters | Recommended for evaluation in the migration. Opaque `UniquePtr` owns Toolkit with C++ destruction; direct methods preserve the actual C++ contract. Small factory, stream/category, result and byte-slice adapters handle unsupported signatures. CXX validates supported type shapes but is not a general C++ parser. Explicit wrappers are needed for native enums, overloaded streams, custom virtual devices and status conversion. |
+| Hand-written C++ adapter | A narrow C ABI can control status layouts, catch-all translation and allocation-free error reporting, with explicit ownership and toolchain tests. It entails maintaining the ABI, destruction, buffers and duplicated forwarding code. Direct Toolkit calls inside the adapter still avoid the upstream C export gaps. A viable fallback if CXX cannot meet a supported target or failure contract. |
+| Upstream C | Existing path with familiar symbols, but omits category/stream usage, exposes only two environment functions, returns transient C strings, and has no independent exception barrier. The C export surface is not the complete Toolkit. Extending it locally introduces a separate upstream overlay decision. Useful as a comparison baseline during migration. |
+
+Sofie’s supplied static and shared CXX proofs establish direct linking and
+ordinary `std::runtime_error` → `Err` for the tested targets. They do not
+establish all signatures or safe exception containment. The official
+[CXX result documentation](https://cxx.rs/binding/result.html) describes
+exception translation and termination for undeclared exceptions.
+[UniquePtr](https://cxx.rs/binding/uniqueptr.html) uses the default deleter.
+[Cargo integration](https://cxx.rs/build/cargo.html) uses cxx-build for
+generated C++ compilation. Keep fallible calls declared as `Result` and
+audit the generated exception handler for the selected CXX version.
+The supplied generated CXX 1.0.198 `trycatch` is `noexcept` and catches
+`std::exception` only. An uncaught non-standard throw terminates. Even a
+standard exception may fail during error-message allocation. Test
+`std::exception`, non-standard throws, `bad_alloc`, destruction and
+failure while translating an error in isolated subprocesses. Do not assume
+an ordinary CXX `Result` catches every exception. A narrow C++ boundary
+must contain all exceptions without a second allocating failure path; prove
+its behavior and its own no-throw cleanup. Rust panics must not unwind into
+C++; a panic in a CXX callback can terminate the process.
+
+The native category method accepts an `ostream`; a small C++ adapter can
+capture it and return owned text, then Rust can write to a fallible sink.
+Test MIDI and layout category output against the all-category method.
+Keep byte vectors as bytes, check lengths before narrowing, and copy
+transient native strings before reuse. CXX cannot make borrowed engine pointers
+stable or make callbacks reentrant. See the nodoc and DeviceContext plans.
+
+The source producer must use the target C++ compiler and matching standard
+library, honor Rust 1.85 and build from pinned inputs into OUT_DIR. Validate
+all headers, external sources and generated artifacts in Cargo dependencies.
+Check host/target flags, native runtime linkage and debug/release consumers.
+Static Verovio still needs the appropriate C++ runtime unless deliberately
+linked otherwise. A prebuilt must carry the bridge ABI, target, compiler/runtime
+compatibility and source/build identity; test a packaged consumer outside the
+workspace. The supplied CMake object archive proves a link, not a Cargo
+producer or downloadable release. Compare source and matching prebuilt on each
+supported target before asserting parity.
+
+Direct CXX does not isolate native globals. Log level, buffering, stream
+redirection, locale and static Humdrum storage remain shared. A Rust lock
+only protects cooperating binding callers, not another native client in the
+same process. The native overlay decision is held for Duncan through Sofie.
+Evaluate upstream fixes, a separately approved private overlay, or explicit
+restricted behavior with honest safety guarantees. No private patch or blanket
+Send/Sync implementation is approved. Test concurrent and interleaved handles,
+host locale/logging preservation, partial construction and cleanup. A private
+engine overlay would also require maintained source identity, rebuilds,
+distribution notices and target-specific matching prebuilts.
+
+## Reconciliation of the 25 accepted roots
+
+“Retained” means the obligation survives, not that a fix is verified.
+“Changed” identifies a changed target contract or evidence. “Focused proof”
+marks a remaining unknown. S1’s 5.7 results remain historical. The accepted
+CDC qualifications remain in the [Arc01 review](../arc01-audit-and-remediation-plan/slice02-remediation-roadmap/cdc-verification.md).
+Stages below refer to the proposed implementation sequence, with Sofie owning
+assignment and Sol independently checking each slice.
+
+| Root | 6.5 disposition and evidence | Owner, stage and discriminating witness |
+| --- | --- | --- |
+| B01 | Retained. A build identity must cover stock source, external sources, compiler, target, flags and bridge. S1 fixed the 5.7 cache path only. 6.5 adds different native inputs. | S3 build owner. Change an external header and target flags independently, observe rebuild; repeat unchanged from source and archive without perpetual rebuild. |
+| B02 | Retained. Target ABI and C++ flags must use Cargo target, including C++ runtime selection. 6.5 CXX does not remove native compilation. | S3/S8. Check signedness/ABI and link a consumer for each target; distinguish host execution from link-only cross checks. |
+| B03 | Changed. Existing release assets cannot supply a 6.5 direct-Toolkit bridge ABI. A matching target/source/compiler identity is required. | S8 release owner. Reject wrong identity, checksum and target; compare packaged source and matching prebuilt. No old asset advertised as usable. |
+| B04 | Retained. Download limits and integrity apply to remote material, not an unbounded locally compiled archive. S1 corrected the local 512 MiB confusion. | S3/S8. Test truncated, oversized and wrong-hash archives plus a valid pinned archive and offline local source; keep source and prebuilt limits separate. |
+| B05 | Retained. Generated commit headers belong in OUT_DIR. 6.5’s external sources and native headers must be inputs; tracking generated files causes reruns. | S3. Read-only checkout, clean second build, source edit rebuild and archive fallback repeated without dirty loops. |
+| B06 | Focused proof. S1 validated Rust 1.85 on 5.7. The new C++20 source and toolchain/standard-library requirements change the test. | S3/S8. Real 1.85 locked and fresh packaged consumers, supported target links, compatible dependency resolution and actual compiler checks. ARM Linux supplied static link is not runtime execution. |
+| B07 | Retained. Packaging must include actual test fixtures and first-party and third-party notices. Duncan chose MIT OR Apache-2.0 for own code. | S8. Unpack each published crate outside the workspace, inspect files/licences and run packaged tests against packaged inputs. Preserve native/font notices separately. |
+| B08 | Changed. Retire obsolete font feature flags in favour of mandatory stock assets and runtime registration. Other feature paths still require real consumers. | S6/S8. Build supported feature combinations and no-default consumers; verify bundled bytes and runtime selection, reject obsolete claims. |
+| B09 | Retained. Native release assets must match the actual 6.5 bridge and target. Existing release automation cannot infer readiness from a successful local build. | S8. Identify Cargo artifact from structured output, verify manifest/hash and load a matching clean consumer. No publishing or remote action implied. |
+| B10 | Retained. README’s complete coverage and feature claims exceed current routes. Filename-like `load` input is notation text. | S8 with each API change. Run examples and doctests, verify documented option and feature effects, state measured coverage and exclusions. |
+| C01 | Retained. Native global log level/buffer and stream capture remain in `src/vrv.cpp` and Toolkit logging paths. The C bool cannot express all levels. | S7 native-policy owner, held for Duncan. Interleave handles and host logging, exercise concurrent calls and cleanup; a binding mutex alone does not protect other clients. |
+| C02 | Retained. `SetOptions` calls `SetLocale` when applicable; `SetLocale`/ `ResetLocale` use `std::locale::global` (toolkit.cpp:2535–2550). A stored previous locale does not isolate handles. | S7 held policy. Establish host locale, interleave option changes/drop and verify restoration and numeric output. No global isolation claim from a sequential happy path. |
+| C03 | Changed. Supplied one-byte-limit probe reports success for MEI, SVG, MIDI, PAE, timemap, expansion map, Humdrum and new MIDI JSON. MusicXML returns false correctly. | S4 safe, S7 raw. Check open, write, flush and close failures in subprocesses and preserve valid files; avoid reporting success for partial output. Native repair policy remains held. |
+| C04 | Retained. C wrappers do not contain C++ exceptions. CXX Result handles ordinary standard exceptions, with termination and allocation-failure risks remaining. | S3 bridge proof, S7 native policy. Inject standard/non-standard exceptions and allocation failures in isolated processes; verify cleanup and no unwind into Rust. |
+| C05 | Retained. Static `m_humdrumBuffer` in toolkit.h and toolkit.cpp crosses instances, including construction/destruction. This is observable even without threads. | S7 held policy. Convert A and B, interleave reads/clear/drop, compare independent contents and run concurrent cases. Preserve owned public results while correcting defective cross-handle behavior. |
+| R01 | Retained. Native ZIP length is signed int; Rust slice length must not narrow unchecked. | S4. Valid/corrupt ZIP and pure length conversion tests at INT_MAX and INT_MAX+1 without allocating a huge buffer. |
+| R03 | Retained. Inclusive page ranges must be checked before arithmetic or output side effects. | S4. First/last/single page, reversed and out-of-range requests leave destinations untouched on validation failure. |
+| R05 | Changed. 38 typed fields project to 32 direct names, two mapped names and four unsupported controls. 6.5 schema is not evidence of effect. | S5. Map measureMinWidth/expand, remove four chosen fields/builders with migration, verify native state and actual output for typed and JSON forms. |
+| R06 | Retained. MEI scoreBased and Rust page_based require inversion, including the last setter’s effect. | S5. Parse real MEI for score/section and page/system structures under both forms; verify nonidentical structure and valid content. |
+| R07 | Retained. PNG dimensions must be positive and checked before allocation. Budget is 256 MiB per RGBA pixmap, 67,108,864 pixels, not total renderer memory. | S6. Check zero, overflow, exact boundary and over-budget dimensions without large allocation; decode a normal PNG and verify dimensions. |
+| R08 | Retained. Empty strings and numeric sentinels are operation-specific, especially without a document. | S4. Preserve legacy raw sentinel behavior and add fallible/optional routes where meaningful. Verify no-document and unknown-ID against valid fixture results. |
+| R09 | Changed. S1 corrected target C char for 5.7. Direct CXX removes some pointer casts, while native build/target ABI still needs verification. | S3/S8. Compile and link on signed- and unsigned-char targets; supplied ARM Linux CXX link is not runtime proof. |
+| R10 | Retained. S1 raised meaningful 5.7 coverage, but 6.5 adds outputs, fonts and state boundaries. | S3–S8. Test public outcomes, failures and native probes alongside fixes. Run make format/lint/test/coverage and require at least 95% included lines, excluding sys by filename. Report native and platform limits. |
+| R11 | Changed. Obsolete font selection flags do not describe 6.5’s required 15-file data and runtime registration. | S6. Verify byte manifest, notices, missing required resources, actual SVG font selection/embedding and six registration forms; retire flags with migration. |
+| R12 | Retained. Interpolating IDs into query JSON breaks escaping. Distinct from MEI option inversion. | S5. Use serializer for quotes, backslashes and control characters; parse request and check known IDs, unknown IDs and ordering/duplicates. |
+
+## Proposed stages and user outcomes
+
+These stages propose work. Their sequence reflects dependencies, and independent
+checks can proceed when their inputs are ready. No later stage is assigned by
+this document.
+
+| Stage | User outcome and scope | Independent acceptance evidence |
+| --- | --- | --- |
+| S3 · 6.5 substrate | Migrate stock 6.5 and direct Toolkit bridge, source/build/ABI identity, minimal working load/render and category adapter. Keep Paul’s original commit and behavior on the integrated ancestry. | Pin source and archive, record native delta, replay S1 changes as needed with range-diff, check clean and repeated builds, 1.85 and target links. Verify actual page limits and category strings. Keep native-state limitations explicit. |
+| S4 · Reliable IO | Distinguish files, notation, ZIP bytes/Base64 and checked failure. Provide owned outputs, safe page validation, query sentinels and new MIDI JSON/MusicXML routes. | Known fixture round trips and malformed inputs, path and full-destination failures; verify actual content and no partial effects on invalid ranges. Raw C++ failure remains a separate S7 obligation. |
+| S5 · Options and queries | Apply supported typed controls and checked JSON, expose edit response/status separately, correct MEI and query escaping. Preserve old compatibility routes where meaningful. | Check native effective options and independent SVG/MEI changes, valid/invalid edit and selection, special-character IDs, page-based vs score-based structures. Preserve 0/1/2 system pagination and all 16 measures. |
+| S6 · Resources and PNG | Ship the actual required bundle, retire obsolete flags, register user fonts and produce bounded PNG. | Byte manifest and notices, missing/invalid font errors, select aliases and compare geometry, decode PNG and check size/bounds. |
+| S7 · Native state | Resolve remaining raw IO, log, locale, exception and Humdrum ownership policy. Scope and implementation require Duncan’s native decision through Sofie. | Two handles, host state, concurrent and sequential tests, native subprocess failures and cleanup. Any approved native change needs exact provenance and matching binaries. |
+| S8 · Consumer composition | Validate release-shaped packages, features, target artifacts, docs and coverage. | Unpack outside workspace, test source/prebuilt and MSRV, run supported target checks, examples and Make gates. No publication without separate authority. |
+
+### Next slice proposal
+
+Sofie can assign S3 after independent roadmap acceptance. Start from the pinned
+integrated source, retain Paul’s ancestry and record the stock 6.5 gitlink and
+source identity. Compare native CMake inputs, build source list and bridge
+signatures against stock; use a target-aware C++ producer with OUT_DIR outputs
+and explicit dependency tracking. Choose CXX direct with narrow factory,
+category and checked transport adapters only after the focused failure proof.
+Use the smallest safe public subset needed to prove load, resources, SVG,
+category help and pagination. The source and matching packaged artifacts must
+not silently resolve old 5.7 prebuilts. Record unsupported targets and native
+state limitations. Do not introduce an unapproved private native overlay or
+claim general concurrent safety. Execute the affected Make gates, MSRV and
+cross links, document actual execution, and propose only the verified
+increment. S3 cannot close S7 obligations or claim full Toolkit coverage.
+
+### Medium and longer term
+
+After ordinary Toolkit coverage, prioritize owned score inspection and
+validated editing for applications that need structure beyond element
+queries. Then add rendering-device access through a recorded display list or
+carefully scoped callbacks, followed by selected resource and subsystem
+operations. Each expansion needs a concrete Rust user, a versioned native
+boundary, ownership and failure witnesses. Raw C++ escape hatches, if offered,
+must declare their unsafe invariants and cannot substitute for safe ownership.
+Further engine parity is a continuing design goal with explicit omissions.
+
+### Option coverage after 0.4.0
+
+The supplied schema contains 227 keys, including 9 marked `cmdOnly` and
+218 others. Neither count alone establishes that every value is usable
+through `SetOptions`. The 34 supported current typed controls are the
+0.4.0 repair target. Full practical option access is a separate continuing
+goal. A checked JSON interface provides an initial route for native keys
+without a Rust builder, with schema-aware diagnostics and explicit exceptions.
+Classify command-only, read-only, derived and context-dependent keys from
+native callers. Add typed controls or generated types where the schema and
+observed behavior support them. For each new native key, decide its route,
+test acceptance and effect or record the reason for exclusion. Version
+enum values, units and ranges as well as names. Publish the typed projection,
+checked JSON coverage and outstanding exclusions separately.
+
+## Freshness and published claims
+
+Propose a weekly read-only CI check of upstream GitHub’s latest stable
+Verovio release/tag against the pinned version, plus the same check before
+each release candidate. Exclude prereleases and verify the tag resolves to
+the recorded upstream commit. A mismatch opens a triage item for the
+maintainer through Sofie. Review within one week, record the decision and
+schedule the delta inventory before the next candidate. Do not auto-update
+the pin or publish. This is a proposed check and response target. No
+automation was installed or run in this slice.
+
+For each upgrade, record the upstream commit and archive hash, native gitlink,
+bridge version and toolchains. Generate the explicit public-declaration list
+from Clang AST and reconcile Doxygen visibility in `toolkit.h`. Compare
+signatures, overloads, defaults, constness, return and ownership semantics,
+not just names. Review every added, removed and changed member, including
+nodoc and the three namespace functions. Inspect native implementations and
+C/Rust routes for changed behavior. Keep a task-level witness for every
+supported capability and a reason for each exclusion.
+
+Compare `GetAvailableOptions` schema by key, type, default, range, enumeration
+and command-only status. Reconcile typed serialization and checked JSON with
+native special cases, `GetOptions` and actual output. Compare resource
+file paths and hashes, notices, formats and font registration behavior.
+Run focused positive and negative tests for loading, outputs, edit/query,
+options, fonts, handle interleaving and failure cleanup. Recheck native
+state assumptions on every upgrade. Run the declared Make gates, Rust 1.85,
+feature matrix, packaged consumer outside the workspace and matching
+source/prebuilt target checks. Record executed targets separately from
+linked-only targets and unavailable checks.
+
+At this baseline, 69 main declarations, 16 nodoc declarations and 3
+environment functions are inventoried. The current raw routes cover 56 main
+declarations by name and safe routes 57 including legacy edit information;
+the 38 typed fields have only 34 proposed supported mappings. These are
+inventory figures, not measured behavioral coverage. Report verified
+declarations, per-operation witnesses, excluded and unresolved capabilities
+against those denominators for the exact release. Replace the README’s
+unqualified 100% claim with the verified scope and exclusions. Only claim
+complete documented Toolkit coverage after every main declaration and
+environment requirement has a working, tested route. A published exclusion
+keeps that capability incomplete even when the limitation is documented. The >=95% included Rust line threshold is
+a separate metric, excluding sys by filename. Report native test scope and
+do not infer completeness from that percentage.
+
+### Boundary design checks
+
+The C++ guidance on ownership and exception safety (I.11, I.13, R.1, R.21,
+E.6, E.12, E.16) supports a single owning Toolkit, checked slices and
+non-throwing cleanup. Verify destruction after failed initialization and
+conversion failure. CP.2, CP.3, CP.9 and CP.20 require shared-state analysis,
+scoped locking where effective and actual interleaving checks. A mutex
+cannot protect uncooperating native clients. I.30 and CPL.3 support
+localising ABI adaptation. Rust FFI soundness and Cargo input tracking
+remain independent checks. For unit-bearing values, preserve native units
+and validate conversions at the boundary, including SVG dimensions and
+integer lengths. These checks inform the proposed design and do not certify
+the present implementation.
+
+## Trace anchors for review
+
+The accepted [build](../arc01-audit-and-remediation-plan/slice01-full-library-audit/artifacts/workbench/2026.12.28-audit-results-build-tooling.md),
+[native](../arc01-audit-and-remediation-plan/slice01-full-library-audit/artifacts/workbench/2026.12.28-audit-results-cpp-boundary.md)
+and [Rust](../arc01-audit-and-remediation-plan/slice01-full-library-audit/artifacts/workbench/2026.12.28-audit-results-rust.md)
+reports remain the source of the root IDs. Their 5.7 witnesses are historical.
+For 6.5, the following are particularly important source traces.
+
+- Build roots B01–B06 and R09 cross `crates/verovioxide-sys/build.rs`,
+  `build_support.rs`, the target compiler and stock `CMakeLists.txt` and
+  `external/` inputs. The supplied static CXX link used CMake objects.
+  Migration must establish the Cargo producer and runtime linkage separately.
+- C01 follows native `src/vrv.cpp:69–77` globals and log methods into
+  Toolkit log-buffer and stream capture calls. C02 follows
+  `RenderData` (1827–1830) through `SetOptions` (1278–1365) to
+  `SetLocale` (2535–2549). The last calls `std::locale::global`;
+  destruction also calls `ResetLocale`. Interleaved instances can
+  restore a locale different from the host’s original one.
+- C03 follows the file methods in `src/toolkit.cpp`, including
+  `RenderToMIDIJsonFile` at 2158 and `ExportToMusicXMLFile` at 1972.
+  The supplied `limited9.log` reports the eight false successes and the
+  MusicXML failure. Opening a file successfully does not prove its writes
+  completed. Test failures in a subprocess so file limits do not alter
+  unrelated tests.
+- C04 follows `tools/c_wrapper.cpp` into C++ calls without a catch barrier.
+  The supplied generated CXX 1.0.198 handler catches `std::exception` in
+  a `noexcept` function. A CXX Result declaration alone therefore does
+  not contain every throw or allocation failure.
+- C05 follows `include/vrv/toolkit.h:988` and
+  `src/toolkit.cpp:66–72, 98–100, 2373–2390, 2448–2450`.
+  A constructor clears the shared pointer and a destructor can free it.
+  Conversion and retrieval share this storage across handles. A successful
+  owned-copy return does not prevent another handle from reading or clearing
+  the native buffer.
+- R01/R03/R07/R08 follow the safe `toolkit.rs` and `render.rs` boundaries
+  into the native count, page and output behavior. R05/R06/R12 follow
+  `options.rs`, `query.rs` and the actual native JSON consumers.
+  R11 follows `src/resources.cpp:65–118` and the font registration methods
+  in `src/toolkit.cpp`. Inspect effective output and filesystem effects
+  independently of Rust serialization and native success flags.

@@ -164,8 +164,9 @@ Sofie first preserves the accepted S1 tip and integrates Paul's exact upstream
 commit. CDC retains planning ownership for the [next planning-only dispatch](arc02-library-remediation/slice02-toolkit-capability-roadmap/slice-plan.md).
 Sofie completed contributor integration at `dc50036ee974cc348f47eebb617b58900e6bddeb`: Paul
 remains a direct ancestor, both S1 patches range-diff equal, native still 5.7.
-The living roadmap will be created at the explicit shared home
-`artifacts/toolkit-capability-roadmap.md` and linked here after delivery.
+The [living roadmap](artifacts/toolkit-capability-roadmap.md) is proposed for
+CDC review at the shared home. It records the 6.5 surface, bridge evidence,
+all roots and the next migration proposal.
 No migration/code execution or later medium/long-term implementation is
 assigned by this roadmap; subsequent executable scope follows accepted design.
 
@@ -207,3 +208,7 @@ ready; the holds above apply to their named work, not every unrelated fix.
   inventory/bridge comparison, prioritising ordinary 0.4.0 capabilities; it
   grants no later execution. Hardening ownership returned to Sofie immediately
   after S1 acceptance for contributor integration; CDC keeps planning ownership.
+
+- 2026-12-28 · v1.6 · CC proposed the [6.5 capability roadmap](artifacts/toolkit-capability-roadmap.md)
+  for independent review. Implementation migration and native-policy decisions
+  remain unassigned and held respectively.

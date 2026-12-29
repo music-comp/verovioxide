@@ -24,7 +24,7 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | Slice | Useful increment and actual dependencies | State |
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
-| [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Open for Sofie dispatch; no code migration authorised by this packet |
+| [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Proposed done, awaiting CDC review; no code migration authorised by this packet |
 | 03 · 6.5 substrate migration | Source/build/FFI/resources and selected bridge migration after accepted S2; focused full boundary delta and meaningful regressions, then all 25-root revalidation. Detailed implementation scope follows accepted roadmap. | Not yet assigned |
 | 04 · Reliable loading and output | R01/R03/C03/R08, checked ZIP/font input lengths, page ranges, safe outputs and documented sentinels at 6.5. Raw native failure half retains its actual native-policy dependency. | Independent portions after actual 6.5 inputs |
 | 05 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
@@ -78,3 +78,7 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   `dc50036` (Sofie-attested unchanged S1 patch replay and Paul ancestry), pinned
   stock 6.5 archive and specified one shared living roadmap. Subsequent numbered
   migration/repair increments remain proposals pending this exact roadmap.
+
+- 2026-12-28 · v1.4 · S2 proposed the [living capability roadmap](../artifacts/toolkit-capability-roadmap.md)
+  against stock 6.5.0, with all 25 roots and the direct-Toolkit bridge
+  comparison. CDC acceptance and Sofie’s arc composition remain pending.

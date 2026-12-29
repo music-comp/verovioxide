@@ -1,6 +1,6 @@
 # Slice02 · Toolkit capability roadmap
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: proposed done, awaiting CDC review. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
 Planning only; no source/submodule edits or builds. Duncan endorsed designing
 against `vrv::Toolkit`, with staged medium/long-term parity for Rust users.
 The useful result is one source-grounded living capability/upgrade roadmap,
@@ -53,3 +53,12 @@ that result does not certify this target or complete C++ capability coverage.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-28 | `cc-prompt.md` | none | Operator-endorsed direct Toolkit direction needs exact staged capability and bridge plan before migration | Ready for Sofie dispatch |
+
+## Proposed close · v1.1
+
+The [living roadmap](../../artifacts/toolkit-capability-roadmap.md) inventories
+the pinned 6.5 surface and maps the accepted roots to staged user outcomes.
+The [ledger](ledger.md) records six proposed dispositions. The
+[closing report](closing-report.md) records evidence limits and the migration
+proposal. Source and native trees remain unchanged. CDC owns independent
+verification and retrospective before any subsequent implementation dispatch.

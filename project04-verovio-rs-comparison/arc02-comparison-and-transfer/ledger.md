@@ -4,5 +4,5 @@ All rows remain open. Record the exact revision, evidence path, observed result 
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P04-A02-01 | All four comparison dimensions lead to defensible conclusions | Check each high-value claim against source on both sides and controlled examples where practical. | correctness-grade | Duncan · 2026-12-29 | open | | |
+| P04-A02-01 | The engineering verdict distinguishes strengths, local defects, systemic flaws and scope choices | Verify capability providers, API guarantees, component and runtime maps, MIDI dependencies, change impact and delivery evidence against both pins and counterexamples. | correctness-grade | Duncan · 2026-12-29 | open | | |
 | P04-A02-02 | No accepted improvement disappears at handoff | Trace both directions between recommendation IDs and the updated plans or explicit deferred list. Verify CDC review and the resumption point. | correctness-grade | Duncan · 2026-12-29 | open | | |

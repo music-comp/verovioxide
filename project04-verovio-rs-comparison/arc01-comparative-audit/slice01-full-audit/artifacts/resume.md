@@ -1,11 +1,9 @@
 # Resume after Project 03
 
-**Resumption authorized; dispatch currently HELD.** Duncan accepted Project03
-on 2026-12-29 at release/0.4.x bdb2176b7dd11317de024bc142845fb9e37c0008,
-after Sofie's independent composition c9e04ec, and directed continuing the
-planned comparison. The later priority is capability/API/code organisation,
-not user perspective first. Sofie is aligning comparison design/parents before
-[continuation01](../cc-prompt-iteration01.md) is issued. Leave P02 paused.
+**Resumed after Project 03 acceptance.** Duncan accepted local bdb2176 on
+2026-12-29 after independent composition c9e04ec. Follow the
+[continuation](../cc-prompt-iteration01.md) for the structural audit. P02 stays paused.
+
 This audit is now Project 04 Arc 01 Slice 01. Current P04-A01-S01-01 through -08 preserve the row numbers of P02-A02-S13-01 through -08. The former Project 02 Arc 02
 Slice 13 assignment and its original eight row IDs remain traceable at planning
 commits 65f9a5c and b947a22. The original prompt is historical. Its audit

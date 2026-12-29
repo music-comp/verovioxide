@@ -2,7 +2,7 @@
 
 [Resume checkpoint and row mapping](artifacts/resume.md). The original prompt
 and inventory are preserved. [Continuation01](cc-prompt-iteration01.md) is
-unissued/held while Sofie aligns structural/API-focused parent plans. All eight
+issued for the engineering audit. All eight
 rows remain open; prior partial checks are not accepted completion.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

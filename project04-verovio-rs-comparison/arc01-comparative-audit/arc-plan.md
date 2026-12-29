@@ -2,7 +2,8 @@
 
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
-Paused pending Project 03. [Resume record](slice01-full-audit/artifacts/resume.md).
+Active after acceptance of Project 03. [Resume record](slice01-full-audit/artifacts/resume.md).
+Apply the [engineering comparison design](../artifacts/comparison.md) to the diagnosis.
 Deliver checked findings, useful negative evidence and named gaps in this arc. Preserve
 the immutable 0.3.6 comparison baseline and its Verovio 6.2.1 gitlink.
 
@@ -18,3 +19,5 @@ limitations. Preserve named evidence and decisions in planning.
 ## Version history
 
 2026-12-29 · v1.0 · Ordered work and dependencies for the 0.4.0 release.
+
+2026-12-29 · v1.1 · Prioritise engineering judgement and the ownership of MIDI processing.

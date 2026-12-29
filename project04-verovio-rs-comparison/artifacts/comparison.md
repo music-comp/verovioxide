@@ -1,28 +1,67 @@
-# Comparison design
+# What should we learn from verovio-rs?
 
-Start with what a musician or publisher can actually do. For each row identify
-the use case, input, expected output, both revisions and native pins, feature
-flags, observed behaviour, source references, limitations and confidence.
-Distinguish *supported*, *partial*, *unavailable*, *out of product scope* and
-*unverified*. Keep raw-only access separate from a safe API.
+Duncan wants an engineering judgement. Lead with what is well made, where the
+contracts fail, how far the failures reach and what we should do differently.
+Write the short answer first. Support it with the maps and decisions below.
+The CLI project owns musician and publisher workflows.
 
-| Question | Evidence to compare |
+## How to reach a verdict
+
+Use collaboration-framework for handoffs, code-auditing for the full source,
+concept and concern passes, software-design for responsibilities and promises,
+and engineering-methods for component boundaries and delivery evidence.
+Follow the relevant Rust and C++ guides at each language boundary.
+
+| Question | Required evidence |
 | --- | --- |
-| Features | Score formats and resources, engraving, conversion, notation queries, playback, timing, MIDI, audio, PNG, PDF, styling, fonts, editing, command-line workflows. Record dependencies and optional features. |
-| Capability | Use the same one-page MusicXML, multi-page MEI, repeated note, missing ID, two live scores and bad output destination. Check units, repeat semantics, page numbering, failure feedback and usefulness of output. |
-| Quality | Public API clarity, docs that work from a clean consumer, defaults, ownership, lifetime, logging, exception boundaries, invalidation after reload, typed options, coverage of negative cases and meaningful output assertions. |
-| Engineering excellence | Native pin and freshness, generated inputs and ABI, build reuse, version support, test isolation, CI breadth, reproducible packaging, release checks and maintenance burden. Reuse the [existing CI analysis](../arc01-comparative-audit/slice01-full-audit/artifacts/sofie-ci-timing.md). No additional timing study. |
+| Which capabilities exist and who supplies them? | Map public entry points by family to native Toolkit, bridge, raw-only access, safe Rust, derived algorithm or external dependency. Compare formats, resources/fonts, layout, rendering, queries, timing/repeats, editing, MIDI, audio and graphics. Include gates and intentional omissions. Distinguish partial, absent and unverified. |
+| What does the API promise? | Trace representative signatures through return values, ownership, invalidation, threading, allocation, errors and I/O. Check units, identity, valid states, defaults, typed models, sentinels and JSON escape hatches against both ends. |
+| Where does the knowledge live? | Draw crate/module dependencies separately from runtime data and control flow. Identify policy owners, repeated decisions, coupling and state shared across calls or handles. For each significant design claim, trace a plausible change through affected components and tests. |
+| Does engineering support those promises? | Check native inputs and rebuilds, dependency features, ABI, exceptions, test oracles and isolation, release archives and clean consumers. Reuse [CI evidence](../arc01-comparative-audit/slice01-full-audit/artifacts/sofie-ci-timing.md). No new timing study. |
 
-Compare their stated read/play scope with our Toolkit goal. Keep published
-Verovioxide 0.3, hardening at ae19c51, and fork-only repairs at 86695068
-separate until they are actually integrated. Attribute behaviour to an engine
-version only where the baseline supports that conclusion. Do not treat
-authorship or the number of methods as a quality score.
+Pin both sides. Distinguish published Verovioxide, hardening ae19c51 with its
+tracked 6.5.0, support-only changes at 86695068 and CI at bdb2176. Compare
+verovio-rs eaa3c25 against its consumed Verovio 6.2.1. Attribute differences
+to an engine only with evidence. Use fixtures as probes of individual contracts.
+An equivalent output alone cannot establish sound organisation.
 
-For each useful idea record an ID, evidence, user benefit, costs, compatibility,
-decision, destination and verification example. A recommendation might be an
-API convenience, a useful test oracle, a missing feature or a practice to avoid.
-Link adopted 0.4 work into Project 02 and its ledger, including dependencies on
-the native bridge. Explicitly defer longer-term work with the reason and trigger.
-Update Project 05 for CLI effects. Keep externally visible compatibility choices
-with Duncan. Report the result before the paused work picks up again.
+For every consequential criticism identify the failed promise, evidence,
+counterexample or alternative explanation, callers affected and repair scope.
+Distinguish local defects, repeated design failures, explicit scope choices,
+engineering trade-offs and unverified risks. Show strengths under the same
+scrutiny. Explain whether correcting a defect needs a local fix, a change to a
+shared abstraction or an incompatible redesign. Neither authorship nor API
+counts decide quality.
+
+## A concrete boundary to examine · MIDI
+
+Duncan wants established Rust MIDI tooling wherever we interpret a MIDI file.
+Optional public support is a proposal. The likely library is
+[midly](https://docs.rs/midly/0.5.3/midly/), also used by mt-rs and mdbook-fermata.
+
+* Trace Verovio's score-to-MIDI conversion separately from base64 transport,
+  binary output, event interpretation, transformation policy and playback.
+  Check where verovio-rs depends on midly and what its own policy adds.
+* At ae19c51, verovioxide/src/render.rs returns a base64 String for Midi.
+  verovioxide/src/toolkit.rs:2113 decodes and checks the MThd prefix on the
+  file route. Four bytes cannot establish a playable score. Evaluate exposing
+  owned bytes and sharing one conversion across file, writer and CLI paths.
+  Preserve ordinary native exports, timing queries and MIDI JSON by default.
+* Evaluate midly as a test dependency first. Parse real rendered bytes,
+  assert expected pitches and note durations, account for velocity-zero note
+  endings, and compare file and memory results. Include a truncated header
+  as a negative control. Keep transport errors separate from invalid SMF data.
+* Assess a default-off feature only if there is a useful public contract beyond
+  handing bytes to midly. A parsed Smf borrows the source buffer. Keep ownership
+  explicit, avoid a second event model and account for public dependency versions.
+  Verify dependency graphs without defaults and with the feature enabled.
+  Live MIDI ports and audio synthesis are separate decisions.
+
+## What changes in our plans?
+
+For each recommendation give an ID, source on both sides, expected engineering
+benefit, cost, compatibility, confidence, decision, owner and verification case.
+Record what to adopt, adapt, avoid or defer with a trigger. Trace accepted work
+both ways into Project 02 plans and ledgers, including the bridge and release
+gates. Update Project 05 for CLI effects. Route new compatibility decisions to
+Duncan. Report the result before resuming the paused work.

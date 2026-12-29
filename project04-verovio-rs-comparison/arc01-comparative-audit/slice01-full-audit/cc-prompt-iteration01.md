@@ -1,8 +1,11 @@
 # CC continuation01 · complete Project04 Arc01 audit
 
-**DRAFT / UNISSUED — dispatch held.** Sofie is revising the comparison design
-and parent plans to match Duncan's latest capability/API/organisation priority.
-Do not execute until that alignment is recorded and ownership handed over.
+**Issued 2026-12-29 · Arc 01 only.** Apply the
+[engineering comparison design](../../artifacts/comparison.md) to this audit.
+Judge strengths and the reach of flaws. Trace MIDI byte transport, midly
+dependency, metadata lifetimes and policy correctness separately. Check the
+five Box::leak sites and whether basic export is affected. Keep dependency
+recommendations provisional until Arc 02.
 
 Luna, Duncan explicitly accepted Project03 and directed: “Accept Project 03
 and continue the planned verovio-rs comparison”. Project03 is accepted at local

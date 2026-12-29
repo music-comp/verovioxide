@@ -1,10 +1,7 @@
 # Slice 01 · independent comparative audit of verovio-rs
 
-**Continuation prepared; dispatch HELD.** Duncan accepted Project03 on 2026-12-29
-at bdb2176 and authorized continuing P04 Arc01. His subsequent direction
-prioritizes capabilities, API design and code organisation. Sofie is aligning
-comparison design/parents before handoff. Plan v1.1, 2026-12-29.
-[Continuation draft](cc-prompt-iteration01.md) · [Resume record](artifacts/resume.md).
+**Audit resumed.** Duncan accepted Project 03 on 2026-12-29 at bdb2176.
+[Continuation](cc-prompt-iteration01.md) · [Resume record](artifacts/resume.md).
 The original historical P02/S13 prompt is preserved unchanged; all eight current
 P04 rows remain open. P02 and later work stay paused.
 
@@ -50,13 +47,12 @@ Do not build, modify or stage hardening or fork work. Existing S12 prompt is
 preserved and paused. Third-party6.2.1 results and our stock/fork6.5 evidence
 must retain their different goals, versions, features and verification limits.
 
-Luna CC audits after Sofie's planning-only handoff; Sol CDC independently
-reviews; Sofie owns oversight and separate CI research. Existing requested
-role/model choices and Autonomous conventions persist. No agent dispatch.
+Luna audits the full product. Sol independently verifies the slice.
+Sofie oversees composition. Use the existing CI evidence.
 
 ## Deliverables and acceptance
 
-The [prompt](cc-prompt.md) and [eight rows](ledger.md) own execution.
+The [continuation](cc-prompt-iteration01.md), [original scope](cc-prompt.md) and [eight rows](ledger.md) own execution.
 Write full dated audit-v2 index, language/tool reports and modernization
 synthesis under artifacts/workbench. Reconcile all source, concepts and
 applicable concerns, with explicit dispositions, negative evidence and limits.
@@ -81,7 +77,7 @@ trailers. Independent verification/retrospective follow proposed closure.
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | P03 accepted; explicit comparison continuation with newer structural/API priority | Draft/unissued, held until Sofie aligns parents and hands over ownership |
+| 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | P03 accepted; explicit comparison continuation with newer structural/API priority | Issued after alignment with the engineering comparison design |
 
 This status records authority/checkpoint, not an audit result or scope reduction.
 Source remains immutable eaa3c251/native 8d42439; full audit-v2 diagnosis precedes

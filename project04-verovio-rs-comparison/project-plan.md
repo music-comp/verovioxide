@@ -1,7 +1,7 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Paused after initial intake.** Resume once [Project 03](../project03-ci-reuse/project-plan.md)
-has integrated the reviewed CI work into local `release/0.4.x`. This comparison blocks
+**Active · Arc 01.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
+at bdb2176 on local `release/0.4.x`. This comparison blocks
 resuming [Project 02](../project02-library-hardening/project-plan.md) implementation.
 All work lives on planning. Preserve both products and their distinct goals.
 
@@ -12,7 +12,7 @@ The final deliverable is a set of evidence-backed decisions for our own wrapper.
 | Order | Deliverable and destination | Input |
 | --- | --- | --- |
 | [01 · Audit](arc01-comparative-audit/arc-plan.md) | Finish the relocated full audit, maps and witnesses here. | Integrated CI and an exact recheck of the paused source and native pins. |
-| [02 · Comparison and decisions](arc02-comparison-and-transfer/arc-plan.md) | Compare capabilities, quality and engineering practice. Integrate worthwhile recommendations into the owning Project 02 plans before resumption. | Independently verified audit, current hardening code and reviewed Verovio support commits. |
+| [02 · Comparison and decisions](arc02-comparison-and-transfer/arc-plan.md) | Judge capabilities, API contracts, code organisation and delivery quality. Distinguish local flaws from systemic design issues. Integrate worthwhile recommendations into the owning Project 02 plans before resumption. | Independently verified audit, current hardening code and reviewed Verovio support commits. |
 
 The comparison concerns the wrapper and the upstream behaviour it consumes.
 It does not authorise changing the other project, taking its code or making a
@@ -35,3 +35,5 @@ public issues, PRs, releases or registry writes under this plan.
 Arc 02 Slice 13 into the first assignment with its original prompt, then added an explicit transfer
 step. The [pause record](arc01-comparative-audit/slice01-full-audit/artifacts/resume.md)
 records progress, evidence and the original identifiers.
+
+2026-12-29 · v1.1 · Prioritise engineering judgement and the ownership of MIDI processing.

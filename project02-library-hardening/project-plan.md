@@ -317,3 +317,8 @@ ready; the holds above apply to their named work, not every unrelated fix.
   determinism and per-produced-bundle digest checks. Top-level status now
   reflects completed migration/delivery and the held S7 decision, not old S3
   proposals. No Arc02 acceptance or new native/release assignment.
+
+- 2026-12-29 · Preserved issued planning history and corrected Git trailer
+  spacing. The [planning revision map](artifacts/planning-pin-map.md) resolves
+  the earlier references to identical trees. No implementation or acceptance
+  decision changed.

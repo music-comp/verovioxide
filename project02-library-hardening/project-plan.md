@@ -67,7 +67,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 accepted at b5d658f against 5.7.0; 6.5.0 Toolkit-surface planning next; code migration not dispatched |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 and S2 accepted; S3 caller contracts open at integrated dc50036 / native 5.7; bridge/engine migration not dispatched |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -149,7 +149,7 @@ and all reviewer qualifications remain tracked and must be revalidated at 6.5.
 
 Duncan endorses designing directly against **`vrv::Toolkit`**, with the
 medium/long-term aim that Rust users have the same capabilities as C++ users,
-staged where necessary. The next slice is **planning only**: a source-grounded
+staged where necessary. The accepted planning slice produced a source-grounded
 6.5.0 public Toolkit inventory and one linked living staged roadmap, prioritising
 ordinary 0.4.0 Toolkit capabilities. It must classify lifecycle/operating
 environment/options, documented API including `PrintOptionUsage`, nodoc public
@@ -161,13 +161,14 @@ Compare CXX, a hand-written direct C++ adapter and upstream C against concrete
 use cases, failure semantics, ownership/build/MSRV/package/upgrade costs and a
 proof plan; this is distinct from the still-unapproved private native overlay.
 Sofie first preserves the accepted S1 tip and integrates Paul's exact upstream
-commit. CDC retains planning ownership for the [next planning-only dispatch](arc02-library-remediation/slice02-toolkit-capability-roadmap/slice-plan.md).
+commit. CDC retains planning ownership for the accepted [planning-only slice](arc02-library-remediation/slice02-toolkit-capability-roadmap/slice-plan.md).
 Sofie completed contributor integration at `dc50036ee974cc348f47eebb617b58900e6bddeb`: Paul
 remains a direct ancestor, both S1 patches range-diff equal, native still 5.7.
 The [living roadmap](artifacts/toolkit-capability-roadmap.md) is independently accepted with governing qualifications at the shared home. It records the 6.5 surface, bridge evidence,
 all roots and the next migration proposal.
-No migration/code execution or later medium/long-term implementation is
-assigned by this roadmap; subsequent executable scope follows accepted design.
+The roadmap grants no migration or later medium/long-term execution. Sofie
+sequences the [independent caller slice](arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md)
+next under existing authority; bridge/engine implementation remains unassigned.
 
 Rust 1.85, meaningful tests and >=95% included line coverage remain required.
 Ordinary independent repairs may proceed when their actual inputs/ownership are
@@ -214,5 +215,10 @@ ready; the holds above apply to their named work, not every unrelated fix.
 
 - 2026-12-28 · v1.7 · S2 roadmap accepted at planning scope with exact 85+3
   declarations and 25 roots, current behavior preservation and native hold.
-  Duncan's caller-first direction opens independent safe fixes at integrated
+  Sofie's caller-first sequencing under Duncan's existing authority opens independent safe fixes at integrated
   dc50036; bridge/stock 6.5 migration remains a later resolved design assignment.
+
+- 2026-12-28 · v1.8 · Opened [S3 caller contracts](arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md)
+  at integrated dc50036 with unchanged5.7 native. Attribution correction:
+  caller-first sequencing is Sofie's decision under Duncan's existing authority.
+  No new direct Operator instruction or bridge/native approval is claimed.

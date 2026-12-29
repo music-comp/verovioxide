@@ -14,7 +14,7 @@ is a reference; it is not a claim of working Rust parity.
 
 CDC review accepted the planning result with the
 [governing verification qualifications](../arc02-library-remediation/slice02-toolkit-capability-roadmap/cdc-verification.md).
-Duncan's subsequent direction puts an independent caller-contract increment
+Sofie's sequencing under Duncan's existing authority puts an independent caller-contract increment
 before bridge/engine migration. All existing supported public functionality
 must remain available through migration; a small bridge proof is not permission
 to ship a temporary subset. Only expressly approved unsupported controls and
@@ -450,7 +450,7 @@ assignment and Sol independently checking each slice.
 | R09 | Changed. S1 corrected target C char for 5.7. Direct CXX removes some pointer casts, while native build/target ABI still needs verification. | S4/S8. Compile and link on signed- and unsigned-char targets; supplied ARM Linux CXX link is not runtime proof. |
 | R10 | Retained. S1 raised meaningful 5.7 coverage, but 6.5 adds outputs, fonts and state boundaries. | S3–S8. Test public outcomes, failures and native probes alongside fixes. Run make format/lint/test/coverage and require at least 95% included lines, excluding sys by filename. Report native and platform limits. |
 | R11 | Changed. Obsolete font selection flags do not describe 6.5’s required 15-file data and runtime registration. | S6. Verify byte manifest, notices, missing required resources, actual SVG font selection/embedding and six registration forms; retire flags with migration. |
-| R12 | Retained. Interpolating IDs into query JSON breaks escaping. Distinct from MEI option inversion. | S3. Use serializer for quotes, backslashes and control characters; parse request and check known IDs, unknown IDs and ordering/duplicates. |
+| R12 | Retained. Interpolating feature-option keys/values into JSON breaks escaping. Distinct from MEI option inversion. | S3. Use serializer for quotes, backslashes and control characters; independently parse keys/values and verify ordering/duplicates plus real query execution. |
 
 ## Proposed stages and user outcomes
 
@@ -469,15 +469,15 @@ this document.
 
 ### Next slice proposal
 
-Duncan's direction, relayed by Sofie after the initial CC plan, is to execute
+Sofie's sequencing decision under Duncan's existing authority is to execute
 **S3 caller contracts first**, at integrated `dc50036` with unchanged 5.7 native.
 ZIP narrowing, range validation, honest safe file writes, PNG bounds, MEI output
 options and escaped query JSON do not require a bridge or engine decision.
 Preserve working legacy public APIs/sentinels and raw IO as a later obligation.
 Test Paul's `systemMaxPerPage` through actual pagination on this engine and
 carry the same witness into 6.5. No bridge/private patch/engine change belongs
-in this increment. The owning issued slice, rather than this roadmap, specifies
-exact paths and checks.
+in this increment. The [owning issued slice](../arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md),
+rather than this roadmap, specifies exact paths and checks.
 
 S4 migration follows a resolved bridge design. Retain Paul's ancestry and the
 caller fixes; account for every existing safe/raw operation before replacing

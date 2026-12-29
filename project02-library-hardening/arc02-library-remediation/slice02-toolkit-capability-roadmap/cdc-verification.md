@@ -59,7 +59,7 @@ DeviceContext/resource traces support staged design without a whole-engine audit
    need a precise proof contract. Global state/locale/Humdrum/raw IO policy
    and private overlays remain held for Duncan through Sofie. CXX is a
    recommendation for evaluated design, not an implemented safety result.
-4. **Actual sequence.** Duncan's subsequent direction is one independent safe
+4. **Actual sequence.** Sofie's sequencing under Duncan's existing authority is one independent safe
    caller increment at dc50036 before bridge/stock-engine migration. ZIP length,
    ranges, honest safe output checks, bounded PNG, MEI and JSON fixes and real
    Paul pagination need no bridge approval. The living roadmap/arc now order
@@ -93,3 +93,8 @@ accepted planning, held native/bridge decisions and independent caller work.
 CDC opens only the authorised S3 caller-contract increment, no migration
 execution. Sofie retains design discussion and independent higher-scale review.
 Local Markdown targets and whitespace pass; source/native pins remain unchanged.
+
+Attribution correction recorded with the S3 opening: caller-first ordering was
+Sofie's sequencing under Duncan's existing authority, not a new direct Duncan
+instruction. The corrected body and living roadmap retain the same authorised
+work and holds.

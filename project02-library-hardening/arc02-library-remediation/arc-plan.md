@@ -24,9 +24,9 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | Slice | Useful increment and actual dependencies | State |
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
-| [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Proposed done, awaiting CDC review; no code migration authorised by this packet |
-| 03 · 6.5 substrate migration | Source/build/FFI/resources and selected bridge migration after accepted S2; focused full boundary delta and meaningful regressions, then all 25-root revalidation. Detailed implementation scope follows accepted roadmap. | Not yet assigned |
-| 04 · Reliable loading and output | R01/R03/C03/R08, checked ZIP/font input lengths, page ranges, safe outputs and documented sentinels at 6.5. Raw native failure half retains its actual native-policy dependency. | Independent portions after actual 6.5 inputs |
+| [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
+| 03 · Caller-contract hardening | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Next authorised independent increment |
+| 04 · 6.5 substrate migration | Complete current supported safe/raw behavior preserved while adopting chosen direct Toolkit bridge and stock engine/resources; focused delta and all 25-root revalidation. | Not assigned; bridge design resolution precedes execution |
 | 05 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
 | 06 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
 | 07 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
@@ -49,7 +49,7 @@ OUT_DIR and parallel cc rather than introducing an unnecessary cache product.
 Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
-Native policy/overlays and source-grounded bridge/surface planning remain pending
+Native policy/overlays and bridge implementation design remain pending
 work recorded in Project 02; direct Toolkit design is now Operator-endorsed. First-party licensing, unsupported typed
 controls and obsolete font flags now have explicit Operator decisions. These
 holds do not block unrelated authorised fixes. Detail next slices against accepted source and ready
@@ -82,3 +82,9 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
 - 2026-12-28 · v1.4 · S2 proposed the [living capability roadmap](../artifacts/toolkit-capability-roadmap.md)
   against stock 6.5.0, with all 25 roots and the direct-Toolkit bridge
   comparison. CDC acceptance and Sofie’s arc composition remain pending.
+
+- 2026-12-28 · v1.5 · S2 independently accepted with exact 85+3 and 25-root
+  mapping, factual thread-local correction and full current-functionality
+  preservation. Duncan directed one caller-contract increment at dc50036 before
+  migration. Reordered S3/S4 without weakening native holds or granting later
+  engine execution. Living roadmap owns the same sequence and upgrade protocol.

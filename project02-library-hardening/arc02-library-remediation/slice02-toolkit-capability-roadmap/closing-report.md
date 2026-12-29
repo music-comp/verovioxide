@@ -41,3 +41,11 @@ target-aware native producer and direct bridge with actual MSRV, load,
 render and category checks. Resolve exceptions and globals under the stated
 limits. Duncan’s native overlay decision remains open. Later stages and
 publication remain unassigned.
+
+## Independent follow-through
+
+CDC accepted all six planning rows with [governing qualifications](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). The original proposed close above
+remains preserved. Duncan's subsequent caller-first direction supersedes its
+next-migration dispatch suggestion: S3 is independent caller work at dc50036;
+S4 migration remains unassigned while bridge/native design discussion continues.

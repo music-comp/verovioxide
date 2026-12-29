@@ -20,6 +20,21 @@ must remain available through migration; a small bridge proof is not permission
 to ship a temporary subset. Only expressly approved unsupported controls and
 obsolete font flags have removal authority.
 
+## Current handoff · 2026-12-29
+
+S9 is [independently accepted](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
+at ae19c51 on unchanged stock 6.5 commit7b6b58d. S1–S5/S8a/S9 have accepted
+bounded results; S6's caller/consumer residuals are delivered. All25 roots and
+extra P02-D01 remain tracked; the unresolved native subset is below.
+Current 521 workspace/513 local-prebuilt tests and96.19% included Rust lines
+do not close native safety or higher-scale composition.
+
+**No implementation assignment is open. Duncan's S7 choice is next.**
+The [decision point](#s7-native-policy-decision-point) gives options/limits.
+Final native-dependent revalidation,0.4.0 bump, assets and Arc02/Arc03 acceptance
+remain open. The declaration table farther down is the historical S2 baseline;
+use the linked current route map and accepted slice evidence for delivery claims.
+
 ## Evidence and boundaries
 
 S2 historical Rust baseline `hardening/0.4.0` at
@@ -73,7 +88,7 @@ explicit-mode test is not a correct-default proof. Preserve defaults and both
 witnesses; native policy/Operator must resolve repair. This is beyond the 25
 original roots and must remain in upgrade/composition accounting.
 
-S5 is independently accepted at2264938 on stock6.5 after correction01.
+S5 is independently accepted at2264938 on stock 6.5 after correction01.
 The [current route/witness map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md)
 and [CDC review](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
 record69+3 documented routes and16 nodoc treatments. Supported typed JSON and
@@ -681,11 +696,68 @@ no native policy or final release readiness follows from S8a acceptance.
 [Assigned S9](../arc02-library-remediation/slice09-local-prebuilt-contract/slice-plan.md)
 is the S8b local prebuilt/workflow/Make follow-through after S8a acceptance.
 It must preserve actual raw and CXX reach with matching native/header/runtime
-identity; stock native policy and final0.4.0 assets/version remain held.
+identity; stock native policy and final 0.4.0 assets/version remain held.
 
-S9 proposes verified caller-selected local prebuilt production and raw/CXX
+S9 delivered verified caller-selected local prebuilt production and raw/CXX
 consumption with matching headers, runtime and profile. Its
 [validation](../arc02-library-remediation/slice09-local-prebuilt-contract/artifacts/validation.md)
 records local artifact identities and limits. S7 native policy and P02-D01
 remain open. Final policy-dependent revalidation and 0.4.0 release assets
-remain held for independent review and authorization.
+remain held for later policy-dependent independent review and authorization.
+
+## S7 native-policy decision point
+
+Status: **Duncan's choice pending; no native execution or CC assignment.**
+This section is a source-grounded engineering recommendation, not Operator
+approval of a private overlay or a new capability commitment. It concerns only
+the remaining 0.4 hardening roots and native default timing, not the later engine
+traversal/device/subsystem roadmap. Stock 6.5 submodule7b6b58d stays unchanged.
+
+| Choice | Benefit | Cost and acceptance implication |
+| --- | --- | --- |
+| **Recommended: narrow checked build copy** | Copy only required upstream inputs into owned OUT_DIR, verify exact baseline hashes, apply versioned reviewed transformations with exact match/failure checks, compile native core and direct bridge against the same resulting headers. Upstream gitlink stays untouched. | We own a small source change set and its upgrade review. Native/header/C-wrapper identity changes; stock S9 manifests/assets must not be reused. Behavior changes below need explicit policy approval and tests. |
+| Keep stock and wait for upstream repairs | Retains exact upstream implementation and avoids a private change set. | Existing Rust guards cannot close raw failures, global interactions or default timing. The present full-hardening0.4/Arc02 criteria remain unsatisfied; shipping would require Duncan to change scope explicitly. No upstream message/PR is authorized here. |
+| Maintained fork/submodule change | Gives a conventional independently versioned native patch history if changes outgrow a small checked set. | Larger maintenance/provenance/update obligation and a changed gitlink; not the recommended narrow approach and not authorized. |
+
+The checked-copy option should be visible in shipped notices/build identity,
+not silently described as an unmodified stock binary. Preserve stock version
+provenance plus a distinct local hardening/ABI identity, both source/header
+hashes and change-set/recipe hashes. Fail closed when an upgrade no longer
+matches; do not edit the vendored checkout or weaken Cargo input tracking.
+Runtime resources/notices remain the exact approved stock set unless separately
+reviewed. Refresh raw73, CXX headers, packages and local prebuilt tests after
+actual native changes. Additional raw diagnostics, if needed, are separate
+extensions rather than pretending the stock denominator changed.
+
+| Remaining root | Bounded intended repair and meaningful witness |
+| --- | --- |
+| C01 global logging/diagnostics | Give buffers/ownership and controls a real native synchronization/isolation contract, including construction, reset, retrieval and raw entries; safe Rust locking cannot enlist foreign callers. Eliminate host-wide std::cerr.rdbuf replacement. Preserve useful diagnostics through explicit sinks/adapters where feasible; third-party stderr may remain stderr instead of being captured in get_log. Verify two handles, logging toggles and an unrelated host stream observer. The diagnostic channel/compatibility choice is explicit, not a hidden loss. |
+| C02 process locale | Recommend no process-global locale mutation/restoration. Reject effective setLocale:true before partial option mutation with a clear raw/safe diagnostic, preserving false/absent and ordinary options. Verify both effective SetOptions routes and destructor interleavings against a host locale observer. redo_layout only reads resetCache and must retain its forwarding behavior. The provisional safe guard was Sofie's containment, not Duncan's final policy. Audit actual parsing/formatting needs before claiming ambient-locale independence. |
+| C03 remaining raw output | Preserve valid file formats and all nine output families; generate/validate before opening and check writes, flush and close. MIDI needs a binary stream with checked final state; builder/write(path) success alone is insufficient. Preserve MusicXML's already-correct limited-write failure. Repeat missing-parent/sentinel/limited-write child tests and compare normal outputs, through raw and safe consumers. |
+| C04 native/raw errors | Preserve existing raw names/signatures and useful sentinel behavior, add an unambiguous checked error channel as needed, and prevent exceptions crossing C ABI entries including partial constructors/global controls. Retain current safe CXX catch-all, poison and try/sticky error contract. A failure must not look like a successful empty result. Review cleanup/ownership, and test controlled standard/nonstandard failures in isolated children. No claim that assertions, noexcept/destructor termination, actual OOM reporting or damaged native invariants become recoverable merely by adding catch blocks. |
+| C05 shared Humdrum | Move static buffer ownership to the actual Toolkit instance, including create/convert/get/clear/drop. Preserve supported conversion APIs and returned-copy behavior. Two handles must retain their own distinct scores through create/load/convert/drop interleavings. This changes private C++ layout, so native core and direct headers/bridge must stay matched. |
+| P02-D01 default timing | Repair consistent timing document/element use without changing production defaults or silently selecting expandNever. GetTimeForElement uses m_midiDoc but GetTimesForElement finds its element in m_doc (stock toolkit.cpp:2224–2331). Verify default fixture scalar500ms and detailed500/1000ms, explicit-mode controls, IDs/sentinels/reload/expansion cases against the chosen native semantics. Existing explicit-mode19-file parity is not a correct-default proof. |
+
+These are goals for an approved design/implementation increment, not a promise
+that a mechanical one-line patch closes every root. No further supported API
+removal is assumed. Specify synchronization/ownership for supported entry points;
+arbitrary foreign mutation of undocumented globals is not made safe by a Rust
+mutex. Changes to captured diagnostics, locale controls, raw error visibility,
+private C++ layout and corrected failure/timing behavior need clear migration
+notes. Retain Send/!Sync transfer/resource witnesses and explicit native limits.
+
+Independent delivery checks have no known separate implementation correction
+at this handoff. Remaining work is the held S7 decision/repair and its affected
+profile/feature/raw/CXX/package/prebuilt revalidation, followed by Sofie's fresh
+Arc02 composition and Arc03's actual 0.4 sibling versions, release notes, tag/
+crates.io readiness and publication pause. No acceptance is granted above the
+child slices.
+
+Arc03 must inspect the **actual final** assets for member timestamps/UID/GID,
+build-path/privacy metadata and deterministic-export policy, then bind trusted
+digests to each produced bundle. Independent 43,591,224-byte release libraries
+had different hashes (Sofie e8b4f0d7..., CC core replayed by CDC f3a819aa...)
+despite19 matching outputs. Sofie's observed ar timestamp/UID/GID is a plausible
+contributor, not a complete difference analysis; her no-home/tmp-path scan is
+attributed. Byte reproducibility is unproven. Existing S9 local trust/integrity
+does not authorize remote assets or remove final policy-dependent checks.

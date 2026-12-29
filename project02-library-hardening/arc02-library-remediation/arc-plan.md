@@ -1,6 +1,6 @@
 # Arc02 · library remediation
 
-Status: active. Plan v1.1, 2026-12-28. Implement all 25 accepted audit roots and
+Status: active; S1–S5/S8a/S9 accepted, S6 reconciled; S7 choice and independent arc composition remain open. Updated2026-12-29. Implement all 25 accepted audit roots and
 review qualifications as useful checked library increments on `hardening/0.4.0`.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
 at `adaeed6d71d42feffa8b2f4d678f62f047e7a0be`; its source baseline is
@@ -17,21 +17,21 @@ action or publication is authorised. Check current ownership/pins at each handof
 The [current Operator decisions](../project-plan.md#operator-decisions-and-next-handoff)
 supersede future 5.7-specific recipes. S1 remains an accepted historical 5.7
 increment. All 25 roots need explicit 6.5 revalidation and retained/changed/new
-boundary evidence; old proofs cannot be silently relabelled. Before S2 dispatch,
-Sofie preserves Paul's exact upstream contribution and records the intended
-complete C++ wrapper surface. The existing C exports alone do not establish it.
+boundary evidence; old proofs cannot be silently relabelled. Sofie preserved Paul's exact upstream contribution before S2, which recorded
+complete C++ wrapper scope. S4/S5 delivered the stock 6.5/raw/resource/safe
+migration; C exports alone still do not establish broader engine parity.
 
 | Slice | Useful increment and actual dependencies | State |
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
 | [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Closed; CDC accepted ca6faa1 after correction01 |
-| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted8de13a6 / stock7b6b58d; no engine patches |
+| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted8de13a6 / stock 7b6b58d; no engine patches |
 | [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted2264938 after correction01; no native-safety claim |
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
 | 07 · Native ownership and failure | C01/C02/C04/C05, P02-D01 timing and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
 | [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | S8a independent package/feature/MSRV/CI/docs proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; S8b local prebuilt follows separately. No release-ready claim |
-| [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Open at a58eb78; no native overlay or final release assets |
+| [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -50,8 +50,9 @@ OUT_DIR and parallel cc rather than introducing an unnecessary cache product.
 Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
-Native policy/overlays and bridge implementation design remain pending
-work recorded in Project 02; direct Toolkit design is now Operator-endorsed. First-party licensing, unsupported typed
+Native policy/check-copy changes remain held for Duncan; direct Toolkit
+migration is implemented and accepted in S5. Current delivery work is accepted
+through S9, with final native-dependent revalidation outstanding. First-party licensing, unsupported typed
 controls and obsolete font flags now have explicit Operator decisions. These
 holds do not block unrelated authorised fixes. Detail next slices against accepted source and ready
 work, retaining all remaining root obligations. CDC independently reviews slices
@@ -151,7 +152,7 @@ This closes the S6 caller increment by actual delivered work, not by waiving
 native or delivery obligations. S7 native roots remain open.
 
 - 2026-12-29 · Opened [Slice08 S8a](slice08-consumer-delivery/slice-plan.md)
-  at2264938/stock7b6b58d after S5 acceptance. Feature/package/CI/docs residuals
+  at2264938/stock 7b6b58d after S5 acceptance. Feature/package/CI/docs residuals
   proceed independently of S7. Use verified native mac13.3 default and explicit
   full-consumer/CI13.3; reject incompatible lower overrides with guidance.
   S8b verified local prebuilt contract remains a subsequent scoped assignment,
@@ -160,7 +161,7 @@ native or delivery obligations. S7 native roots remain open.
 - 2026-12-29 · S8a proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; independent CDC review remains pending. S7 native policy and S8b prebuilt/release workflow contract remain open.
 
 - 2026-12-29 · [S8a accepted](slice08-consumer-delivery/cdc-verification.md)
-  at a58eb78/stock7b6b58d, all eight rows. Independent518 workspace tests,
+  at a58eb78/stock 7b6b58d, all eight rows. Independent518 workspace tests,
   no-default333/PNG-only369 and1.85 all-target check pass; report96.19%.
   Native13.3 output/package identities inspected; Sofie's exact-pin Rosetta/
   cross/README/19-output consumer results attributed. S9 owns independent
@@ -180,3 +181,13 @@ native or delivery obligations. S7 native roots remain open.
   4994/5192 included lines pass. Independent CDC review remains pending.
   S7 native policy and P02-D01, final revalidation and 0.4.0 assets/version
   remain held.
+
+- 2026-12-29 · [S9 accepted](slice09-local-prebuilt-contract/cdc-verification.md)
+  at ae19c51, eight rows. Current 521/513 tests and19 output comparisons pass;
+  archive integrity is per produced bundle, not independent byte reproduction.
+  No separately ready implementation is assigned while native policy is held.
+  The existing [living-roadmap decision point](../artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point)
+  records C01/C02/C04/C05/rawC03/P02-D01 options and recommends a narrow
+  checked copy with unchanged submodule. This recommendation is not approval.
+  Arc02 composition/acceptance and final native/profile/package/prebuilt refresh
+  remain open; Arc03 also owns final artifact metadata/privacy/determinism.

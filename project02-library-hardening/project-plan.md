@@ -17,6 +17,25 @@ tests, examples and packaging alongside the affected code. The final result is
 a locally reviewable release candidate and publication packet, paused before
 publication. This plan does not claim historical Project 01 acceptance.
 
+## Current status · 2026-12-29
+
+Implementation is ae19c51c44283a820a60c7e64378eb087e71624e on
+hardening/0.4.0, with unchanged stock Verovio6.5 gitlink
+7b6b58d8201a1f42245a09f20c024806bd9ae6ec. Arc01 is accepted. Arc02's
+S1–S5, S8a and [S9](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
+are independently accepted at their recorded scopes; S6's caller obligations
+were delivered through S3–S5 and residual consumer work through S8a/S9.
+Current 521 workspace tests,1.85 all-target checks,513 local prebuilt tests,
+19 output comparisons and96.19% included Rust coverage do not certify native
+safety or whole-arc readiness.
+
+**Next is Duncan's held S7 native-policy choice**, recorded with options and
+a recommendation in the [living roadmap](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point).
+C01/C02/C04/C05, remaining rawC03 and P02-D01 default timing remain open.
+No new CC assignment/native-policy execution, Arc02 acceptance, version bump
+or final release asset production is authorized by this review. Independent
+higher-scale composition and Arc03 remain outstanding; no external action.
+
 ## Authority and current preflight
 
 Duncan explicitly authorised **Project 02 in full Autonomous Mode**, including
@@ -32,9 +51,9 @@ that upload release assets. A later publication decision belongs to Duncan.
 | Input or owner | Recorded state |
 | --- | --- |
 | Implementation intake | `main` at `a2be888a958c96c88b1f9fec49c24d844058695f`, clean at intake |
-| Implementation worktree | `.worktrees/hardening`, branch `hardening/0.4.0`, same initial SHA; root checkout protected |
+| Implementation worktree | `.worktrees/hardening`, branch `hardening/0.4.0`, current ae19c51; root checkout protected |
 | Historical audit/S1 native contract | Submodule Verovio 5.7.0 at `7135340c3cbcdf3980e1c11c5311dab59fc17094` in the hardening worktree |
-| 0.4.0 native target | Duncan chose Verovio 6.5.0 only; tag `version-6.5.0`, commit `7b6b58d8201a1f42245a09f20c024806bd9ae6ec`, tar SHA256 `9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a` (Sofie-verified intake; migration not implemented) |
+| 0.4.0 native target | Duncan chose Verovio 6.5.0 only; tag `version-6.5.0`, commit `7b6b58d8201a1f42245a09f20c024806bd9ae6ec`, tar SHA256 `9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a` (Sofie-verified target; producer/raw/resources and direct safe migration accepted in S4/S5) |
 | Planning intake | Orphan `planning`, `.worktrees/planning`, `6a2ac7c54851b6f128ab5938b9fb26746e51ef4a`, clean |
 | CDC | Sol, explicitly requested Sol 6.1 High; planning, design and independent slice review |
 | CC | Luna, explicitly requested Luna 6 High; audit/implementation and self-checks |
@@ -67,7 +86,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 and S2 accepted; S3 caller contracts proposed at ff76903 / native 5.7, awaiting CDC; bridge/engine migration not dispatched |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; S7 native-policy choice and independent arc composition remain open |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -126,8 +145,7 @@ and all reviewer qualifications remain tracked and must be revalidated at 6.5.
   this choice does not relicense Verovio or its fonts/dependencies.
 - **Remove unsupported fields/builders in 0.4.0 and document migration.**
   Verify against 6.5: the non-equivalent `svgXmlDeclaration`,
-  `svgFontFaceInclude`, `midiTempo`, `midiVelocity` typed controls are removal
-  candidates; retain useful supported controls by correct `measureMinWidth`
+  `svgFontFaceInclude`, `midiTempo`, `midiVelocity` typed controls were removed in S5; retain useful supported controls by correct `measureMinWidth`
   and `expand` mapping. Do not remove supported APIs by inference.
 - **Follow 6.5.0; retire obsolete font flags and document runtime registration.**
   Replace old selected-font-tree plans with the actual 15-file native data set:
@@ -157,18 +175,17 @@ capabilities and extension boundaries into score traversal/editing, rendering
 devices/callbacks and other engine subsystems. A count of C exports alone does
 not establish coverage; reconcile the published 100% claim honestly.
 
-Compare CXX, a hand-written direct C++ adapter and upstream C against concrete
-use cases, failure semantics, ownership/build/MSRV/package/upgrade costs and a
-proof plan; this is distinct from the still-unapproved private native overlay.
-Sofie first preserves the accepted S1 tip and integrates Paul's exact upstream
-commit. CDC retains planning ownership for the accepted [planning-only slice](arc02-library-remediation/slice02-toolkit-capability-roadmap/slice-plan.md).
-Sofie completed contributor integration at `dc50036ee974cc348f47eebb617b58900e6bddeb`: Paul
-remains a direct ancestor, both S1 patches range-diff equal, native still 5.7.
-The [living roadmap](artifacts/toolkit-capability-roadmap.md) is independently accepted with governing qualifications at the shared home. It records the 6.5 surface, bridge evidence,
-all roots and the next migration proposal.
-The roadmap grants no migration or later medium/long-term execution. Sofie
-sequences the [independent caller slice](arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md)
-next under existing authority; bridge/engine implementation remains unassigned.
+S2 compared CXX, a handwritten direct adapter and upstream C against
+use cases, failure/ownership/build/MSRV/package/upgrade costs. S5 delivered
+CXX+narrow adapters with owned receivers/lifetimes, serial safe entry points,
+fallible alternatives and observable legacy fallbacks. Raw73 remains separate.
+Sofie preserved Paul's original commit at contributor integration dc50036;
+S4 then migrated native/resources to6.5, and S8a credited/tested his pagination.
+The [living roadmap](artifacts/toolkit-capability-roadmap.md) retains the
+historical85+3 inventory and current69+3 route map,16 nodoc classifications
+and longer-term capability stages. Those future stages confer no execution
+authority. S9 completes the independent local prebuilt/Make/workflow increment;
+native policy is the remaining implementation decision, not bridge selection.
 
 Rust 1.85, meaningful tests and >=95% included line coverage remain required.
 Ordinary independent repairs may proceed when their actual inputs/ownership are
@@ -260,7 +277,7 @@ ready; the holds above apply to their named work, not every unrelated fix.
 - 2026-12-29 · v1.13 · [S5 correction01](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/closing-report.md) proposed at `2264938`, stock `7b6b58d`. 518 tests and 96.19% included coverage. Native policy and release work remain open.
 
 - 2026-12-29 · [S5 accepted](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
-  at2264938/stock7b6b58d after compatibility correction:518 stable/1.85 tests,
+  at2264938/stock 7b6b58d after compatibility correction:518 stable/1.85 tests,
   96.19% included lines. All69+3/16 and25+P02-D01 accounted. No native-policy
   or release acceptance. S6 has no distinct caller residual; feature/package/
   quality follow-through moves to independent S8a, prebuilt contract to S8b.
@@ -274,7 +291,7 @@ ready; the holds above apply to their named work, not every unrelated fix.
 - 2026-12-29 · S8a consumer-delivery candidate `a58eb784078c7a4c08771202dcea07569d61fbf7` proposed for independent review. Native policy, prebuilt contract and release preparation remain open.
 
 - 2026-12-29 · [S8a accepted](arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md)
-  at a58eb78/stock7b6b58d with eight rows/518 current tests and96.19% report.
+  at a58eb78/stock 7b6b58d with eight rows/518 current tests and96.19% report.
   Packages, features,1.85,CI/docs and native13.3 have bounded evidence.
   S9 (S8b follow-through) owns local prebuilt/workflow/Make residuals; native
   policy and P02-D01 plus final version/assets/release composition remain held.
@@ -292,3 +309,11 @@ ready; the holds above apply to their named work, not every unrelated fix.
   4994/5192 included lines pass. Independent CDC review remains pending.
   S7 native policy and P02-D01, final revalidation and 0.4.0 assets/version
   remain held.
+
+- 2026-12-29 · [S9 independently accepted](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
+  at ae19c51/stock 7b6b58d:521 workspace and513 prebuilt tests,19/19 outputs,
+  96.19% included report, packages/negatives/Make/workflow evidence with limits.
+  Independently built archives differ; Arc03 retains final metadata/privacy/
+  determinism and per-produced-bundle digest checks. Top-level status now
+  reflects completed migration/delivery and the held S7 decision, not old S3
+  proposals. No Arc02 acceptance or new native/release assignment.

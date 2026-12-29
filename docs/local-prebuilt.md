@@ -27,7 +27,10 @@ cargo test -p verovioxide-sys --no-default-features --features prebuilt --releas
 cargo test -p verovioxide --features prebuilt --release --locked
 ```
 
-Raw-only consumption needs no engine source or headers. The safe crate
+Raw-only consumption needs no engine source or headers and does not use the
+Rust cxx transport. Both modes probe the default C and C++ compilers, including
+the C++ standard <string> header and runtime ABI macros. Install the matching
+compiler toolchain, standard headers and runtime used by the producer. The safe crate
 compiles its CXX bridge locally and requires `VEROVIOXIDE_HEADER_DIR` to
 point to the matching stock source tree. A supplied `VEROVIO_SOURCE_DIR`
 is also checked against the stock input identity. The selected bundle is

@@ -945,120 +945,66 @@ fn test_render_to_json_fails_ambiguous() {
 // Unified Query API Tests
 // =============================================================================
 
-/// Test the unified get() method with Page query.
+fn query_fixture() -> Toolkit {
+    let mut toolkit = Toolkit::new().expect("create toolkit");
+    toolkit
+        .load(include_str!("../../../test-fixtures/mei/query-ids.mei"))
+        .expect("load query fixture");
+    let svg: String = toolkit.render(Svg::page(1)).expect("paginate fixture");
+    assert!(svg.contains("<svg"), "pagination should produce SVG");
+    toolkit
+}
+
+fn query_json(result: verovioxide::Result<String>) -> serde_json::Value {
+    serde_json::from_str(&result.expect("query succeeds")).expect("query returns JSON")
+}
+
+/// Query the page of a known note and a missing ID.
 #[test]
 #[serial]
 fn test_query_page() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-
-    // First render to generate data
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    // Get timemap to find note IDs (these are MEI element IDs, not SVG IDs)
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-
-    // Find an "id" field in the timemap (MEI element ID)
-    if let Some(pos) = timemap.find("\"id\":\"") {
-        let start = pos + 6;
-        if let Some(end) = timemap[start..].find('"') {
-            let note_id = &timemap[start..start + end];
-            // Query which page this element is on
-            let page: u32 = voxide.get(Page::of(note_id)).expect("Failed to get page");
-            assert_eq!(page, 1, "Element should be on page 1");
-        }
-    }
+    let toolkit = query_fixture();
+    assert_eq!(toolkit.get(Page::of("p02-d")).unwrap(), 1);
+    assert_eq!(toolkit.get(Page::of("missing")).unwrap(), 0);
 }
 
-/// Test the unified get() method with Attrs query.
+/// Query attributes of a known note and a missing ID.
 #[test]
 #[serial]
 fn test_query_attrs() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-
-    // First render to generate data
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    // Get timemap to find note IDs (these are MEI element IDs)
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-
-    // Find an "id" field in the timemap (MEI element ID)
-    if let Some(pos) = timemap.find("\"id\":\"") {
-        let start = pos + 6;
-        if let Some(end) = timemap[start..].find('"') {
-            let note_id = &timemap[start..start + end];
-            // Query attributes
-            let attrs: String = voxide.get(Attrs::of(note_id)).expect("Failed to get attrs");
-            // Attributes should be JSON
-            assert!(
-                attrs.starts_with('{') || attrs == "{}",
-                "Attrs should be JSON: {}",
-                attrs
-            );
-        }
-    }
+    let toolkit = query_fixture();
+    let attrs = query_json(toolkit.get(Attrs::of("p02-d")));
+    assert_eq!(attrs["pname"], "d");
+    assert_eq!(attrs["oct"], "4");
+    assert_eq!(attrs["dur"], "4");
+    assert_eq!(
+        query_json(toolkit.get(Attrs::of("missing"))),
+        serde_json::json!({})
+    );
 }
 
-/// Test the unified get() method with Time query.
+/// Query the onset of the second quarter note at 120 BPM.
 #[test]
 #[serial]
 fn test_query_time() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-
-    // First render to generate timing data
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    // Get timemap to find note IDs
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-
-    // If timemap contains note IDs, we can query their times
-    if timemap.contains("\"on\":") {
-        // Find an "id" field in the timemap
-        if let Some(pos) = timemap.find("\"id\":\"") {
-            let start = pos + 6;
-            if let Some(end) = timemap[start..].find('"') {
-                let note_id = &timemap[start..start + end];
-                // Query time for this note
-                let time: f64 = voxide.get(Time::of(note_id)).expect("Failed to get time");
-                assert!(time >= 0.0, "Time should be non-negative");
-            }
-        }
-    }
+    let toolkit = query_fixture();
+    assert_eq!(toolkit.get(Time::of("p02-c")).unwrap(), 0.0);
+    assert_eq!(toolkit.get(Time::of("p02-d")).unwrap(), 500.0);
+    assert_eq!(toolkit.get(Time::of("missing")).unwrap(), 0.0);
 }
 
-/// Test the unified get() method with Times query.
+/// Query the onset and offset of the second quarter note.
 #[test]
 #[serial]
 fn test_query_times() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-
-    // First render to generate timing data
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    // Get timemap to find note IDs
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-
-    // If timemap contains note IDs, we can query their times
-    if timemap.contains("\"on\":") {
-        // Find an "id" field in the timemap
-        if let Some(pos) = timemap.find("\"id\":\"") {
-            let start = pos + 6;
-            if let Some(end) = timemap[start..].find('"') {
-                let note_id = &timemap[start..start + end];
-                // Query times for this note (returns JSON array)
-                let times: String = voxide.get(Times::of(note_id)).expect("Failed to get times");
-                // Times should be JSON array
-                assert!(
-                    times.starts_with('[') || times.starts_with('{'),
-                    "Times should be JSON: {}",
-                    times
-                );
-            }
-        }
-    }
+    let toolkit = query_fixture();
+    let times = query_json(toolkit.get(Times::of("p02-d")));
+    assert_eq!(times["tstampOn"], serde_json::json!([500]));
+    assert_eq!(times["tstampOff"], serde_json::json!([1000]));
+    assert_eq!(
+        query_json(toolkit.get(Times::of("missing"))),
+        serde_json::json!({})
+    );
 }
 
 /// Test the unified get() method with Elements query.
@@ -1129,83 +1075,54 @@ fn test_query_features_with_options() {
 // Additional Query API Tests for Coverage
 // =============================================================================
 
-/// Test ExpansionIds query.
+/// Query expansion IDs without depending on the non-expanded ID representation.
 #[test]
 #[serial]
 fn test_query_expansion_ids() {
     use verovioxide::ExpansionIds;
-
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-    if let Some(pos) = timemap.find("\"id\":\"") {
-        let start = pos + 6;
-        if let Some(end) = timemap[start..].find('"') {
-            let note_id = &timemap[start..start + end];
-            // Query expansion IDs - result may be empty but should not error
-            let result = voxide.get(ExpansionIds::of(note_id));
-            // May or may not succeed depending on document structure
-            if let Ok(ids) = result {
-                assert!(ids.is_empty() || ids.starts_with('[') || ids.starts_with('{'));
-            }
-        }
-    }
+    let toolkit = query_fixture();
+    assert!(query_json(toolkit.get(ExpansionIds::of("p02-d"))).is_array());
 }
 
-/// Test MidiValues query.
+/// Query the MIDI values of D4 at the second beat.
 #[test]
 #[serial]
 fn test_query_midi_values() {
     use verovioxide::MidiValues;
-
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-    if let Some(pos) = timemap.find("\"id\":\"") {
-        let start = pos + 6;
-        if let Some(end) = timemap[start..].find('"') {
-            let note_id = &timemap[start..start + end];
-            // Query MIDI values - result may be empty but should not error
-            let result = voxide.get(MidiValues::of(note_id));
-            if let Ok(midi) = result {
-                // MIDI values are JSON
-                let trimmed = midi.trim();
-                assert!(
-                    trimmed.is_empty() || trimmed.starts_with('[') || trimmed.starts_with('{'),
-                    "MIDI values should be JSON or empty"
-                );
-            }
-        }
-    }
+    let toolkit = query_fixture();
+    let midi = query_json(toolkit.get(MidiValues::of("p02-d")));
+    assert_eq!(midi["time"], 500);
+    assert_eq!(midi["pitch"], 62);
+    assert_eq!(midi["duration"], 500);
+    assert_eq!(
+        query_json(toolkit.get(MidiValues::of("missing"))),
+        serde_json::json!({})
+    );
 }
 
-/// Test NotatedId query.
+/// Query the notated ID of a note and an unknown ID.
 #[test]
 #[serial]
 fn test_query_notated_id() {
     use verovioxide::NotatedId;
+    let toolkit = query_fixture();
+    assert_eq!(toolkit.get(NotatedId::of("p02-d")).unwrap(), "p02-d");
+    assert_eq!(toolkit.get(NotatedId::of("missing")).unwrap(), "missing");
+}
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
-    voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
-    let _svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
-
-    let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
-    if let Some(pos) = timemap.find("\"id\":\"") {
-        let start = pos + 6;
-        if let Some(end) = timemap[start..].find('"') {
-            let note_id = &timemap[start..start + end];
-            // Query notated ID
-            let result = voxide.get(NotatedId::of(note_id));
-            if let Ok(notated) = result {
-                // Should be a string (possibly same as input for non-expanded elements)
-                assert!(!notated.is_empty() || notated.is_empty()); // Just verify it's a string
-            }
-        }
-    }
+#[test]
+#[serial]
+fn test_query_ids_with_null_are_rejected() {
+    use verovioxide::{ExpansionIds, MidiValues, NotatedId};
+    let toolkit = query_fixture();
+    let id = "p02-\0d";
+    assert!(toolkit.get(Page::of(id)).is_err());
+    assert!(toolkit.get(Attrs::of(id)).is_err());
+    assert!(toolkit.get(Time::of(id)).is_err());
+    assert!(toolkit.get(Times::of(id)).is_err());
+    assert!(toolkit.get(ExpansionIds::of(id)).is_err());
+    assert!(toolkit.get(MidiValues::of(id)).is_err());
+    assert!(toolkit.get(NotatedId::of(id)).is_err());
 }
 
 // =============================================================================

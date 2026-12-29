@@ -4,6 +4,8 @@ Pull requests targeting `main` or `release/0.4.x`, and pushes to those
 branches, run Linux stable and beta. Stable also checks formatting, Clippy and
 documentation with warnings denied. Both lanes run workspace tests, doctests
 and the MusicXML-to-SVG example, checking the resulting SVG and note content.
+New runs supersede older runs for the same pull request. Push and manual runs
+each retain their own concurrency group.
 The routine lanes use default features plus `verovioxide-sys/force-rebuild`.
 They compile bundled native source without enabling the legacy prebuilt
 downloader. Beta is a forward-compatibility check, not an MSRV test.

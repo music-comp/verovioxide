@@ -248,3 +248,5 @@ ready; the holds above apply to their named work, not every unrelated fix.
  all supported behavior, owned lifetimes, serialized entry points and proven
  Send/!Sync. Legacy getters keep documented fallbacks with accessible native
  errors and try_* alternatives, no new panic. Native repairs remain held.
+
+- 2026-12-29 · v1.12 · [S5 proposed](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/closing-report.md) at `a6969c4`, stock `7b6b58d`. Safe direct Toolkit access and ordinary capabilities are locally exercised. 512 tests and 96.14% included coverage. S6 behavior composition, S7 native policy including P02-D01, and S8 release preparation remain separate. CDC acceptance is pending.

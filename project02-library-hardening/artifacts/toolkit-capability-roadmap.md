@@ -73,6 +73,13 @@ explicit-mode test is not a correct-default proof. Preserve defaults and both
 witnesses; native policy/Operator must resolve repair. This is beyond the 25
 original roots and must remain in upgrade/composition accounting.
 
+S5 proposes direct safe Toolkit bindings at `a6969c4` with stock 6.5.
+The [current route map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md)
+records all 69+3 documented declarations and 16 nodoc treatments, including
+the safe locale restriction and shared Humdrum limitation. These routes do
+not establish all native semantics or release completeness. P02-D01 and
+native policy remain open pending independent review.
+
 ## Public declaration inventory
 
 Clang AST and source count 85 explicit public declarations. The 69 main

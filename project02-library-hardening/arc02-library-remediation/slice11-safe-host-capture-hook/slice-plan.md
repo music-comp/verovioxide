@@ -1,6 +1,6 @@
 # Slice11 · support-only safe-host capture hook
 
-Status: open, ready for Sofie dispatch after S10 acceptance. Plan v1.0,2026-12-29.
+Status: closed; six rows independently accepted. Plan v1.1, 2026-12-29.
 Support-only native enabler for the already chosen safe-host requirement.
 No upstream topic, default-policy change or Verovioxide integration.
 
@@ -44,3 +44,8 @@ resource or release changes. Keep all existing native fixes in the support line.
 CC proposed close on 2026-12-29. [Validation](artifacts/validation.md)
 and [six rows](ledger.md) record the support-only hook and its limits.
 [Close](closing-report.md) returns the work for independent CDC review.
+
+CDC independently accepted support 86695068 after fresh matching-ABI two-state
+execution; see [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+Sofie reports the accepted support push verified, develop unchanged. Safe Rust
+is not wired yet; S12 owns complete binding and source/prebuilt integration.

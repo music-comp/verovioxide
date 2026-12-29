@@ -63,8 +63,13 @@ state. Native assertions, allocation exhaustion, raw file status, logging,
 locale, Humdrum and default timing limits remain relevant.
 
 A future authorised 0.4.0 release may package verified bundles under
-`music-comp/verovioxide`'s unprefixed `0.4.0` tag, for example
-`verovio-6.5.0-<target>-<abi>-<profile>.tar.gz`, with the schema-1
-manifest and archive inside. Each asset would require independent
-policy-dependent verification and trusted digest distribution. No such
-asset is assumed or downloaded by the build.
+`music-comp/verovioxide`'s unprefixed `0.4.0` tag. A proposed asset name is
+`verovio-6.5.0-<target>-cabi-stock-editinfo-v1-bindings-<bindings-sha256>-<profile>-<identity-sha256>.tar.gz`.
+The binding digest is the schema's `src/bindings.rs` recipe hash. The identity
+digest is SHA256 of the portable object serialized as UTF-8 JSON with sorted
+keys and compact separators. This distinguishes runtime, toolchain and
+configuration variants. The future download path is
+`https://github.com/music-comp/verovioxide/releases/download/0.4.0/<asset-name>`.
+Each asset would contain the schema-1 manifest and archive and require
+independent policy-dependent verification and trusted digest distribution.
+No such asset is assumed or downloaded by the build.

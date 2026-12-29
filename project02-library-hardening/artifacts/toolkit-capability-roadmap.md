@@ -677,3 +677,8 @@ mac13.3 profile are recorded in its
 [CDC review](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md).
 S9 (S8b follow-through) owns verified local prebuilt/workflow/Make composition;
 no native policy or final release readiness follows from S8a acceptance.
+
+[Assigned S9](../arc02-library-remediation/slice09-local-prebuilt-contract/slice-plan.md)
+is the S8b local prebuilt/workflow/Make follow-through after S8a acceptance.
+It must preserve actual raw and CXX reach with matching native/header/runtime
+identity; stock native policy and final0.4.0 assets/version remain held.

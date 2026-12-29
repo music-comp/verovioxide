@@ -278,3 +278,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   Packages, features,1.85,CI/docs and native13.3 have bounded evidence.
   S9 (S8b follow-through) owns local prebuilt/workflow/Make residuals; native
   policy and P02-D01 plus final version/assets/release composition remain held.
+
+- 2026-12-29 · [Slice09](arc02-library-remediation/slice09-local-prebuilt-contract/slice-plan.md)
+  opened as S8b follow-through at a58eb78: verified local prebuilt trust/
+  identity/raw+CXX consumers and workflow/Make repair. Future0.4.0 asset naming
+  retains unprefixed tags; no remote availability, upload or final production
+  is authorized. Native policy/default timing and final bump/assets remain held.

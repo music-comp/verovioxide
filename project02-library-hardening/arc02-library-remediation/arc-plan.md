@@ -31,6 +31,7 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
 | 07 · Native ownership and failure | C01/C02/C04/C05, P02-D01 timing and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
 | [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | S8a independent package/feature/MSRV/CI/docs proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; S8b local prebuilt follows separately. No release-ready claim |
+| [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Open at a58eb78; no native overlay or final release assets |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -164,3 +165,10 @@ native or delivery obligations. S7 native roots remain open.
   Native13.3 output/package identities inspected; Sofie's exact-pin Rosetta/
   cross/README/19-output consumer results attributed. S9 owns independent
   local prebuilt/workflow/Make follow-through; S7 and final assets/version held.
+
+- 2026-12-29 · Opened [numberedS9](slice09-local-prebuilt-contract/slice-plan.md),
+  the S8b delivery follow-through, at a58eb78 after S8a acceptance3f6f543.
+  A trusted local selection and measured raw/CXX consumers precede any asset
+  claim. Preserve a future verified0.4.0 unprefixed-tag path without assuming
+  remote assets. Workflow/Make failures must be exercised without publishing.
+  S7-dependent revalidation,0.4.0 bump and final asset production remain held.

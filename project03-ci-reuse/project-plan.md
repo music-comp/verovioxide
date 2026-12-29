@@ -16,10 +16,10 @@ All Project02–05 plans are prepared before implementation starts; Sofie owns
 Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
 
 Current: [S01 CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
-at ba2ade verifies R01/R02 with 501 tests and 95.17% coverage. Minimal correction02
-is still required for exact numeric JSON query portability to 6.5. No local
-integration or later project starts before independent acceptance; source and
-release ancestry remain intact.
+accepts bdb2176b7dd11317de024bc142845fb9e37c0008 after fresh 501 tests and
+95.17% coverage; R01/R02/R03 are resolved. S02 is ready for the exact reviewed
+local fast-forward and integrated checks. Release remains edadb30; arc/project
+composition and later projects remain paused until their actual gates.
 
 ## Source, delivery and authority
 

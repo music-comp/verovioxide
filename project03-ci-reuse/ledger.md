@@ -1,7 +1,8 @@
 # Project03 · acceptance ledger
 
-Current: R01/R02 verified at ba2ade (501 tests, 95.17%); R03 numeric query
-representation awaits correction02. No acceptance/local merge/downstream work.
+Current: S01 accepted at bdb2176 (501 tests, 95.17%), all R01/R02/R03 resolved.
+S02 local integration/checks are open. Project rows remain open for integrated
+source and independent higher-scale composition; no downstream work starts.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,3 +15,7 @@ S01 attempt01 at 9280adf is not accepted: inherited coverage floor and non-PR
 pending cancellation require the scoped correction. [CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
 records independent checks. Project/local integration rows remain open; no P04,
 P02 or P05 implementation starts.
+
+S01 final acceptance and retrospective are recorded in the owning slice.
+Historical attempt01 notes above retain their issued-time status. No project
+acceptance or local merge is implied by child acceptance.

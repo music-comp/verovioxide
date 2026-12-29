@@ -1,8 +1,8 @@
 # Slice01 · Linux source CI reuse
 
-Status: minimal correction02 pending after independent attempt02; not accepted.
-Plan v1.2, 2026-12-29. Source ba2ade87829acc39942066742986dc1babd3ef9d;
-release branch unchanged at edadb30.
+Status: closed; independently accepted after correction02.
+Plan v1.3, 2026-12-29. Source bdb2176b7dd11317de024bc142845fb9e37c0008;
+release branch remains edadb30 until S02.
 Initial assignment and proposed evidence remain preserved.
 
 Start from exact origin/main edadb30f006e8c9b964368ea483151f689f70d87.
@@ -49,3 +49,8 @@ Attempt02 independently reproduces 501 tests and 95.17% included coverage.
 R01/R02 are resolved; R03 is a test-only numeric JSON representation correction
 authorized by Sofie. Both prior prompts and evidence remain preserved. Only the
 integration-test assertions change; no workflow/native/timing programme.
+
+Final CDC acceptance: [verification](cdc-verification.md),
+[retrospective](cdc-retrospective.md), all eight rows done. Independent501 tests
+and 95.17% included coverage pass. S02 can integrate the exact reviewed tree;
+arc/project composition and all later project/release gates remain separate.

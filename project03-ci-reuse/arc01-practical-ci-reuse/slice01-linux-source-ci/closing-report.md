@@ -35,3 +35,12 @@ candidate and compares numeric query results independently of JSON encoding.
 tests and 95.17% included line coverage. R03 is proposed resolved alongside
 R01/R02. CDC review remains the integration gate. Earlier close sections
 retain their original status at the time of each attempt.
+
+## CDC disposition · accepted 2026-12-29
+
+[Independent verification](cdc-verification.md) accepts all eight rows at
+bdb2176b7dd11317de024bc142845fb9e37c0008 after fresh 501 tests and
+3863/4059=95.17% included lines. R01/R02/R03 are resolved;
+[retrospective](cdc-retrospective.md) is complete. Original proposals remain
+preserved above. Release integration, higher-scale composition and subsequent
+projects remain separate; no merge or remote action occurred.

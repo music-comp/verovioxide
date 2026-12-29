@@ -1,7 +1,8 @@
 # CDC verification · Project03 Slice01
 
-Current: correction01 passes the coverage/concurrency repairs, but attempt02
-requires minimal correction02 for numeric JSON portability before acceptance.
+Current: ACCEPTED after correction02 at
+bdb2176b7dd11317de024bc142845fb9e37c0008. All eight rows are independently
+verified; S02/local integration and higher-scale composition remain pending.
 
 ## Attempt01 · 2026-12-29 · correction required
 
@@ -179,3 +180,58 @@ have no numeric representation issue. No broader query changes are required.
 integration-test file. No S02 prompt or merge is issued before this correction
 is independently accepted. Higher-scale closure and downstream projects remain
 paused; no new investigation or timing programme is authorized.
+
+## Attempt03 · 2026-12-29 · accepted after correction02
+
+Sol independently accepts all eight S01 rows at exact source
+bdb2176b7dd11317de024bc142845fb9e37c0008, planning proposal
+d3b9be731e9a4b496b4fe376487c3aa70e7a78c2. The sole source parent is full
+ba2ade87829acc39942066742986dc1babd3ef9d. Release/0.4.x remains
+edadb30f006e8c9b964368ea483151f689f70d87; no merge occurred. Only the five
+numeric observations in the two authorized query tests changed. Production,
+fixture, workflows, features, dependencies, coverage population and native
+7135340c3cbcdf3980e1c11c5311dab59fc17094 remain unchanged.
+
+R03 is resolved: complete Vec<f64> arrays must equal exactly [500.0] and [1000.0],
+and MIDI numeric values must equal 500/62/500. Missing/null/string/boolean inputs
+fail; extra array entries fail. A separate isolated Rust control using the
+candidate's actual serde_json library independently accepted both integer and
+decimal JSON shapes and retained those rejection/cardinality checks. This
+normalizes representation, not values, units or engine behavior. No tolerance,
+rounding, zero fallback or expandNever was introduced. Attribute strings,
+missing IDs, all seven NUL failures and serial markers remain intact.
+
+Fresh CDC runs in /private/tmp/p03-cdc-c02.oflFCo independently pass formatting
+check, make lint, make test and make coverage. Tests: 304+81+23+8 runtime plus
+80+4+1 doctests = 501, zero failures/ignored. Coverage: 3863/4059=95.17% included
+lines, 196 missed; query 176/176=100%. Data 93.81%, render 92.83% and toolkit 93.49%
+remain explicit module gaps. Sys is excluded by filename, native C++ is not
+instrumented and branch coverage is not measured. The threshold is verified
+from the report, not the Make exit code. Native/Cargo outputs were validly
+reused; no cold native build or timing experiment was performed. CC's make
+format/diff record is retained; CDC used a non-mutating format check.
+
+Unchanged source/docs/CI/cache/platform/reference/example evidence from attempts 01
+and 02 is reused at identical inputs, with original attribution and limitations.
+The real source/all-features SVG controls, actionlint and identity/ref/cache
+controls did not need redundant reruns for two numeric test assertions. Actual
+5.7 execution is fresh; the accepted 6.5 native representation plus the numeric
+control establishes this narrow portability fix without claiming a new 6.5
+library run. Hosted Linux stable/beta/macOS/Windows/cache operations, legacy
+prebuilt production and later native/MSRV hardening remain unverified here.
+
+| Row | Final independent disposition |
+| --- | --- |
+| 01 | Done. Exact full chain/base/Paul/native, scoped correction and clean source verified; source trailers parse. |
+| 02 | Done. Meaningful unconditionally executed query contracts, R03 portability and retained real test/doc/example populations verified. |
+| 03 | Done. Unchanged source/compiler identity, safe ccache checks and force-rebuild contract retain first-pass evidence and limits. |
+| 04 | Done. Correct PR-only grouping and preserved manual/release/platform/ref/permission checks retain verified evidence. |
+| 05 | Done. Pure formatting-only Paul change retained; final fmt/lint pass. |
+| 06 | Done. Fresh 501 tests and 95.17% actual included line coverage; unchanged exclusions and honest platform limits. |
+| 07 | Done. Shipped CI descriptions and future hardening/native/MSRV/feature boundaries remain accurate. |
+| 08 | Done. Both corrections/initial records preserved, complete committed pins and clean handoff verified; no source mutation/remote action/merge by CDC. |
+
+R01/R02/R03 are resolved. See the [retrospective](cdc-retrospective.md).
+[S02](../slice02-local-integration/slice-plan.md) can now be dispatched for the
+already-authorized exact fast-forward and integrated checks. S01 acceptance is
+not S02, arc/project composition, release readiness or activation of P04/P02/P05.

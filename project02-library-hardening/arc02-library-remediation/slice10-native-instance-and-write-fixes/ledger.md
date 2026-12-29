@@ -1,0 +1,12 @@
+# Slice10 · native instance/write acceptance ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P02-A02-S10-01 | Branches and issue scopes remain independent | Two support commits, two pristine-develop topic/worktrees, one issue per topic, unchanged develop/timing/Verovioxide refs | serious | Fork/contribution authority | open | | No combined upstream PR |
+| P02-A02-S10-02 | Humdrum belongs to its Toolkit instance | Distinct cached conversions/loaded scores, create/convert/get/clear/drop interleavings and repeated lifetimes; pointer/copy invariants and matching layout | serious | C05 | open | | Sequential isolation, not whole-engine concurrency |
+| P02-A02-S10-03 | Nine native file families report actual completion | Valid file/content parity, binary MIDI, open/write/flush/close failures, invalid SVG sentinel and empty-generation checks; MusicXML correct failure preserved | serious | C03 | open | | Failed writes may leave partial files |
+| P02-A02-S10-04 | Individual commits and composition have real evidence | Each base, C05 only, C03 only, both; exact state mapping/source equivalence on support/develop; support D01 retained | serious | Independent bugs; composition | open | | Reuse two builds, no ABI mixing |
+| P02-A02-S10-05 | Native reproduction uses true matching ABI/configuration | Extract actual CMake defines/flags, compile each driver with current headers, verify loaded library/source states, changed-line formatting and relevant smoke | correctness-grade | S7 retrospective; fork AGENTS | open | | NO_RUNTIME and C05 layout matter |
+| P02-A02-S10-06 | Two local issue/PR packets meet upstream guidance | Minimal distinct fixtures/drivers, actual before/after and commands/pins, PR template/stage/disclosures/CLA and corpus limits | correctness-grade | Contribution workflow | open | | Duncan review before filing |
+| P02-A02-S10-07 | Scope/regressions remain truthful | No vendor/global-policy change, no native default/timing or ordinary output regressions, documented unrun platform/corpus/sanitizer limits | serious | Project preservation | open | | New safe-host policy is later integration |
+| P02-A02-S10-08 | Clean scoped close supports independent handoff | Eight-row close, exact four fix commits/composition evidence, both parsed trailers, parents/root obligations and no external/release action | correctness-grade | Framework | open | | No self-acceptance or Arc02 claim |

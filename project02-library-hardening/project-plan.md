@@ -25,24 +25,27 @@ hardening/0.4.0, with unchanged stock Verovio6.5 gitlink
 S1–S5, S8a and [S9](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
 are independently accepted at their recorded scopes; S6's caller obligations
 were delivered through S3–S5 and residual consumer work through S8a/S9.
-Current 521 workspace tests,1.85 all-target checks,513 local prebuilt tests,
-19 output comparisons and96.19% included Rust coverage do not certify native
+Current 521 workspace tests, 1.85 all-target checks, 513 local prebuilt tests,
+19 output comparisons and 96.19% included Rust coverage do not certify native
 safety or whole-arc readiness.
 
 **Native route chosen:** Duncan created music-comp/verovio and directed
 verovioxide-support fixes plus focused upstream contributions. The
 [living roadmap](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point)
 records this choice, superseding the checked OUT_DIR-copy proposal.
-[Slice07](arc02-library-remediation/slice07-native-timing/slice-plan.md) is ready
-for one local P02-D01 timing fix on6.5 and a separate develop-based topic.
-CC creates that isolated topic/worktree; both develop refs stay7b81177.
-Sofie owns authorized tested-fork pushes after independent acceptance.
-Issue/PR drafts stay local for Duncan's review before public filing.
+[Slice07 timing](arc02-library-remediation/slice07-native-timing/cdc-verification.md)
+is independently accepted on support 9ddc23b/topic 11bbf635. Sofie reports both
+accepted heads pushed atomically; both develop refs remain 7b81177.
+[Slice10](arc02-library-remediation/slice10-native-instance-and-write-fixes/slice-plan.md)
+is ready for independent Humdrum and short-write topics/support commits with
+individual and composition tests. Issue/PR drafts remain local for Duncan.
 
-Locale/logging/raw-exception policy is not silently approved. Humdrum and
-short-write bugs are independent follow-through topics. Verovioxide's source,
-gitlink and producer remain unchanged until a separate accepted integration.
-Arc02 composition/acceptance, version bump, final assets and Arc03 remain open.
+Duncan explicitly chose: keep host stderr and locale intact in safe Rust,
+document unsafe raw controls and contain C++ exceptions at FFI. Some third-party
+warnings may remain stderr. This is later binding-local integration, not a
+broader upstream-policy change. Verovioxide source/gitlink/producer remain
+unchanged. Arc02 composition, final native/profile/package/prebuilt
+revalidation, version/assets and Arc03 remain open.
 
 ## Authority and current preflight
 
@@ -174,7 +177,8 @@ and all reviewer qualifications remain tracked and must be revalidated at 6.5.
 - **Fork chosen for native fixes.** Duncan created music-comp/verovio and chose
   verovioxide-support plus focused upstream contributions, superseding the
   proposed private OUT_DIR changes. The first assignment is local timing only.
-  Locale/logging/raw-exception compatibility decisions remain distinct; no
+  Duncan subsequently chose safe-host stderr/locale preservation and FFI
+  containment for later binding-local work; no
   unguarded prebuilt or blanket native policy is silently accepted.
 
 Duncan endorses designing directly against **`vrv::Toolkit`**, with the
@@ -194,7 +198,7 @@ fallible alternatives and observable legacy fallbacks. Raw73 remains separate.
 Sofie preserved Paul's original commit at contributor integration dc50036;
 S4 then migrated native/resources to6.5, and S8a credited/tested his pagination.
 The [living roadmap](artifacts/toolkit-capability-roadmap.md) retains the
-historical85+3 inventory and current69+3 route map,16 nodoc classifications
+historical85+3 inventory and current 69+3 route map,16 nodoc classifications
 and longer-term capability stages. Those future stages confer no execution
 authority. S9 completes the independent local prebuilt/Make/workflow increment;
 native timing work now starts in the approved fork; remaining compatibility
@@ -284,28 +288,28 @@ ready; the holds above apply to their named work, not every unrelated fix.
 - 2026-12-29 · S5 [CDC attempt01](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
   did not accept a6969c4. Independent512 tests/96.14% report pass; supported
   typed JSON/legacy forwarding regressions require preserved correction01.
-  Stock7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
+  Stock 7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
   effective-route locale containment awaits Operator policy review.
 
 - 2026-12-29 · v1.13 · [S5 correction01](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/closing-report.md) proposed at `2264938`, stock `7b6b58d`. 518 tests and 96.19% included coverage. Native policy and release work remain open.
 
 - 2026-12-29 · [S5 accepted](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
-  at2264938/stock 7b6b58d after compatibility correction:518 stable/1.85 tests,
-  96.19% included lines. All69+3/16 and25+P02-D01 accounted. No native-policy
+  at 2264938/stock 7b6b58d after compatibility correction:518 stable/1.85 tests,
+  96.19% included lines. All69+3/16 and 25+P02-D01 accounted. No native-policy
   or release acceptance. S6 has no distinct caller residual; feature/package/
   quality follow-through moves to independent S8a, prebuilt contract to S8b.
 
 - 2026-12-29 · [Slice08 S8a](arc02-library-remediation/slice08-consumer-delivery/slice-plan.md)
   opened for actual remaining independent feature/package/MSRV/CI/docs work at
-  accepted2264938. S6 caller obligations are explicitly reconciled in Arc02.
+  accepted 2264938. S6 caller obligations are explicitly reconciled in Arc02.
   S7 native policy and S8b local prebuilt/final asset obligations remain separate.
   No new release/publication authority or version bump.
 
 - 2026-12-29 · S8a consumer-delivery candidate `a58eb784078c7a4c08771202dcea07569d61fbf7` proposed for independent review. Native policy, prebuilt contract and release preparation remain open.
 
 - 2026-12-29 · [S8a accepted](arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md)
-  at a58eb78/stock 7b6b58d with eight rows/518 current tests and96.19% report.
-  Packages, features,1.85,CI/docs and native13.3 have bounded evidence.
+  at a58eb78/stock 7b6b58d with eight rows/518 current tests and 96.19% report.
+  Packages, features,1.85,CI/docs and native 13.3 have bounded evidence.
   S9 (S8b follow-through) owns local prebuilt/workflow/Make residuals; native
   policy and P02-D01 plus final version/assets/release composition remain held.
 
@@ -324,7 +328,7 @@ ready; the holds above apply to their named work, not every unrelated fix.
   remain held.
 
 - 2026-12-29 · [S9 independently accepted](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
-  at ae19c51/stock 7b6b58d:521 workspace and513 prebuilt tests,19/19 outputs,
+  at ae19c51/stock 7b6b58d:521 workspace and 513 prebuilt tests,19/19 outputs,
   96.19% included report, packages/negatives/Make/workflow evidence with limits.
   Independently built archives differ; Arc03 retains final metadata/privacy/
   determinism and per-produced-bundle digest checks. Top-level status now
@@ -343,3 +347,10 @@ ready; the holds above apply to their named work, not every unrelated fix.
   Duncan review; no Verovioxide producer/gitlink or release change assigned.
   [Planning pin map](artifacts/planning-pin-map.md) resolves normalized historical
   planning revisions; issued evidence wording and implementation pins remain intact.
+
+- 2026-12-29 · S7 timing accepted on support 9ddc23b/topic 11bbf635 after
+  independent fresh builds,96 cases and true CMake-ABI replay. Sofie reports
+  authorized atomic fork pushes; no issue/PR filing. S10 opens independent
+  C05/C03 topics, two support commits and composition proof. Safe-host stderr/
+  locale/raw-control/FFI requirements are now Operator-decided for later
+  integration; no broad upstream policy changes or Arc02 acceptance.

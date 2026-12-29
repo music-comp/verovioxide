@@ -10,7 +10,7 @@ has not been merged or released.
 | --- | --- |
 | **Implemented** | [Direct Toolkit calls](#bridge-choice), owned results, category help, MusicXML export, MIDI JSON, runtime font registration, checked options and the existing raw C API. [Delivered capabilities and tests](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map) |
 | **Verified locally** | [Packages and features](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilt libraries](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). The current test counts are 521 workspace and 513 prebuilt. Rust line coverage is 96.19% with sys and native code excluded. |
-| **Fork chosen; local timing work ready** | Duncan chose music-comp/verovio and its verovioxide-support branch. [Slice07](../arc02-library-remediation/slice07-native-timing/slice-plan.md) fixes P02-D01 with a separate upstream-develop topic. Locale/logging/exception policies remain distinct. [Fork decision and scope](#s7-native-policy-decision-point) |
+| **Fork timing verified; independent bugs next** | [S7 timing](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) is accepted on support 9ddc23b/topic 11bbf635; Sofie pushed both. Verovioxide still uses stock 6.5. [S10](../arc02-library-remediation/slice10-native-instance-and-write-fixes/slice-plan.md) covers separate Humdrum/write topics. Safe-host policy is now chosen for later binding-local integration. |
 | **Waiting for native fixes** | Repeat the affected checks, complete the library review, bump all three crates to 0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
 | **Future proposals** | [Score traversal, structured edits, drawing devices, callbacks and wider engine access](#medium-and-longer-term), more typed options and [weekly upstream monitoring](#freshness-and-published-claims). |
 
@@ -108,7 +108,7 @@ verovioxide-support branch, fixes there and focused upstream contributions.
 This supersedes the proposed checked OUT_DIR patch copy. No build-time private
 transformation is chosen. The direct CXX bridge remains the accepted design.
 
-Sofie created and verified .worktrees/verovio-support at stock6.5
+Sofie created and verified .worktrees/verovio-support at stock 6.5
 7b6b58d8201a1f42245a09f20c024806bd9ae6ec. origin/develop and upstream/develop
 both equal7b81177915645a8fc1e95d16a323e716c81c2d06; histories diverge22
 develop-only/146 support-only commits. Keep develop clean and sync-only.
@@ -117,12 +117,23 @@ whole support branch. On upstream changes, refresh the clean develop line,
 adapt/rebase individual topics and reverify their witnesses. Keep the6.5 support
 line deliberate; do not import unrelated develop history into it.
 
-**Current execution:** [Slice07 native timing](../arc02-library-remediation/slice07-native-timing/slice-plan.md)
-authorizes local P02-D01 work only, including CC creation of an isolated
-develop-based topic/worktree. Four before/after revisions and a minimal direct
-C++/MEI witness are required. Verovioxide stays ae19c51/native7b6b58d; no producer,
-gitlink or artifact integration yet. A source-only check found the same lookup
-on develop; actual develop runtime proof belongs to CC.
+**Timing delivered in the fork:** [Slice07 CDC review](../arc02-library-remediation/slice07-native-timing/cdc-verification.md)
+accepts support 9ddc23b and focused develop topic 11bbf635. Independent fresh
+four-state builds and 96 actual-ABI cases confirm default/repeat/reload/query
+behavior, with unchanged output smoke. Sofie reports both heads pushed
+atomically; both develop refs remain 7b81177. Verovioxide stays ae19c51/
+stock 7b6b58d until later explicit integration.
+
+**Next local assignment:** [Slice10](../arc02-library-remediation/slice10-native-instance-and-write-fixes/slice-plan.md)
+coordinates independent C05/C03 support commits and two pristine-develop
+topics, with individual and composition tests. No combined upstream PR.
+
+**New Operator decision for later integration:** “Keep host stderr and locale
+intact in safe Rust, document unsafe raw controls, and contain C++ exceptions
+at the FFI boundary.” Some third-party warnings may reach stderr instead of
+Toolkit log. This is bindings-local behavior; no broader upstream logging/
+locale/exception-policy rewrite is intended. Required behavior is decided;
+implementation and verification remain pending, separately from C05/C03.
 
 Duncan authorized pushing tested fixes to the fork. **Sofie owns those pushes
 after independent acceptance; CC does not push.** Issue/PR drafts remain local
@@ -135,12 +146,12 @@ AGENTS/CONTRIBUTING/the PR template and the official
 
 | Remaining area | Focus and authority |
 | --- | --- |
-| P02-D01 timing | Assigned first: minimal consistent lookup of timing-bearing elements under ordinary defaults, with500/1000ms fixture evidence, query order, repeats/expansion, reload and missing IDs. Separate6.5 support and develop topic proofs; no hidden expandNever. |
-| C05 Humdrum | Next independent bug topic: instance-owned buffers through create/convert/get/clear/drop, distinct two-handle scores and correct lifetimes. Separate narrow support and develop commits/review. No technical dependency on timing. |
-| C03 short writes | Another independent bug topic: all nine writers, binary MIDI and final stream/flush/close status, before-open sentinel/missing-parent checks and child-only output limits. Preserve MusicXML's already-correct failure. Separate from Humdrum/timing. |
-| C01 diagnostics | Logging ownership/synchronization and host stderr capture are compatibility choices. An approved fork does not silently approve replacing capture with a different channel. Keep current Rust serialization and limitations pending a deliberate design. |
-| C02 locale | Current safe rejection is provisional. Native process-locale/default/host-formatting policy is still unsettled; do not turn an intentionally global upstream option into a no-op or rejection without an explicit choice. |
-| C04 exceptions | Safe CXX catch-all/poison is delivered. Raw C error/sentinel/diagnostic and cleanup policy remains a separate binding/upstream decision. Preserve ABI and distinguish actual termination/OOM limits; no new blanket safety claim. |
+| P02-D01 timing | Fixed and independently accepted on support 9ddc23b/topic 11bbf635 with default 500/1000ms, fractions, repeats/expanded IDs, reload and query-order witnesses. Stock Verovioxide integration remains pending. |
+| C05 Humdrum | Assigned in S10 as its own issue/commit/topic: per-instance cache/lifetime, create/convert/get/clear/drop and distinct two-handle content. Test alone and with C03. |
+| C03 short writes | Assigned in S10 as its own issue/commit/topic: all nine writers, binary MIDI and checked final stream state, child-only caps and invalid-output sentinels; retain MusicXML’s correct failure. |
+| C01 diagnostics | Duncan requires safe Rust to keep host stderr intact; third-party warnings may stay on stderr instead of Toolkit log. Binding-local design/implementation pending. Document unsafe raw controls; do not silently rewrite upstream policy. |
+| C02 locale | Duncan requires safe Rust to keep host locale intact. Preserve/document unsafe raw controls and verify safe effective routes plus destruction. Binding-local implementation/verification pending; no broad upstream option change. |
+| C04 exceptions | Duncan requires containment at the FFI boundary. Current safe CXX catch-all/poison is delivered; remaining raw-boundary/error/cleanup work is binding-local and must retain truthful diagnostics/ABI limits. Assertions/noexcept/OOM limits remain explicit. |
 
 After accepted native commits and any upstream response, separately assign
 Verovioxide integration: actual fork pin/provenance, matching native headers/
@@ -167,7 +178,7 @@ does not authorize remote assets or remove final policy-dependent checks.
 | S4 | [Implemented](../arc02-library-remediation/slice04-stock-650-producer/cdc-verification.md) | Stock 6.5.0, raw bindings, 15 resource files, third-party notices and runtime fonts. |
 | S5 | [Implemented](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md) | Direct CXX, category help, owned outputs, edit response and status, safe font registration, MusicXML, MIDI JSON, 34 typed controls and checked JSON. Legacy saved options remain readable. |
 | S6 | Covered by S3–S5 and S8 | No additional caller implementation needed after testing those changes together. |
-| S7 | **Decision pending** | [Native safety, raw failures and default timing](#s7-native-policy-decision-point). No private engine edits have been made. |
+| S7 | [Timing accepted in fork](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) | Fork choice and safe-host requirements are decided. C05/C03 proceed in S10; binding-local host stderr/locale/FFI integration and Verovioxide native integration remain pending. |
 | S8–S9 | [Packages](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilts](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md) implemented | These checks were independent of S7. They must run again against any changed native build. |
 | Release preparation | Waiting on S7 and integrated review | Prepare 0.4.0 versions, package validation, notes and release instructions. The dry run used the existing 0.3.0 versions. |
 
@@ -451,7 +462,7 @@ C constructor with a path also sets the current thread’s default
 (`tools/c_wrapper.cpp:31–48`). Prefer constructing without initialization and
 setting a resource path per instance. Decide any process-wide controls explicitly
 and document interactions with other native users. Native logs and locale
-remain held policy questions under C01/C02.
+follow the chosen safe-host stderr/locale requirement; mechanism and verification remain binding-local integration work.
 
 ### Public nodoc members
 
@@ -469,7 +480,7 @@ them individually before claiming C++ parity.
 | 805 | Humdrum ostream overload | Safe convenience after obtaining owned text. Write to a Rust `Write` and propagate its I/O error. |
 | 812, 821, 828 | Set/get/clear Humdrum buffer | Internal native state today. A future owned copy can support advanced conversion, after C05 isolates instances. Never expose the borrowed pointer. |
 | 837, 842 | Input/output format getters | Useful owned enum snapshots. Map unknown formats explicitly and test after setters and auto detection. |
-| 848, 849 | Locale set/reset | Global side effects. Hold exposed control pending C02; use scoped native restoration only if host process semantics are agreed. |
+| 848, 849 | Locale set/reset | Global side effects. Safe Rust must leave host locale intact; unsafe raw controls are documented. No process-global safe restoration policy is assumed. |
 | 858–861 | Clock init/reset/elapsed/log | Native timing may be disabled by `NO_RUNTIME`. Prefer a Rust-owned `Instant` for elapsed time; native logging is global. Defer native-equivalent logging pending C01. |
 
 ### Beyond Toolkit
@@ -617,11 +628,11 @@ assignment and Sol independently checking each slice.
 | B08 | Changed. Retire obsolete font feature flags in favour of mandatory stock assets and runtime registration. Other feature paths still require real consumers. | S4/S5/S8. Build supported feature combinations and no-default consumers; verify bundled bytes and runtime selection, reject obsolete claims. |
 | B09 | Retained. Native release assets must match the actual 6.5 bridge and target. Existing release automation cannot infer readiness from a successful local build. | S8. Identify Cargo artifact from structured output, verify manifest/hash and load a matching clean consumer. No publishing or remote action implied. |
 | B10 | Retained. README’s complete coverage and feature claims exceed current routes. Filename-like `load` input is notation text. | S8 with each API change. Run examples and doctests, verify documented option and feature effects, state measured coverage and exclusions. |
-| C01 | Retained. Native global log level/buffer and stream capture remain in `src/vrv.cpp` and Toolkit logging paths. The C bool cannot express all levels. | S7 native-policy owner, held for Duncan. Interleave handles and host logging, exercise concurrent calls and cleanup; a binding mutex alone does not protect other clients. |
-| C02 | Retained. `SetOptions` calls `SetLocale` when applicable; `SetLocale`/ `ResetLocale` use `std::locale::global` (toolkit.cpp:2535–2550). A stored previous locale does not isolate handles. | S7 held policy. Establish host locale, interleave option changes/drop and verify restoration and numeric output. No global isolation claim from a sequential happy path. |
-| C03 | Changed. Supplied one-byte-limit probe reports success for MEI, SVG, MIDI, PAE, timemap, expansion map, Humdrum and new MIDI JSON. MusicXML returns false correctly. | S3 safe, S7 raw. Check open, write, flush and close failures in subprocesses and preserve valid files; avoid reporting success for partial output. Native repair policy remains held. |
-| C04 | Retained. C wrappers do not contain C++ exceptions. CXX Result handles ordinary standard exceptions, with termination and allocation-failure risks remaining. | S5 bridge proof, S7 native policy. Inject standard/non-standard exceptions and allocation failures in isolated processes; verify cleanup and no unwind into Rust. |
-| C05 | Retained. Static `m_humdrumBuffer` in toolkit.h and toolkit.cpp crosses instances, including construction/destruction. This is observable even without threads. | S7 held policy. Convert A and B, interleave reads/clear/drop, compare independent contents and run concurrent cases. Preserve owned public results while correcting defective cross-handle behavior. |
+| C01 | Retained. Native global log level/buffer and stream capture remain in `src/vrv.cpp` and Toolkit logging paths. The C bool cannot express all levels. | Later binding-local integration under the chosen safe-host policy. Interleave handles and host logging, exercise concurrent calls and cleanup; a binding mutex alone does not protect other clients. |
+| C02 | Retained. `SetOptions` calls `SetLocale` when applicable; `SetLocale`/ `ResetLocale` use `std::locale::global` (toolkit.cpp:2535–2550). A stored previous locale does not isolate handles. | Later binding-local integration under the chosen safe-host policy. Establish host locale, interleave option changes/drop and verify the safe route leaves host locale intact and preserves numeric output. No global isolation claim from a sequential happy path. |
+| C03 | Changed. Supplied one-byte-limit probe reports success for MEI, SVG, MIDI, PAE, timemap, expansion map, Humdrum and new MIDI JSON. MusicXML returns false correctly. | S3 safe; S10 native file topic. Check open, write, flush and close failures in subprocesses and preserve valid files; avoid reporting success for partial output. Native bug repair is locally assigned; integration remains later. |
+| C04 | Retained. C wrappers do not contain C++ exceptions. The safe bridge has a custom catch-all and poison contract, with actual OOM/termination limits. | S5 delivered; remaining binding-local FFI containment follows the Operator decision. Inject standard/non-standard exceptions and allocation failures in isolated processes; verify cleanup and no unwind into Rust. |
+| C05 | Retained. Static `m_humdrumBuffer` in toolkit.h and toolkit.cpp crosses instances, including construction/destruction. This is observable even without threads. | S10 instance-ownership topic. Convert A and B, interleave reads/clear/drop, compare independent contents without claiming whole-engine concurrency. Preserve owned public results while correcting defective cross-handle behavior. |
 | R01 | Retained. Native ZIP length is signed int; Rust slice length must not narrow unchecked. | S3. Valid/corrupt ZIP and pure length conversion tests at INT_MAX and INT_MAX+1 without allocating a huge buffer. |
 | R03 | Retained. Inclusive page ranges must be checked before arithmetic or output side effects. | S3. First/last/single page, reversed and out-of-range requests leave destinations untouched on validation failure. |
 | R05 | Changed. 38 typed fields project to 32 direct names, two mapped names and four unsupported controls. 6.5 schema is not evidence of effect. | S5. Map measureMinWidth/expand, remove four chosen fields/builders with migration, verify native state and actual output for typed and JSON forms. |
@@ -689,7 +700,7 @@ For 6.5, the following are particularly important source traces.
   independently of Rust serialization and native success flags.
 
 - 2026-12-29 · Fork decision supersedes OUT_DIR-copy proposal. Opened focused
-  Slice07 P02-D01 at support7b6b58d with separate develop7b81177 topic.
+  Slice07 P02-D01 at support 7b6b58d with separate develop 7b81177 topic.
   Tested fork pushes are authorized for Sofie after CDC acceptance; CC local
   only and issue/PR drafts await Duncan's review. Other native bug topics and
   unsettled locale/log/exception policy remain explicitly separated.
@@ -698,3 +709,10 @@ For 6.5, the following are particularly important source traces.
   Support `9ddc23b` and separate develop topic `11bbf63` fix P02-D01 in
   four-revision native tests. CDC review remains pending. C03/C05, other
   native policies and Verovioxide integration remain open.
+
+- 2026-12-29 · S7 independently accepted and Sofie reports both focused fork
+  heads pushed; D01 integration into Verovioxide remains pending. Opened S10
+  for independent Humdrum/write fixes with shared builds and separate topics.
+  Duncan chose safe-host stderr/locale preservation, unsafe raw documentation
+  and FFI exception containment for later binding-local integration. This does
+  not broaden the native bug topics into upstream-policy changes.

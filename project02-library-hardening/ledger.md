@@ -13,9 +13,9 @@ independent composition; Duncan retains Operator acceptance/publication decision
 | P02-P05 | Arcs compose into the authorised candidate, findings reconcile, independent higher-scale verification and CDC retrospectives are complete | Sofie verifies candidate and cross-arc ledger, review and retrospective records; record Operator decision separately | serious | Framework higher-scale gates | open | | Child acceptance is insufficient; Operator acceptance remains pending |
 | P02-P06 | Work ends at the publication pause, preserving root checkout, existing releases and other-owned changes | Inspect local branch/ref/status/diffs and handoff action record; state pending publication authority | serious | Duncan's explicit action boundary | open | | No external write is authorised |
 
-S9 is independently accepted at ae19c51: [CDC verification](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). Project-scale rows remain open; this review grants no project acceptance. Arc01 has its recorded independent composition, while C01/C02/C04/C05/rawC03/P02-D01, Arc02 composition and final 0.4 release preparation remain outstanding. The [held S7 decision point](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point) records options and limits. Arc03 also retains actual final asset metadata/privacy/determinism and per-produced-bundle digest checks.
+S9 is independently accepted at ae19c51: [CDC verification](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). Project-scale rows remain open; this review grants no project acceptance. Arc01 has its recorded independent composition, while C01/C02/C04/C05/raw C03/P02-D01, Arc02 composition and final 0.4 release preparation remain outstanding. The [held S7 decision point](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point) records options and limits. Arc03 also retains actual final asset metadata/privacy/determinism and per-produced-bundle digest checks.
 
-Fork choice update2026-12-29: the checked-copy proposal is superseded by
+Fork choice update 2026-12-29: the checked-copy proposal is superseded by
 music-comp/verovio/verovioxide-support. Focused Slice07 P02-D01 is open,
 not accepted. Both develop refs and Verovioxide integration stay unchanged.
 Tested fork pushes are Sofie-owned after CDC review; public issue/PR drafts
@@ -27,3 +27,10 @@ support and develop-topic commits and four-revision verification. See
 [the Slice07 close](arc02-library-remediation/slice07-native-timing/closing-report.md). CDC review,
 authorized fork push,
 Verovioxide integration and remaining native policies are pending.
+
+S7 update 2026-12-29: timing accepted on support 9ddc23b/topic 11bbf635; Sofie
+reports both pushed. D01 remains unintegrated in stock Verovioxide. S10
+C05/C03 is open with independent topics/commits/composition evidence. Duncan
+chose safe Rust host stderr/locale preservation, unsafe raw documentation and
+FFI exception containment for later binding-local integration. Higher-scale
+rows remain open; no broad upstream-policy change or Arc02 acceptance.

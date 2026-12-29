@@ -1,6 +1,6 @@
 # Slice07 · native default timing (P02-D01)
 
-Status: open, ready for Sofie dispatch. Plan v1.0,2026-12-29.
+Status: closed; CDC accepted support9ddc23b and topic11bbf635. Plan v1.0,2026-12-29.
 One focused native bug fix, not the whole native-policy program.
 
 Duncan chose the music-comp/verovio fork, verovioxide-support branch and
@@ -53,3 +53,14 @@ CC proposed close on 2026-12-29: [six rows](ledger.md) and
 [validation](artifacts/validation.md) cover both native repairs and the
 four-revision reproduction. [Close](closing-report.md) records exact pins.
 Independent CDC acceptance and Sofie's fork push remain pending.
+
+- 2026-12-29 · CDC accepted all six rows after fresh four-state builds,
+ 96 cases and actual-CMake-ABI replay. [Verification](cdc-verification.md),
+ [retrospective](cdc-retrospective.md). Sofie reports accepted support/topic
+ pushed atomically; develop refs unchanged. Verovioxide integration remains
+ pending; D01 is fixed only on the named native commits at this handoff.
+
+Subsequent Operator requirement: safe Rust keeps host stderr and locale intact,
+documents unsafe raw controls and contains C++ exceptions at FFI. Some warnings
+may remain stderr rather than Toolkit log. This is later binding-local
+integration, not an upstream-policy change or part of the completed timing fix.

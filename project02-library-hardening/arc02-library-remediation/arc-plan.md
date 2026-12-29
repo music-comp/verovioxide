@@ -1,7 +1,10 @@
 # Arc02 · library remediation
 
-Status: active; S1–S5/S8a/S9 accepted, S6 reconciled; fork choice made, focused S7 timing ready; remaining native policies and arc composition remain open. Updated2026-12-29. Implement all 25 accepted audit roots and
-review qualifications as useful checked library increments on `hardening/0.4.0`.
+Status: active. S1–S5/S7 timing/S8a/S9 are accepted at bounded scopes;
+S6 is reconciled. S10 independent native bugs are ready. Safe-host requirements
+are chosen for later binding-local integration; Arc02 composition remains open.
+Updated 2026-12-29. Implement all 25 accepted roots and review qualifications
+as useful checked increments, retaining current native/integration limits.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
 at `adaeed6d71d42feffa8b2f4d678f62f047e7a0be`; its source baseline is
 `a2be888a958c96c88b1f9fec49c24d844058695f`, Verovio
@@ -26,12 +29,13 @@ migration; C exports alone still do not establish broader engine parity.
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
 | [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Closed; CDC accepted ca6faa1 after correction01 |
-| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted8de13a6 / stock 7b6b58d; no engine patches |
-| [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted2264938 after correction01; no native-safety claim |
+| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted 8de13a6 / stock 7b6b58d; no engine patches |
+| [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted 2264938 after correction01; no native-safety claim |
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
-| [07 · Native timing first](slice07-native-timing/slice-plan.md) | One minimal P02-D01 fix on fork6.5 support plus isolated upstream-develop topic, direct C++/MEI before/after and local issue/PR drafts. C05 and rawC03 follow as independent bug topics; C01/C02/C04 policies stay separate. | Open at support7b6b58d/develop7b81177; CC local only; Sofie owns accepted tested-fork pushes |
+| [07 · Native timing first](slice07-native-timing/slice-plan.md) | Focused D01 support and upstream-topic repair with direct C++/MEI before/after. | Closed; support 9ddc23b/topic 11bbf635 independently accepted and Sofie-reported push; Verovioxide integration pending |
 | [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | Closed; S8a accepted a58eb78 and S9 local prebuilt follow-through accepted ae19c51. No release-ready claim |
 | [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
+| [10 · Native instance/write fixes](slice10-native-instance-and-write-fixes/slice-plan.md) | Independent C05/C03 commits/topics, two reusable base builds, each fix alone and composition, two separate local contribution packets. | Open at support 9ddc23b/develop 7b81177; no external/vendor/Verovioxide change |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -51,7 +55,7 @@ Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
 Duncan chose the native fork, superseding checked-copy changes. Slice07 timing
-is locally assigned; locale/log/exception policy choices remain distinct.
+is locally assigned; safe-host requirements are chosen for later binding-local integration.
 Direct Toolkit migration is implemented and accepted in S5. Current delivery work is accepted
 through S9, with final native-dependent revalidation outstanding. First-party licensing, unsupported typed
 controls and obsolete font flags now have explicit Operator decisions. These
@@ -103,7 +107,7 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   CDC review remains pending. S4 migration and native policy remain unassigned.
 
 - 2026-12-28 · v1.7 · S3 attempt01 ff76903 reproduced its current tests
-  and96.60% report, but generic MEI path-byte preservation requires a narrow
+  and 96.60% report, but generic MEI path-byte preservation requires a narrow
   correction before acceptance. S4 remains unopened.
 
 - 2026-12-28 · v1.8 · S3 accepted ca6faa1, 515 tests and 96.61% current
@@ -129,12 +133,12 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
 - 2026-12-29 · S5 [CDC attempt01](slice05-direct-toolkit-safe-bindings/cdc-verification.md)
   did not accept a6969c4. Independent512 tests/96.14% report pass; supported
   typed JSON/legacy forwarding regressions require preserved correction01.
-  Stock7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
+  Stock 7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
   effective-route locale containment awaits Operator policy review.
 
 - 2026-12-29 · v1.11 · S5 correction01 proposed at `2264938` / stock `7b6b58d`. Restores typed JSON and forwarding compatibility. 518 tests, 96.19% included coverage. CDC recheck pending.
 
-- 2026-12-29 · S5 correction01 accepted at2264938:518 stable/1.85 tests,
+- 2026-12-29 · S5 correction01 accepted at 2264938:518 stable/1.85 tests,
   4994/5192=96.19% included lines; supported typed JSON/legacy forwarding
   restored. [CDC verification](slice05-direct-toolkit-safe-bindings/cdc-verification.md).
   Native/global/rawIO and P02-D01 remain open. No separate S6 residual;
@@ -146,14 +150,14 @@ R08 loaded-state/owned queries and R12 escaped ordered JSON are delivered and
 rerun through S3–S5, with genuine default timing retained under S7/P02-D01.
 R11 exact bundled resources and six runtime routes/geometry are delivered in
 S4–S5. R07 bounded/decoded PNG and file/range failures remain delivered S3
-contracts and rerun in S5. R10 current518 tests/96.19% floor is delivered.
+contracts and rerun in S5. R10 current 518 tests/96.19% floor is delivered.
 Remaining feature all-target composition, package fixture consistency, fresh
 dependency resolution and release-facing quality/docs belong to S8a below.
 This closes the S6 caller increment by actual delivered work, not by waiving
 native or delivery obligations. S7 native roots remain open.
 
 - 2026-12-29 · Opened [Slice08 S8a](slice08-consumer-delivery/slice-plan.md)
-  at2264938/stock 7b6b58d after S5 acceptance. Feature/package/CI/docs residuals
+  at 2264938/stock 7b6b58d after S5 acceptance. Feature/package/CI/docs residuals
   proceed independently of S7. Use verified native mac13.3 default and explicit
   full-consumer/CI13.3; reject incompatible lower overrides with guidance.
   S8b verified local prebuilt contract remains a subsequent scoped assignment,
@@ -163,7 +167,7 @@ native or delivery obligations. S7 native roots remain open.
 
 - 2026-12-29 · [S8a accepted](slice08-consumer-delivery/cdc-verification.md)
   at a58eb78/stock 7b6b58d, all eight rows. Independent518 workspace tests,
-  no-default333/PNG-only369 and1.85 all-target check pass; report96.19%.
+  no-default 333/PNG-only369 and 1.85 all-target check pass; report96.19%.
   Native13.3 output/package identities inspected; Sofie's exact-pin Rosetta/
   cross/README/19-output consumer results attributed. S9 owns independent
   local prebuilt/workflow/Make follow-through; S7 and final assets/version held.
@@ -184,11 +188,11 @@ native or delivery obligations. S7 native roots remain open.
   remain held.
 
 - 2026-12-29 · [S9 accepted](slice09-local-prebuilt-contract/cdc-verification.md)
-  at ae19c51, eight rows. Current 521/513 tests and19 output comparisons pass;
+  at ae19c51, eight rows. Current 521/513 tests and 19 output comparisons pass;
   archive integrity is per produced bundle, not independent byte reproduction.
   No separately ready implementation is assigned while native policy is held.
   The existing [living-roadmap decision point](../artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point)
-  records C01/C02/C04/C05/rawC03/P02-D01 options and recommends a narrow
+  records C01/C02/C04/C05/raw C03/P02-D01 options and recommends a narrow
   checked copy with unchanged submodule. This recommendation is not approval.
   Arc02 composition/acceptance and final native/profile/package/prebuilt refresh
   remain open; Arc03 also owns final artifact metadata/privacy/determinism.
@@ -206,3 +210,10 @@ support and develop-topic commits and four-revision verification. See
 [the Slice07 close](slice07-native-timing/closing-report.md). CDC review,
 authorized fork push,
 Verovioxide integration and remaining native policies are pending.
+
+- 2026-12-29 · S7 timing accepted after independent four-state/actual-ABI
+  builds and 96 cases. Sofie reports accepted heads pushed, develop unchanged.
+  [S10](slice10-native-instance-and-write-fixes/slice-plan.md) is the next local
+  assignment: two independent bug topics/support commits with individual and
+  composition proof. Duncan's host stderr/locale/raw-control/FFI choice is
+  recorded for later binding-local integration, not additional upstream policy.

@@ -21,3 +21,9 @@ not accepted. Both develop refs and Verovioxide integration stay unchanged.
 Tested fork pushes are Sofie-owned after CDC review; public issue/PR drafts
 await Duncan. Remaining locale/log/exception policies and arc/project rows
 remain open. See the current living roadmap and Slice07 ledger.
+
+S7 proposed on 2026-12-29. The focused native timing repair has separate
+support and develop-topic commits and four-revision verification. See
+[the Slice07 close](arc02-library-remediation/slice07-native-timing/closing-report.md). CDC review,
+authorized fork push,
+Verovioxide integration and remaining native policies are pending.

@@ -200,3 +200,9 @@ native or delivery obligations. S7 native roots remain open.
   after independent acceptance; issue/PR drafts remain local for Duncan.
   Fork integration into Verovioxide and remaining native policies are not
   automatically approved by this assignment.
+
+S7 proposed on 2026-12-29. The focused native timing repair has separate
+support and develop-topic commits and four-revision verification. See
+[the Slice07 close](slice07-native-timing/closing-report.md). CDC review,
+authorized fork push,
+Verovioxide integration and remaining native policies are pending.

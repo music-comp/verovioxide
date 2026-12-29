@@ -1,0 +1,2419 @@
+{
+  "results": {
+    "minimal/always/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26324,
+          "sha256": "bd673b379c6e4a74a65a503b9d655c2635a7bb8caf9c82831cb2dd631d3ebb77"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "minimal/always/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26324,
+          "sha256": "bd673b379c6e4a74a65a503b9d655c2635a7bb8caf9c82831cb2dd631d3ebb77"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "minimal/default/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26326,
+          "sha256": "7af18ae8fb33c5e7ac1524822adad70089911b30d161ee9d99199ef37f20dea5"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "minimal/default/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26326,
+          "sha256": "7af18ae8fb33c5e7ac1524822adad70089911b30d161ee9d99199ef37f20dea5"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "minimal/never/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26326,
+          "sha256": "7af18ae8fb33c5e7ac1524822adad70089911b30d161ee9d99199ef37f20dea5"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "minimal/never/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 26326,
+          "sha256": "7af18ae8fb33c5e7ac1524822adad70089911b30d161ee9d99199ef37f20dea5"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "original/always/p02-d/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26330,
+          "sha256": "af98da72bcb7e8d904cce3de8d520e9210ae4d1cd03b54b0b6c7136e014a5952"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "original/always/p02-d/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26330,
+          "sha256": "af98da72bcb7e8d904cce3de8d520e9210ae4d1cd03b54b0b6c7136e014a5952"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "original/default/p02-d/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26332,
+          "sha256": "808658604b99c605d1236e77cb529444dc91d31bf3a5141c0c3cc526a1e6cb1b"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "original/default/p02-d/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26332,
+          "sha256": "808658604b99c605d1236e77cb529444dc91d31bf3a5141c0c3cc526a1e6cb1b"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "original/never/p02-d/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26332,
+          "sha256": "808658604b99c605d1236e77cb529444dc91d31bf3a5141c0c3cc526a1e6cb1b"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "original/never/p02-d/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "p02-c"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "p02-c"
+            ],
+            "on": [
+              "p02-d"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "p02-d"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 104,
+          "sha256": "0ade665aa61893f6778b745c90309c1b93c0aef8d7c066a797516f7a323fc5d4"
+        },
+        "svg": {
+          "bytes": 26332,
+          "sha256": "808658604b99c605d1236e77cb529444dc91d31bf3a5141c0c3cc526a1e6cb1b"
+        },
+        "timemap": {
+          "bytes": 299,
+          "sha256": "9b0a205ebbe6802bccddbed53b3a84e51b031f659160011ea0d432adf320c643"
+        }
+      },
+      "stderr": "[Warning] MEI version found or not known, falling back to MEI 6.0-dev\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'p02-d' not found\n[Warning] Element 'p02-d' not found"
+    },
+    "repeat/always/target-rend2/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            4,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            3,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          2000.0
+        ],
+        "tstampOn": [
+          1500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 1500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 30284,
+          "sha256": "058605ec87411e0647226c82c6bfe930d2e18dd8719b81559762b6abd231d37f"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/always/target-rend2/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            4,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            3,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          2000.0
+        ],
+        "tstampOn": [
+          1500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 1500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 30284,
+          "sha256": "058605ec87411e0647226c82c6bfe930d2e18dd8719b81559762b6abd231d37f"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/always/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 30284,
+          "sha256": "058605ec87411e0647226c82c6bfe930d2e18dd8719b81559762b6abd231d37f"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "repeat/always/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 30284,
+          "sha256": "058605ec87411e0647226c82c6bfe930d2e18dd8719b81559762b6abd231d37f"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "repeat/default/target-rend2/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            4,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            3,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          2000.0
+        ],
+        "tstampOn": [
+          1500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 1500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/default/target-rend2/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            4,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            3,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          2000.0
+        ],
+        "tstampOn": [
+          1500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 1500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/default/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "repeat/default/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "on": [
+              "t1cd6xy4-rend2"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          },
+          {
+            "off": [
+              "t1cd6xy4-rend2"
+            ],
+            "on": [
+              "target-rend2"
+            ],
+            "qstamp": 3.0,
+            "tstamp": 1500.0
+          },
+          {
+            "off": [
+              "target-rend2"
+            ],
+            "qstamp": 4.0,
+            "tstamp": 2000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 132,
+          "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 571,
+          "sha256": "700df198b4339ace23482929ced558d8deb2fd4dc1fc32e75c19969b9d0de63b"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "repeat/never/target-rend2/detailed-first": {
+      "detailed": {},
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 0,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/never/target-rend2/scalar-first": {
+      "detailed": {},
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {},
+      "reloadScalar": 0,
+      "scalar": 0,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found\n[Warning] Element 'target-rend2' not found\n[Warning] Element 'target-rend2' not found"
+    },
+    "repeat/never/target/detailed-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    },
+    "repeat/never/target/scalar-first": {
+      "detailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            2,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          1000.0
+        ],
+        "tstampOn": [
+          500.0
+        ]
+      },
+      "missingDetailed": {},
+      "missingScalar": 0,
+      "reloadDetailed": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "reloadScalar": 0,
+      "scalar": 500,
+      "smoke": {
+        "events": [
+          {
+            "on": [
+              "t1cd6xy4"
+            ],
+            "qstamp": 0.0,
+            "tempo": 120.0,
+            "tstamp": 0.0
+          },
+          {
+            "off": [
+              "t1cd6xy4"
+            ],
+            "on": [
+              "target"
+            ],
+            "qstamp": 1.0,
+            "tstamp": 500.0
+          },
+          {
+            "off": [
+              "target"
+            ],
+            "qstamp": 2.0,
+            "tstamp": 1000.0
+          }
+        ],
+        "midi64": {
+          "bytes": 112,
+          "sha256": "a835ae42d27a8d73dd2762249a2bc43dbaad2e3f07cea7391590c94cf455788e"
+        },
+        "svg": {
+          "bytes": 27237,
+          "sha256": "709ff4e66a7e7699b17be76b318ab67351ac9e5f31d5a044910dec7013a80b78"
+        },
+        "timemap": {
+          "bytes": 307,
+          "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+        }
+      },
+      "stderr": "[Warning] Element 'missing-id' not found\n[Warning] Element 'missing-id' not found"
+    }
+  },
+  "state": "fixed"
+}

@@ -48,3 +48,8 @@ accepted fork commits and upstream response, never an assumed future merge.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 |2026-12-29|cc-prompt.md|none|Operator chose fork; smallest reproducible native timing repair is ready|Ready for Sofie dispatch|
+
+CC proposed close on 2026-12-29: [six rows](ledger.md) and
+[validation](artifacts/validation.md) cover both native repairs and the
+four-revision reproduction. [Close](closing-report.md) records exact pins.
+Independent CDC acceptance and Sofie's fork push remain pending.

@@ -693,3 +693,8 @@ For 6.5, the following are particularly important source traces.
   Tested fork pushes are authorized for Sofie after CDC acceptance; CC local
   only and issue/PR drafts await Duncan's review. Other native bug topics and
   unsettled locale/log/exception policy remain explicitly separated.
+
+- 2026-12-29 · [S7 timing proposed](../arc02-library-remediation/slice07-native-timing/closing-report.md).
+  Support `9ddc23b` and separate develop topic `11bbf63` fix P02-D01 in
+  four-revision native tests. CDC review remains pending. C03/C05, other
+  native policies and Verovioxide integration remain open.

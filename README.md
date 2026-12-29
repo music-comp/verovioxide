@@ -85,6 +85,43 @@ Previously saved options can be read with `Options::from_json`. The legacy
 `measureMinWidth` and `expand`. See the migration notes for removed controls. The safe API prevents
 enabling `setLocale` because it changes process-global locale.
 
+## MIDI files and interpretation
+
+Every build can export owned MIDI bytes, base64, or a binary file. The bytes
+are decoded from Verovio's output without validating or rewriting the MIDI.
+Rendering, base64 decoding and file writing can each fail. MIDI JSON and timing
+queries remain available independently.
+
+For Rust MIDI interpretation, enable the optional `midly` feature. The
+`verovioxide::midly` re-export exposes midly 0.5 directly, including its
+borrowed event and error types. Its public version is part of this API.
+The caller owns the bytes for as long as parsed events borrow from them.
+Parsing errors come from midly.
+
+```toml
+[dependencies]
+verovioxide = { version = "0.3", features = ["midly"] }
+```
+
+```rust
+use verovioxide::{Toolkit, midly::{Smf, TrackEventKind}};
+
+fn inspect(toolkit: &Toolkit) -> Result<(), Box<dyn std::error::Error>> {
+    let bytes = toolkit.render_to_midi_bytes()?;
+    let smf = Smf::parse(&bytes)?;
+    for event in smf.tracks.iter().flatten() {
+        if let TrackEventKind::Midi { message, .. } = event.kind {
+            println!("{message:?}");
+        }
+    }
+    Ok(())
+}
+```
+
+The compiled example is also in the API documentation for
+`Toolkit::render_to_midi_bytes`. MIDI synthesis output is outside the scope
+of this library.
+
 ## Resources and fonts
 
 Default features include `bundled-data` and `png`. Leipzig and Bravura

@@ -1800,7 +1800,14 @@ fn test_caller_file_outputs_write_real_content_and_report_errors() {
         assert!(!bytes.is_empty());
         match index {
             0 => assert!(bytes.starts_with(b"<?xml")),
-            1 => assert!(bytes.starts_with(b"MThd")),
+            1 => {
+                use base64::{Engine as _, engine::general_purpose::STANDARD};
+                assert_eq!(
+                    bytes,
+                    STANDARD.decode(toolkit.render_to_midi().unwrap()).unwrap()
+                );
+                assert_eq!(bytes, toolkit.render_to_midi_bytes().unwrap());
+            }
             2 => assert!(std::str::from_utf8(&bytes).unwrap().contains('@')),
             3 | 4 => {
                 let _: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
@@ -1826,11 +1833,17 @@ fn test_caller_file_outputs_write_real_content_and_report_errors() {
         let bytes = std::fs::read(path).unwrap();
         assert!(!bytes.is_empty());
         if index == 1 {
-            assert!(bytes.starts_with(b"MThd"));
+            assert_eq!(bytes, toolkit.render_to_midi_bytes().unwrap());
         }
         assert!(write(&toolkit, dir.path()).is_err());
         assert!(write(&toolkit, &dir.path().join("missing").join("output.svg")).is_err());
     }
+    let inferred = dir.path().join("inferred.mid");
+    toolkit.render_to(&inferred).unwrap();
+    assert_eq!(
+        std::fs::read(inferred).unwrap(),
+        toolkit.render_to_midi_bytes().unwrap()
+    );
     let path = dir.path().join("sentinel");
     std::fs::write(&path, b"original").unwrap();
     assert!(toolkit.save_file(&path, Some("{\0}")).is_err());
@@ -2162,4 +2175,110 @@ fn test_native_humdrum_cache_is_per_handle() {
     let regenerated = first.get_humdrum().unwrap();
     assert_ne!(regenerated, b);
     assert!(!regenerated.is_empty());
+}
+
+#[cfg(feature = "midly")]
+#[test]
+#[serial]
+fn test_midi_bytes_interpret_score_after_toolkit_drop() {
+    use verovioxide::midly::{MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
+
+    let bytes = {
+        let mut toolkit = support::toolkit().unwrap();
+        toolkit.load(SIMPLE_MEI).unwrap();
+        toolkit.render_to_midi_bytes().unwrap()
+    };
+    let smf = Smf::parse(&bytes).unwrap();
+    let Timing::Metrical(division) = smf.header.timing else {
+        panic!("expected metrical timing");
+    };
+    let mut attacks = Vec::new();
+    let mut releases = Vec::new();
+    let mut tempos = Vec::new();
+    for track in &smf.tracks {
+        let mut ticks = 0u32;
+        for event in track {
+            ticks += event.delta.as_int();
+            match event.kind {
+                TrackEventKind::Midi {
+                    message: MidiMessage::NoteOn { key, vel },
+                    ..
+                } if vel.as_int() > 0 => attacks.push((ticks, key.as_int())),
+                TrackEventKind::Midi {
+                    message: MidiMessage::NoteOn { key, vel },
+                    ..
+                } if vel.as_int() == 0 => releases.push((ticks, key.as_int())),
+                TrackEventKind::Midi {
+                    message: MidiMessage::NoteOff { key, .. },
+                    ..
+                } => releases.push((ticks, key.as_int())),
+                TrackEventKind::Meta(MetaMessage::Tempo(tempo)) => {
+                    tempos.push((ticks, tempo.as_int()))
+                }
+                _ => {}
+            }
+        }
+    }
+    // The fixture contains four measures of four quarter notes. Verovio
+    // emits one tick of separation before each subsequent quarter.
+    let pitches = [
+        60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60,
+    ];
+    assert_eq!(division.as_int(), 120);
+    assert_eq!(tempos, [(0, 500_000)]);
+    let expected_attacks: Vec<_> = pitches
+        .iter()
+        .enumerate()
+        .map(|(i, &pitch)| (i as u32 * 120, pitch))
+        .collect();
+    let expected_releases: Vec<_> = pitches
+        .iter()
+        .enumerate()
+        .map(|(i, &pitch)| (i as u32 * 120 + 119, pitch))
+        .collect();
+    assert_eq!(attacks, expected_attacks);
+    assert_eq!(releases, expected_releases);
+    // An equally long, rhythmically identical score with a wrong pitch
+    // must fail the same content comparison.
+    let mut wrong_pitches = expected_attacks.clone();
+    wrong_pitches[12].1 = 64;
+    assert_ne!(attacks, wrong_pitches);
+}
+
+#[cfg(feature = "midly")]
+#[test]
+fn test_midly_metadata_survives_owned_output() {
+    use verovioxide::midly::{
+        Format, Header, MetaMessage, Smf, Timing, TrackEvent, TrackEventKind, num::*,
+    };
+
+    let mut bytes = Vec::new();
+    {
+        let name = String::from("Cello");
+        let lyric = String::from("sing");
+        let event = |kind| TrackEvent {
+            delta: u28::new(0),
+            kind,
+        };
+        let smf = Smf {
+            header: Header::new(Format::SingleTrack, Timing::Metrical(u15::new(480))),
+            tracks: vec![vec![
+                event(TrackEventKind::Meta(MetaMessage::TrackName(
+                    name.as_bytes(),
+                ))),
+                event(TrackEventKind::Meta(MetaMessage::Lyric(lyric.as_bytes()))),
+                event(TrackEventKind::Meta(MetaMessage::EndOfTrack)),
+            ]],
+        };
+        smf.write_std(&mut bytes).unwrap();
+    }
+    let parsed = Smf::parse(&bytes).unwrap();
+    assert_eq!(
+        parsed.tracks[0][0].kind,
+        TrackEventKind::Meta(MetaMessage::TrackName(b"Cello"))
+    );
+    assert_eq!(
+        parsed.tracks[0][1].kind,
+        TrackEventKind::Meta(MetaMessage::Lyric(b"sing"))
+    );
 }

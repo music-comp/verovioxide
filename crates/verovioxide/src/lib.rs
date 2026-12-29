@@ -213,6 +213,12 @@ mod query;
 mod render;
 mod toolkit;
 
+/// MIDI file parsing and event types from midly 0.5. Enable the `midly` feature
+/// to use these types with the owned bytes returned by
+/// [`Toolkit::render_to_midi_bytes`].
+#[cfg(feature = "midly")]
+pub use midly;
+
 pub use error::{Error, Result};
 pub use options::{
     BreakMode, CondenseMode, FooterMode, HeaderMode, Options, OptionsBuilder, TextFont,

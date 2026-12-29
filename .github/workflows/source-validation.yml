@@ -155,6 +155,9 @@ jobs:
           cargo test --locked -p verovioxide --no-default-features --doc
           cargo test --locked -p verovioxide --no-default-features --features bundled-data --all-targets
           cargo test --locked -p verovioxide --no-default-features --features png --all-targets
+          if [[ "${{ inputs.rust }}" == "stable" && "${{ inputs.all-features }}" != "true" ]]; then
+            cargo test --locked -p verovioxide --features midly
+          fi
           cargo test --locked -p verovioxide-sys --no-default-features --all-targets
           cargo test --locked -p verovioxide-sys --no-default-features --features bundled,test-hooks --all-targets
 

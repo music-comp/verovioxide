@@ -69,6 +69,12 @@ fn validate_output_path(path: &Path) -> Result<()> {
     Ok(())
 }
 
+fn decode_midi(encoded: &str) -> Result<Vec<u8>> {
+    STANDARD
+        .decode(encoded)
+        .map_err(|e| Error::RenderError(format!("invalid native MIDI base64: {e}")))
+}
+
 fn write_output(path: &Path, output: &[u8]) -> Result<()> {
     if output.is_empty() {
         return Err(Error::RenderError("native output is empty".into()));
@@ -1950,6 +1956,36 @@ impl Toolkit {
         }
     }
 
+    /// Renders MIDI as owned binary data, independent of the Toolkit lifetime.
+    ///
+    /// This decodes the native base64 output without interpreting or rewriting
+    /// the MIDI file. Enable the `midly` feature to parse it with midly 0.5.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if no score is loaded, native rendering fails, or the
+    /// native base64 output cannot be decoded.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// # #[cfg(feature = "midly")]
+    /// # fn inspect(toolkit: &verovioxide::Toolkit) -> Result<(), Box<dyn std::error::Error>> {
+    /// use verovioxide::midly::{Smf, TrackEventKind};
+    /// let bytes = toolkit.render_to_midi_bytes()?;
+    /// let smf = Smf::parse(&bytes)?;
+    /// for event in smf.tracks.iter().flatten() {
+    ///     if let TrackEventKind::Midi { message, .. } = event.kind {
+    ///         println!("{message:?}");
+    ///     }
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn render_to_midi_bytes(&self) -> Result<Vec<u8>> {
+        decode_midi(&self.render_to_midi()?)
+    }
+
     /// Renders the loaded document to Plaine & Easie code.
     ///
     /// # Errors
@@ -2117,14 +2153,7 @@ impl Toolkit {
     /// - [`render_to_svg_file`](Self::render_to_svg_file) - Save SVG to file
     pub fn render_to_midi_file(&self, path: &Path) -> Result<()> {
         validate_output_path(path)?;
-        let encoded = self.render_to_midi()?;
-        let midi = STANDARD
-            .decode(encoded)
-            .map_err(|e| Error::RenderError(format!("invalid native MIDI base64: {e}")))?;
-        if !midi.starts_with(b"MThd") {
-            return Err(Error::RenderError("invalid native MIDI header".into()));
-        }
-        write_output(path, &midi)
+        write_output(path, &self.render_to_midi_bytes()?)
     }
 
     /// Renders the document to PAE and saves to a file.
@@ -3254,6 +3283,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_decode_midi_transport() {
+        assert!(decode_midi("!invalid base64!").is_err());
+        assert_eq!(decode_midi("aGVsbG8=").unwrap(), b"hello");
+        #[cfg(feature = "midly")]
+        assert!(midly::Smf::parse(&decode_midi("aGVsbG8=").unwrap()).is_err());
+    }
+
+    #[test]
     fn test_toolkit_without_resources() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
         assert!(!toolkit.version().is_empty());
@@ -3654,6 +3691,10 @@ mod tests {
     #[test]
     fn test_toolkit_render_to_midi_no_data() {
         let toolkit = Toolkit::without_resources().expect("Failed to create toolkit");
+        assert!(matches!(
+            toolkit.render_to_midi_bytes(),
+            Err(Error::RenderError(ref message)) if message == "no data loaded"
+        ));
         let result = toolkit.render_to_midi();
         assert!(result.is_err(), "render_to_midi should fail without data");
         let err = result.unwrap_err();

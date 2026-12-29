@@ -2146,8 +2146,12 @@ impl Toolkit {
     /// - [`get_mei`](Self::get_mei) - Get MEI as string
     pub fn save_file(&self, path: &Path, options: Option<&str>) -> Result<()> {
         validate_output_path(path)?;
-        let options = options.unwrap_or("{}");
-        CString::new(options)?;
+        self.write_mei(path, options.unwrap_or("{}"))
+    }
+
+    // Generic render routes accept native path bytes. Generate before opening
+    // the destination, while keeping the named method's path validation above.
+    pub(crate) fn write_mei(&self, path: &Path, options: &str) -> Result<()> {
         // Toolkit::SaveFile currently writes GetMEI(options).
         let mei = self.get_mei_with_options(options)?;
         write_output(path, mei.as_bytes())

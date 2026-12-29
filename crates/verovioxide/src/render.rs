@@ -500,7 +500,7 @@ impl RenderOutput for Mei {
 
 impl RenderSpec for Mei {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        toolkit.save_file(path, None)
+        toolkit.write_mei(path, "{}")
     }
 }
 
@@ -553,7 +553,7 @@ impl RenderOutput for MeiOptionsBuilder {
 
 impl RenderSpec for MeiOptionsBuilder {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        toolkit.save_file(path, Some(&self.to_json()))
+        toolkit.write_mei(path, &self.to_json())
     }
 }
 

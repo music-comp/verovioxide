@@ -1966,3 +1966,120 @@ fn test_caller_png_range_dimensions_and_files() {
         .unwrap();
     assert!(path.with_extension("").join("page-001.png").is_file());
 }
+
+#[cfg(unix)]
+#[test]
+#[serial]
+fn test_generic_mei_native_path_bytes() {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir
+        .path()
+        .join(OsString::from_vec(b"score-\xff.mei".to_vec()));
+    let control = std::fs::write(&path, b"control").map_err(|e| e.kind());
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit.load(SIMPLE_MEI).unwrap();
+    let routes: [(FileOutput, bool); 3] = [
+        (|t, p| t.render_to_as(p, Mei), true),
+        (
+            |t, p| t.render_to_as(p, Mei::with_options().page_based(true)),
+            false,
+        ),
+        (|t, p| t.render_to(p), true),
+    ];
+    for (write, score_based) in routes {
+        let result = write(&toolkit, &path);
+        match control {
+            Ok(()) => {
+                result.unwrap();
+                let xml = std::fs::read_to_string(&path).unwrap();
+                let doc = roxmltree::Document::parse(&xml).unwrap();
+                assert_eq!(
+                    doc.descendants().any(|n| n.has_tag_name("section")),
+                    score_based
+                );
+                assert_eq!(
+                    doc.descendants().any(|n| n.has_tag_name("pages")),
+                    !score_based
+                );
+            }
+            Err(kind) => {
+                assert!(matches!(result, Err(verovioxide::Error::IoError(e)) if e.kind() == kind))
+            }
+        }
+    }
+    assert!(matches!(
+        toolkit.save_file(&path, None),
+        Err(verovioxide::Error::RenderError(_))
+    ));
+    let nul = dir.path().join(OsString::from_vec(b"bad\0.mei".to_vec()));
+    assert!(matches!(
+        toolkit.save_file(&nul, None),
+        Err(verovioxide::Error::NullByteInString(_))
+    ));
+
+    let empty = Toolkit::new().unwrap();
+    let sentinel = dir.path().join("sentinel.mei");
+    std::fs::write(&sentinel, b"original").unwrap();
+    for (write, _) in routes {
+        assert!(write(&empty, &sentinel).is_err());
+        assert_eq!(std::fs::read(&sentinel).unwrap(), b"original");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+#[serial]
+fn test_generic_image_native_path_bytes() {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir
+        .path()
+        .join(OsString::from_vec(b"image-\xff.svg".to_vec()));
+    let control = std::fs::write(&path, b"control").map_err(|e| e.kind());
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit.load(SIMPLE_MEI).unwrap();
+    let result = toolkit.render_to_as(&path, Svg::page(1));
+    match control {
+        Ok(()) => {
+            result.unwrap();
+            assert!(std::fs::read_to_string(path).unwrap().contains("<svg"));
+        }
+        Err(kind) => {
+            assert!(matches!(result, Err(verovioxide::Error::IoError(e)) if e.kind() == kind))
+        }
+    }
+    #[cfg(feature = "png")]
+    {
+        let path = dir
+            .path()
+            .join(OsString::from_vec(b"image-\xff.png".to_vec()));
+        let control = std::fs::write(&path, b"control").map_err(|e| e.kind());
+        let result = toolkit.render_to_as(&path, verovioxide::Png::page(1).width(100));
+        match control {
+            Ok(()) => {
+                result.unwrap();
+                assert_eq!(
+                    image::load_from_memory(&std::fs::read(path).unwrap())
+                        .unwrap()
+                        .width(),
+                    100
+                );
+            }
+            Err(kind) => {
+                assert!(matches!(result, Err(verovioxide::Error::IoError(e)) if e.kind() == kind))
+            }
+        }
+    }
+    let empty = Toolkit::new().unwrap();
+    let path = dir.path().join("sentinel.mei");
+    std::fs::write(&path, b"original").unwrap();
+    assert!(matches!(
+        empty.save_file(&path, Some("{\0}")),
+        Err(verovioxide::Error::NullByteInString(_))
+    ));
+    assert_eq!(std::fs::read(path).unwrap(), b"original");
+}

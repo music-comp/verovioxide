@@ -35,9 +35,10 @@ counts decide quality.
 
 ## A concrete boundary to examine · MIDI
 
-Duncan wants established Rust MIDI tooling wherever we interpret a MIDI file.
-Optional public support is a proposal. The likely library is
-[midly](https://docs.rs/midly/0.5.3/midly/), also used by mt-rs and mdbook-fermata.
+Duncan named midir and asked whether midly better fits the existing work.
+See [MIDI responsibilities and the 6.5.0 file check](midi.md). Evaluate
+midly for tests and midir for optional live port output only if that capability
+is wanted. No playback feature or new production dependency is approved.
 
 * Trace Verovio's score-to-MIDI conversion separately from base64 transport,
   binary output, event interpretation, transformation policy and playback.
@@ -47,7 +48,7 @@ Optional public support is a proposal. The likely library is
   file route. Four bytes cannot establish a playable score. Evaluate exposing
   owned bytes and sharing one conversion across file, writer and CLI paths.
   Preserve ordinary native exports, timing queries and MIDI JSON by default.
-* Evaluate midly as a test dependency first. Parse real rendered bytes,
+* Evaluate midly with std and strict as a test dependency first. Parse real rendered bytes,
   assert expected pitches and note durations, account for velocity-zero note
   endings, and compare file and memory results. Include a truncated header
   as a negative control. Keep transport errors separate from invalid SMF data.

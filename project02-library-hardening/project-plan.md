@@ -65,8 +65,8 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
-| [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Both slices accepted; independent Arc01 composition pending |
-| 02 · Library remediation | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Planned late after diagnosis; no code repairs in Arc01 |
+| [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 build/ABI foundations and early R10/95% work open |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -119,7 +119,7 @@ complete remediation roadmap with governing CDC qualifications. CDC hands planni
 dispatch; CC returns proposed-done planning for independent review. License,
 API and native-policy recommendations remain unsettled pending their actual
 owner decisions; unaffected authorised work does not need another permission
-ritual. Sofie retains independent Arc01 composition.
+ritual. Sofie accepted independent Arc01 composition at `adaeed6`; Arc02 S1 is now open.
 
 - 2026-12-28 · v1.0 · Opened Project 02 from clean implementation/planning
   intake and Duncan's explicit Autonomous Mode project authorisation. Separate
@@ -135,3 +135,8 @@ ritual. Sofie retains independent Arc01 composition.
   prerequisites, moves meaningful coverage tests into S1 and requires full R11
   selected-byte delivery. Ordinary numeric bounds use documented 256 MiB per
   RGBA pixmap; unrelated native/API/licensing choices remain pending.
+
+- 2026-12-28 · v1.3 · Sofie accepted Arc01 composition at `adaeed6`. Opened
+  Arc02 S1 with build/MSRV/C-char fixes and meaningful early R10 tests to meet
+  the existing >=95% included line floor. Independent later repairs follow
+  actual prerequisites; no new approval gate or policy approval is inferred.

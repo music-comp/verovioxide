@@ -4,7 +4,8 @@ Sol, CDC. Scope: the accepted full audit and complete repair roadmap, original
 CC commits `90194c2` and `5661ecf`, plus actual independent reviews on unchanged
 source/native. Intended result: responsible, executable fixes grounded in real
 failures. That planning capability is delivered; independent arc composition
-is pending. Neither child record claims working release software.
+was accepted by Sofie at `adaeed6`, with the real dependency/quality/resource
+qualifications retained. Neither child record claims working release software.
 
 Across both slices, a stable root map plus primary-source and independent public
 witnesses provided useful continuity. R09's initial synthesis omission was caught

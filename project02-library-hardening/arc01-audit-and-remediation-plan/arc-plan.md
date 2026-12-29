@@ -1,6 +1,6 @@
 # Arc01 · accepted diagnosis and a complete remediation roadmap
 
-Status: composition review pending. Plan v1.2, 2026-12-28. This arc is **diagnosis and planning
+Status: closed. Plan v1.3, 2026-12-28. This arc is **diagnosis and planning
 only**. It establishes what is wrong, what is useful and what remains unknown,
 then turns independently accepted findings into a complete actionable plan.
 Implementation repairs belong to Arc02 on `hardening/0.4.0`.
@@ -56,3 +56,8 @@ CRC gate is added. Duncan's existing project/publication boundaries continue.
   R10/95%, full R11 and 256 MiB PNG qualifications. Both child closes and arc
   retrospective assembled; Sofie independently reviews composition before Arc02
   issue. No source repair or policy approval inferred.
+
+- 2026-12-28 · v1.3 · Sofie independently accepted all four composition rows
+  on `adaeed6` after checking source-to-plan traces, both child ledgers/reviews,
+  retrospectives and governing qualifications. Arc02 begins; native/API/legal
+  choices and release pause remain explicit.

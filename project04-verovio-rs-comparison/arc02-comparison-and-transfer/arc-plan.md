@@ -23,3 +23,7 @@ limitations. Preserve named evidence and decisions in planning.
 2026-12-29 · v1.2 · Arc01 Slice01 accepted; combine the two existing deliverables
 in one executable comparison/transfer slice. Native execution remains excluded;
 P02-P07/S14 and higher-scale composition/Operator gates preserved.
+
+2026-12-29 · v1.3 · Slice01 proposes the [comparison and transfer](slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
+Duncan’s synthesis exclusion is recorded in P02/P05. Independent slice and
+higher-scale composition remain pending.

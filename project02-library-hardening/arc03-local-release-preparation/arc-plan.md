@@ -65,3 +65,7 @@ trigger/upload, actual registry/GitHub publication or release mutation. Duncan's
 separate external action decision remains required. CDC assembles and records
 retrospective; Sofie independently verifies arc/project composition. Child
 acceptance or a green percentage cannot substitute for those gates.
+
+2026-12-29 · v1.1 · [T04/T05](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces
+the existing final-candidate gates. Repeat producer and consumer verification
+after S12/S14 and P05 integration. No asset, version or publication action.

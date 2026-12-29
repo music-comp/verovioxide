@@ -774,3 +774,14 @@ For 6.5, the following are particularly important source traces.
   and S12. Preserve unstaged native gitlink. Merge accepted library before
   Project05 CLI; Arc03 waits for all projects/blockers and four crates locally.
   Native6.5.0 badge consistency belongs to P02; CLI/examples/install/Make to P05.
+
+## Current transfer and scope · 2026-12-29
+
+[comparison T01–T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces S12
+native safety, resource and option contracts and S14 optional MIDI
+interpretation. All 25 original roots and P02-D01 remain tracked. The accepted
+native support pin is 86695068, while Rust still uses stock 7b6b58d.
+Duncan explicitly excludes synthesis output from Verovioxide and vvoxide.
+Native MIDI export and event interpretation remain supported. Live MIDI ports
+are a separate unapproved capability. Typed playback/metadata and PDF require
+a concrete future decision. Existing longer-term Toolkit parity remains staged.

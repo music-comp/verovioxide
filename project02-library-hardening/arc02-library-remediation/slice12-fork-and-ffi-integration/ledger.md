@@ -10,3 +10,7 @@
 | P02-A02-S12-06 | Matching new local prebuilt/source contracts work and reject stale ABI | Export/consume per-bundle trusted core/source/header/target/recipe; raw-only and CXX outside consumers, stock/mixed-header negatives, fallback and rebuild/reuse | serious | B02/B03/B09 | open | | No remote asset assumption or byte reproducibility claim |
 | P02-A02-S12-07 | Current integration passes practical quality/MSRV/package gates | Make format/lint/test/coverage >=95% included lines, locked/fresh 1.85, supported features/packages, affected target links and real local consumers | serious | B06/B07/B08/R10 | open | | Sys/native and unavailable runtimes explicitly excluded |
 | P02-A02-S12-08 | Documents, root reconciliation and review handoff reflect actual guarantees | Update safety/migration/freshness/producer notices/CI recipes, 25+1 root walk, exact pins/trailers and preserved evidence/limits | correctness-grade | B10; framework | open | | Arc02/Arc03 and external actions remain separate |
+
+Transfer evidence · [T01/T03/T04/T05](../../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
+Existing rows 01–08 remain open. T01 reinforces rows 01–05, T03 rows 04/05,
+T04 rows 06–08 and T05 rows 05/07/08. No implementation acceptance is implied.

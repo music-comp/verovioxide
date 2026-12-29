@@ -39,3 +39,9 @@ public issues, PRs, releases or registry writes under this plan.
 
 2026-12-29 · v1.0 · Duncan requested a new CLI crate, Make-installed binary,
 workflow-oriented commands and migration of every runnable example.
+
+2026-12-29 · v1.1 · [P04 T02/T03/T05/T07](../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
+reinforces safe API orchestration, native MIDI conversion and actual example
+checks. Duncan excludes synthesis output from vvoxide and Verovioxide.
+Live MIDI ports are a separate unapproved capability. P05 still waits for
+reviewed library integration into release/0.4.x.

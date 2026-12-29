@@ -97,3 +97,13 @@ artifacts. Keep library-only no-default-feature coverage independent of the
 CLI's normal defaults. Include a second example for a multi-page real score,
 `examples/Goldberg-Variationen-1-and-2.musicxml`. Verify every path at the
 actual release pin before printing the instructions.
+
+## Scope and transfer
+
+[P04 T02/T03/T05/T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces native byte export, checked
+writes, supported native JSON with explicit option precedence, and runnable
+examples. Duncan excludes synthesis output from vvoxide and Verovioxide.
+Live MIDI ports and real-time scheduling are separate, unapproved work.
+Conversion and bundles must work with midly disabled. MIDI interpretation,
+when used, goes directly through the optional midly APIs. No audio rendering
+or playback device command is planned.

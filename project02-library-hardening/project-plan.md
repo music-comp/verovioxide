@@ -421,3 +421,10 @@ ready; the holds above apply to their named work, not every unrelated fix.
   Project05 CLI merge, finally P02 Arc03 four-crate preparation. Convention:
   `release/<Major>.<Minor>.x`, worktree .worktrees/release-0.4.x. No main or
   remote action is authorized.
+
+- 2026-12-29 · v1.4 · [P04 transfer T01–T07](../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
+  reinforces S12/S14 and Arc03; no new blanket capability requirement.
+  Duncan excludes synthesis output from Verovioxide and vvoxide. Native MIDI
+  export and optional midly interpretation remain in scope. P04 comparison
+  review/composition and the resumption handoff remain pending. Preserve the
+  25 roots plus P02-D01, native/FFI limits, Paul’s credit and 6.5 badge TODO.

@@ -59,3 +59,13 @@ trampling the unstaged native gitlink. Issued prompts are preserved; CDC
 supplies current source/dependency instructions on actual resumption. Accepted
 library merges before Project05 CLI; Arc03 waits for all projects/four crates.
 No execution is activated by this status record.
+
+## Project04 transfer · proposed planning update
+
+[Comparison T01/T03/T04/T05](../../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces the existing
+S12 scope. Integrate 86695068 with matching source, headers, bridge/raw and
+prebuilt provenance. Retain default/repeat/reload/fraction timing checks,
+host stderr/locale and exception limits. Reconcile Project03 CI without
+overwriting the unstaged native checkout. No new policy editor, geometry or
+synthesis API. S12 remains paused pending independent P04 composition and
+explicit resumption handoff; the issued prompt is unchanged.

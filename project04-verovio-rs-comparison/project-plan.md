@@ -49,3 +49,8 @@ Arc02 and implementation remain paused.
 2026-12-29 · v1.3 · Arc01 Slice01 correction02 accepted at bounded source/data
 scope with two rejected checks unretried. Closure assembled; prepare one combined
 Arc02 comparison/plan-transfer slice, preserving existing policy and independent gates.
+
+2026-12-29 · v1.4 · [Arc02 proposal](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
+maps the accepted audit into existing P02/P05 plans. Duncan excludes synthesis
+output from the library and CLI. Independent review and composition precede
+the S12 resumption handoff.

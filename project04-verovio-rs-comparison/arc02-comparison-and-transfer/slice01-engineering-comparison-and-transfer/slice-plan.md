@@ -44,3 +44,10 @@ Duncan retains project acceptance and material product decisions.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt.md | none | Accepted audit needs engineering verdict plus actual affordable transfer, not another audit | Issued after Arc 01 composition at ee1a973 |
+
+## Proposed status · 2026-12-29
+
+[Comparison and transfer](artifacts/comparison-and-transfer.md) and
+[close](closing-report.md) propose all six rows for independent review.
+Duncan excludes synthesis output from both products. Native MIDI export and
+optional Rust-side interpretation remain in scope. No implementation resumes.

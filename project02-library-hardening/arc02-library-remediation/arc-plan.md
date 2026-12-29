@@ -270,3 +270,9 @@ quality/consumer/profile checks and independent composition remain obligations.
 Add the6.5.0 support badge consistency TODO to affected shipped docs. After
 independent Arc02 acceptance, merge reviewed library into release/0.4.x before
 Project05 feature/vvoxide-cli. Final four-crate release belongs to gated Arc03.
+
+2026-12-29 · Project04 transfer proposed. [comparison T01–T07](../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md)
+reinforces S12 and approved S14; native export stays default and synthesis
+output is excluded. No child or arc acceptance is inferred. Resume only after
+the independent P04 review/composition handoff, then reconcile CI and preserve
+the detached native gitlink. Library integration precedes P05.

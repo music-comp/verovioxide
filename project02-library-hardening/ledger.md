@@ -56,3 +56,8 @@ S11 proposed on 2026-12-29. The support-only capture hook and its native
 default/opt-out/failure checks are recorded in [the S11 close](arc02-library-remediation/slice11-safe-host-capture-hook/closing-report.md).
 CDC review, authorized support push and S12 safe adapter integration remain
 pending. Arc02 composition and release preparation remain open.
+
+Project04 transfer · [comparison T01–T07](../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md).
+T01/T03/T05 reinforce P02-P02/P03, T04 P02-P04/P05, T02 P02-P07.
+No project row is closed by this planning update. P02-P06 publication hold
+remains unchanged.

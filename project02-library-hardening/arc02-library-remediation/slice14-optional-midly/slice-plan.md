@@ -47,3 +47,12 @@ Luna proposes evidence on the implementation branch and in this slice.
 Sol independently verifies the slice. Sofie checks composition including
 the packaged feature and CI before library integration. Retain all project
 commit attribution, source isolation, release and publication boundaries.
+
+## Project04 transfer
+
+[T02](../../../project04-verovio-rs-comparison/arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) reinforces the approved P02-P07 scope.
+Keep native MIDI export, JSON and timing available without midly. Parse only
+for Rust interpretation with the optional dependency. Duncan excludes
+synthesis output from the library and CLI. Live MIDI ports are a separate
+unapproved capability. No second codec or editor is planned. S14 remains
+pending after S12.

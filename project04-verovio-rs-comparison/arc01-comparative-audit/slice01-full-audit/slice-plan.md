@@ -93,3 +93,7 @@ The full [audit index](artifacts/workbench/2026.12.29-audit-index.md), maps,
 reports, verification receipts and synthesis are ready for Sol's independent
 review. The eight ledger rows are proposed. No Arc02 work or implementation
 is activated.
+
+## Correction02 status
+
+[Correction02](cc-prompt-iteration02.md) is proposed complete for independent review. All eight rows remain subject to CDC acceptance. See the [closing report](closing-report.md).

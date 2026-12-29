@@ -1,13 +1,20 @@
 # Functional witness source
 
-These standalone programs use synthetic scores and MIDI bytes. Copy this directory into isolated scratch as `witness/`, with the pinned candidate checkout as `../candidate/` and its native submodule initialized. The manifest deliberately points to that relative path. Run from a scratch directory because the main program writes two PDF files to its working directory.
+These programs use synthetic scores and MIDI. Copy this directory into isolated
+scratch as `witness/`, with the pinned candidate checkout as `../candidate/`
+and its native submodule initialized. Run from the witness directory.
 
 ```sh
-cargo run --locked --bin verovio-audit-witness
 cargo run --locked --bin extra
+cargo run --locked --bin timing
 cargo run --locked --bin layout
-# Optional isolated process, expected to abort on the pinned version
-cargo run --locked --bin unloaded
 ```
 
-The lock records the witness resolution. The candidate and fallback lock snapshots in the parent directory document separate workspace resolutions. The programs print observations, and the layout control asserts differing dimensions. The separate `unloaded` binary exercises an ordinary unloaded query and aborts on the pinned native assertion. Run it only as an isolated child. No hardware playback or sanitizer behavior was tested.
+[Correction MIDI output](correction-midi.txt) and
+[correction timing output](correction-timing.txt) are actual selected output
+from the corrected sources. The original broad main source and output are
+preserved at planning 021d0d7 and in [CDC output](../cdc-continuation01/main.log).
+The current reduced main source was not rerun. The unloaded binary aborts on
+the pinned native assertion and was previously run only as an isolated child.
+No live audio, sanitizer or standalone native timing test was run. See the
+[verification receipt](../2026.12.29-verification.md) for limits.

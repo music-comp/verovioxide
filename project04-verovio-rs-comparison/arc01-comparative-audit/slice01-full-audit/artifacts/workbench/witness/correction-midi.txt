@@ -1,0 +1,6 @@
+format1_note=Some((5, 60, 100)) program=Some((0, 40)) expected_program_channel=5
+meta_tail=[(480, "end"), (480, "at"), (960, "after")] expected=[(480,at),(960,after),(960,end)]
+solo velocities track1=Some(100) track2=Some(0) track32=Some(100) track33=Some(100)
+first_lifespan=Some((0.0, 100.0))
+thread 'main' (38424644) panicked at /private/tmp/verovio-rs-audit.gdKHBU/candidate/crates/verovio/src/midi.rs:166:19:
+oversized_octave_panicked=true

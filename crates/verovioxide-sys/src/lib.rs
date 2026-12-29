@@ -1152,5 +1152,10 @@ unsafe extern "C" {
     /// # Safety
     /// The handle must be valid. Dispose of it after this test-only fault.
     #[doc(hidden)]
-    pub fn verovioxide_raw_test_exception(toolkit: *mut c_void, kind: c_int) -> bool;
+    #[cfg(feature = "test-hooks")]
+    pub fn verovioxide_raw_test_exception(
+        toolkit: *mut c_void,
+        kind: c_int,
+        category: c_int,
+    ) -> bool;
 }

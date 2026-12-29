@@ -24,7 +24,9 @@ class Native {
 public:
     Native(bool with_resources, ::rust::Slice<const uint8_t> path);
     ~Native();
+#ifdef VEROVIOXIDE_TEST_HOOKS
     bool test_host_policy(::rust::Slice<const uint8_t> data);
+#endif
     bool load_file(::rust::Slice<const uint8_t> a0);
     bool load_data(::rust::Slice<const uint8_t> a0);
     bool load_zip_data_base64(::rust::Slice<const uint8_t> a0);
@@ -89,5 +91,8 @@ void set_log_level(int32_t);
 void set_log_buffer(bool);
 void set_default_resource_path(::rust::Slice<const uint8_t>);
 ::rust::Vec<uint8_t> default_resource_path();
+#ifdef VEROVIOXIDE_TEST_HOOKS
 void test_exception(int32_t);
+bool test_host_policy(Native &, ::rust::Slice<const uint8_t>);
+#endif
 } // namespace verovioxide_bridge

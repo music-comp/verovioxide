@@ -80,7 +80,7 @@ jobs:
             printf '%s\n' "${CFLAGS-}" "${CXXFLAGS-}" "${CPPFLAGS-}" "${MACOSX_DEPLOYMENT_TARGET-}" "${RUSTFLAGS-}" "${CARGO_ENCODED_RUSTFLAGS-}" "${CARGO_BUILD_TARGET-}"
           } | shasum -a 256 | awk '{print $1}')
           rust=$(rustc -vV | shasum -a 256 | awk '{print $1}')
-          recipe=$({ printf '%s\n' "$pin"; shasum -a 256 Cargo.toml Cargo.lock crates/*/Cargo.toml crates/verovioxide-sys/{build.rs,build_support.rs,compat.cpp,entry.h,bridge.cpp,bridge.h,src/lib.rs,src/bindings.rs,src/bridge.rs} .github/workflows/source-validation.yml; } | shasum -a 256 | awk '{print $1}')
+          recipe=$({ printf '%s\n' "$pin"; shasum -a 256 Cargo.toml Cargo.lock crates/*/Cargo.toml crates/verovioxide-sys/{build.rs,build_support.rs,compat.cpp,entry.h,raw_entry.h,test_hooks.cpp,bridge.cpp,bridge.h,src/lib.rs,src/bindings.rs,src/bridge.rs,src/bridge/test_ffi.rs} .github/workflows/source-validation.yml; } | shasum -a 256 | awk '{print $1}')
           {
             echo "compiler=$compiler"
             echo "recipe=$recipe"
@@ -156,7 +156,7 @@ jobs:
           cargo test --locked -p verovioxide --no-default-features --features bundled-data --all-targets
           cargo test --locked -p verovioxide --no-default-features --features png --all-targets
           cargo test --locked -p verovioxide-sys --no-default-features --all-targets
-          cargo test --locked -p verovioxide-sys --no-default-features --features bundled --all-targets
+          cargo test --locked -p verovioxide-sys --no-default-features --features bundled,test-hooks --all-targets
 
       - name: Render with explicit resources
         if: inputs.quality

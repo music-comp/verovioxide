@@ -14,6 +14,8 @@ build = "build.rs"
 
 [features]
 default = ["bundled"]
+# Internal test witnesses, enabled by the safe crate's dev dependency.
+test-hooks = []
 # Compile Verovio C++ library from source (slower first build, but works everywhere)
 bundled = []
 # Internal typed transport for the safe crate.

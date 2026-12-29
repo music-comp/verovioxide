@@ -5353,9 +5353,10 @@ mod direct_tests {
             let toolkit = crate::test_support::toolkit().unwrap();
             let result = toolkit
                 .with_native(|mut native| unsafe {
-                    native
-                        .as_mut()
-                        .test_host_policy(include_bytes!("../tests/fixtures/mei/query-ids.mei"))
+                    verovioxide_sys::bridge::test_ffi::ffi::test_host_policy(
+                        native.as_mut(),
+                        include_bytes!("../tests/fixtures/mei/query-ids.mei"),
+                    )
                 })
                 .unwrap();
             assert!(result);
@@ -5395,7 +5396,9 @@ mod direct_tests {
         for kind in 0..=2 {
             let toolkit = Toolkit::without_resources().unwrap();
             let error = toolkit
-                .with_native(|_| unsafe { verovioxide_sys::bridge::ffi::test_exception(kind) })
+                .with_native(|_| unsafe {
+                    verovioxide_sys::bridge::test_ffi::ffi::test_exception(kind)
+                })
                 .unwrap_err();
             assert!(matches!(error, Error::NativeError(_)));
             let first = toolkit.take_native_error().unwrap();

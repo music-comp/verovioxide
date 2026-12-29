@@ -469,6 +469,7 @@ fn portable_identity(
         "build_support.rs",
         "compat.cpp",
         "entry.h",
+        "raw_entry.h",
         "src/lib.rs",
         "src/bindings.rs",
     ] {
@@ -516,9 +517,17 @@ fn compile_bridge(
             target_env,
             deployment,
             true,
-            cxx_build::bridge("src/bridge.rs"),
+            if cfg!(feature = "test-hooks") {
+                cxx_build::bridges(["src/bridge.rs", "src/bridge/test_ffi.rs"])
+            } else {
+                cxx_build::bridge("src/bridge.rs")
+            },
         );
         bridge.include(&manifest).file(manifest.join("bridge.cpp"));
+        if cfg!(feature = "test-hooks") {
+            bridge.define("VEROVIOXIDE_TEST_HOOKS", None);
+            println!("cargo:rerun-if-changed=src/bridge/test_ffi.rs");
+        }
         if target_env != "msvc" {
             bridge
                 .flag("-Wno-unused-parameter")
@@ -754,15 +763,34 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     )
 }
 
+fn compile_test_hooks() {
+    #[cfg(feature = "test-hooks")]
+    {
+        println!("cargo:rerun-if-changed=test_hooks.cpp");
+        cc::Build::new()
+            .cpp(true)
+            .std("c++20")
+            .file("test_hooks.cpp")
+            .compile("verovioxide_test_hooks");
+    }
+}
+
 fn main() {
     track_compiler_environment();
+    compile_test_hooks();
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=build_support.rs");
     println!("cargo:rerun-if-env-changed=VEROVIO_SOURCE_DIR");
     println!("cargo:rerun-if-env-changed=VEROVIOXIDE_PREBUILT_MANIFEST");
     println!("cargo:rerun-if-env-changed=VEROVIOXIDE_HEADER_DIR");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
-    for path in ["compat.cpp", "entry.h", "src/lib.rs", "src/bindings.rs"] {
+    for path in [
+        "compat.cpp",
+        "entry.h",
+        "raw_entry.h",
+        "src/lib.rs",
+        "src/bindings.rs",
+    ] {
         println!("cargo:rerun-if-changed={path}");
     }
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));

@@ -1,10 +1,8 @@
 // Binding-owned C exports. The upstream C exports remain unchanged.
-#include "entry.h"
+#include "raw_entry.h"
 #include "c_wrapper.h"
 #include <exception>
 #include <iostream>
-#include <sstream>
-#include <new>
 #include <cstring>
 
 namespace verovioxide_binding {
@@ -12,33 +10,12 @@ std::recursive_mutex &mutex() { static std::recursive_mutex value; return value;
 bool &active() { static thread_local bool value = false; return value; }
 static thread_local char pending[256] = {};
 static thread_local char taken[256] = {};
-static void record(const char *message) noexcept {
+void record(const char *message) noexcept {
     if (pending[0]) return;
     size_t i = 0;
     if (message) for (; i + 1 < sizeof(pending) && message[i]; ++i) pending[i] = message[i];
     if (!i) pending[i++] = '?';
     pending[i] = 0;
-}
-template<class T, class F> T call(F &&fn, void *toolkit = nullptr) noexcept {
-    try {
-        Entry entry;
-        auto *original = std::cerr.rdbuf();
-        try { return fn(); }
-        catch (const std::exception &e) { record(e.what()); }
-        catch (...) { record("unknown C++ exception"); }
-        if (toolkit) {
-            // A failed raw call poisons its handle. Restore the original
-            // stream before the caller disposes of the toolkit-owned buffer.
-            if (std::cerr.rdbuf() != original) {
-                try { std::cerr.rdbuf(original); } catch (...) {}
-            }
-        }
-    } catch (const std::exception &e) { record(e.what()); }
-      catch (...) { record("unknown C++ exception"); }
-    return T{};
-}
-template<class F> void call_void(F &&fn, void *toolkit = nullptr) noexcept {
-    call<int>([&] { fn(); return 0; }, toolkit);
 }
 }
 extern "C" const char *verovioxide_raw_error(void) noexcept {
@@ -346,16 +323,4 @@ extern "C" const char * verovioxide_guarded_vrvToolkit_validatePAEFile(void *tkP
 
 extern "C" const char * verovioxide_guarded_vrvToolkit_editInfo(void *tkPtr) noexcept {
     return verovioxide_binding::call<const char *>([&] { return vrvToolkit_editResponse(tkPtr); }, tkPtr);
-}
-
-// Fault injection for the raw boundary's return categories and capture cleanup.
-// This function is unsafe on the Rust side and intended only for tests.
-extern "C" bool verovioxide_raw_test_exception(void *toolkit, int kind) noexcept {
-    return verovioxide_binding::call<bool>([&]() -> bool {
-        std::stringbuf temporary;
-        std::cerr.rdbuf(&temporary);
-        if (kind == 0) throw std::runtime_error("injected standard exception");
-        if (kind == 1) throw 42;
-        throw std::bad_alloc();
-    }, toolkit);
 }

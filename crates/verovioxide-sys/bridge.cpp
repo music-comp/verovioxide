@@ -32,9 +32,10 @@ using verovioxide_binding::Entry;
 Native::Native(bool resources, ::rust::Slice<const uint8_t> path)
     : impl(nullptr) {
     Entry entry;
-    impl = std::make_unique<Impl>();
-    if (resources && !impl->toolkit.SetResourcePath(str(path)))
+    auto candidate = std::make_unique<Impl>();
+    if (resources && !candidate->toolkit.SetResourcePath(str(path)))
         throw std::runtime_error("could not initialize mandatory font resources");
+    impl = std::move(candidate);
 }
 Native::~Native() {
     Entry entry(true);
@@ -47,6 +48,7 @@ void set_log_level(int32_t level) { Entry entry; vrv::EnableLog(level); }
 void set_log_buffer(bool enabled) { Entry entry; vrv::EnableLogToBuffer(enabled); }
 void set_default_resource_path(::rust::Slice<const uint8_t> path) { Entry entry; vrv::SetDefaultResourcePath(str(path)); }
 ::rust::Vec<uint8_t> default_resource_path() { Entry entry; return bytes(vrv::Resources::GetDefaultPath()); }
+#ifdef VEROVIOXIDE_TEST_HOOKS
 // First-party exception injection for boundary tests.
 void test_exception(int32_t kind) { Entry entry;
     switch (kind) {
@@ -89,6 +91,11 @@ bool Native::test_host_policy(::rust::Slice<const uint8_t> data) {
     }
     return ok && std::cerr.rdbuf() == &second && std::locale() == custom;
 }
+bool test_host_policy(Native &native, ::rust::Slice<const uint8_t> data) {
+    return native.test_host_policy(data);
+}
+
+#endif
 bool Native::load_file(::rust::Slice<const uint8_t> value) { Entry entry; return impl->toolkit.LoadFile(str(value)); }
 bool Native::load_data(::rust::Slice<const uint8_t> value) { Entry entry; return impl->toolkit.LoadData(str(value)); }
 bool Native::load_zip_data_base64(::rust::Slice<const uint8_t> value) { Entry entry; return impl->toolkit.LoadZipDataBase64(str(value)); }

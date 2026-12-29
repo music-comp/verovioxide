@@ -108,25 +108,28 @@ fn test_raw_output_failures() {
     }
 }
 
+#[cfg(feature = "test-hooks")]
 #[test]
 fn test_raw_exception_diagnostics() {
-    for kind in 0..3 {
-        // SAFETY: Each injected fault uses a fresh live handle, then destroys it.
-        unsafe {
-            verovioxide_raw_clear_error();
-            let tk = vrvToolkit_constructorNoResource();
-            assert!(!tk.is_null());
-            assert!(!verovioxide_raw_test_exception(tk, kind));
-            let first = verovioxide_raw_error();
-            assert!(!first.is_null());
-            let message = std::ffi::CStr::from_ptr(first).to_owned();
-            assert!(!verovioxide_raw_test_exception(tk, (kind + 1) % 3));
-            assert_eq!(
-                std::ffi::CStr::from_ptr(verovioxide_raw_take_error()),
-                message.as_c_str()
-            );
-            assert!(verovioxide_raw_error().is_null());
-            vrvToolkit_destructor(tk);
+    for category in 0..5 {
+        for kind in 0..3 {
+            // SAFETY: Each injected fault uses a fresh live handle, then destroys it.
+            unsafe {
+                verovioxide_raw_clear_error();
+                let tk = vrvToolkit_constructorNoResource();
+                assert!(!tk.is_null());
+                assert!(verovioxide_raw_test_exception(tk, kind, category));
+                let first = verovioxide_raw_error();
+                assert!(!first.is_null());
+                let message = std::ffi::CStr::from_ptr(first).to_owned();
+                assert!(verovioxide_raw_test_exception(tk, (kind + 1) % 3, category));
+                assert_eq!(
+                    std::ffi::CStr::from_ptr(verovioxide_raw_take_error()),
+                    message.as_c_str()
+                );
+                assert!(verovioxide_raw_error().is_null());
+                vrvToolkit_destructor(tk);
+            }
         }
     }
 }

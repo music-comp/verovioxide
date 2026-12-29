@@ -2238,11 +2238,39 @@ fn test_midi_bytes_interpret_score_after_toolkit_drop() {
         .collect();
     assert_eq!(attacks, expected_attacks);
     assert_eq!(releases, expected_releases);
-    // An equally long, rhythmically identical score with a wrong pitch
-    // must fail the same content comparison.
-    let mut wrong_pitches = expected_attacks.clone();
-    wrong_pitches[12].1 = 64;
-    assert_ne!(attacks, wrong_pitches);
+    // Render an equally long score with one changed pitch. The same
+    // expected attack sequence must reject it on content.
+    let wrong_score = SIMPLE_MEI.replacen(
+        r#"<note pname="f" oct="4" dur="4"/>"#,
+        r#"<note pname="e" oct="4" dur="4"/>"#,
+        1,
+    );
+    assert_ne!(wrong_score, SIMPLE_MEI);
+    let wrong_bytes = {
+        let mut toolkit = support::toolkit().unwrap();
+        toolkit.load(wrong_score.as_str()).unwrap();
+        toolkit.render_to_midi_bytes().unwrap()
+    };
+    let wrong_smf = Smf::parse(&wrong_bytes).unwrap();
+    let mut wrong_attacks = Vec::new();
+    for track in &wrong_smf.tracks {
+        let mut ticks = 0u32;
+        for event in track {
+            ticks += event.delta.as_int();
+            if let TrackEventKind::Midi {
+                message: MidiMessage::NoteOn { key, vel },
+                ..
+            } = event.kind
+            {
+                if vel.as_int() > 0 {
+                    wrong_attacks.push((ticks, key.as_int()));
+                }
+            }
+        }
+    }
+    assert_eq!(wrong_attacks.len(), expected_attacks.len());
+    assert_eq!(wrong_attacks[3], (360, 64));
+    assert_ne!(wrong_attacks, expected_attacks);
 }
 
 #[cfg(feature = "midly")]

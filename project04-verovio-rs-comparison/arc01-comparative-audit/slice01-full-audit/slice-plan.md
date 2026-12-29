@@ -2,8 +2,8 @@
 
 **Audit resumed.** Duncan accepted Project 03 on 2026-12-29 at bdb2176.
 [Continuation](cc-prompt-iteration01.md) · [Resume record](artifacts/resume.md).
-The original historical P02/S13 prompt is preserved unchanged; all eight current
-P04 rows remain open. P02 and later work stay paused.
+The original historical P02/S13 prompt is preserved unchanged. All eight
+P04 rows are proposed for independent review. P02 and later work stay paused.
 
 Duncan requested a full comparative audit of ro-ag/verovio-rs while S12 and
 all Verovioxide integration/build work remain paused. Deliver a complete,
@@ -82,3 +82,10 @@ trailers. Independent verification/retrospective follow proposed closure.
 This status records authority/checkpoint, not an audit result or scope reduction.
 Source remains immutable eaa3c251/native 8d42439; full audit-v2 diagnosis precedes
 Arc02 comparison/transfer. No timing programme or source/implementation change.
+
+## Proposed close · 2026-12-29
+
+The full [audit index](artifacts/workbench/2026.12.29-audit-index.md), maps,
+reports, verification receipts and synthesis are ready for Sol's independent
+review. The eight ledger rows are proposed. No Arc02 work or implementation
+is activated.

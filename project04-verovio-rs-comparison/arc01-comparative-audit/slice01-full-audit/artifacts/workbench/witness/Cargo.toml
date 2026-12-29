@@ -1,0 +1,7 @@
+[package]
+name = "verovio-audit-witness"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+verovio = { path = "../candidate/crates/verovio", features = ["png", "pdf", "audio"] }
+midly = "0.5"

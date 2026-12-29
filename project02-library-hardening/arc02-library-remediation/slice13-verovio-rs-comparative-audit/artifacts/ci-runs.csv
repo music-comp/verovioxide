@@ -1,0 +1,24 @@
+run,start_utc,head,event,total_seconds,test (linux-x86_64),test (linux-arm64),test (macos-latest),test (windows-latest),"sanitize (ASan + UBSan, nix-shell)",msrv (1.85),docs (docs.rs config),CI Success
+https://github.com/ro-ag/verovio-rs/actions/runs/33960593670,2026-09-05T10:24:56Z,da1eb88159a5648ea0012c2fb17f521accefbce4,pull_request,1144,739,749,828,1134,1053,683,550,4
+https://github.com/ro-ag/verovio-rs/actions/runs/33247692556,2026-08-29T10:22:57Z,e9f50c1ac35a886c9caab5af421c7590c207a1fa,pull_request,1010,149,140,260,311,1002,142,138,3
+https://github.com/ro-ag/verovio-rs/actions/runs/32806975225,2026-08-25T03:55:20Z,2b986bc832b25bbc710b4290b3c585cb2185b2f1,pull_request,1051,717,718,651,1043,963,651,751,3
+https://github.com/ro-ag/verovio-rs/actions/runs/32806687535,2026-08-25T03:50:42Z,eaa3c2512c44b323441edf86882cb99073eec3f1,push,1102,761,762,889,1095,1025,590,739,2
+https://github.com/ro-ag/verovio-rs/actions/runs/32790824809,2026-08-24T23:46:23Z,6171c27a2248fd2f6add4867c788a75593309dfa,pull_request,716,61,94,108,290,118,707,72,4
+https://github.com/ro-ag/verovio-rs/actions/runs/30154380710,2026-07-25T10:23:27Z,5707534a18ab4dd333f6f8fe021e5fd8b842cea4,pull_request,1035,159,170,776,338,1028,164,704,3
+https://github.com/ro-ag/verovio-rs/actions/runs/30154370667,2026-07-25T10:23:07Z,21f259c40eeb87ee6ffe3cf5181859ce47c10b90,pull_request,993,161,167,545,367,987,155,674,2
+https://github.com/ro-ag/verovio-rs/actions/runs/29640755954,2026-07-18T10:23:10Z,d2c5de6e4ec8e194d04c566206485aed82bf5165,pull_request,1079,171,186,584,403,1071,150,158,2
+https://github.com/ro-ag/verovio-rs/actions/runs/29149267197,2026-07-11T10:23:26Z,8463ef8487f9791ce64ac6d603ccfbfcfe2bd345,pull_request,1043,166,183,925,334,1033,140,158,4
+https://github.com/ro-ag/verovio-rs/actions/runs/29149261575,2026-07-11T10:23:13Z,b355ac3759f0176b19088cb708bdc057770838e4,pull_request,1027,158,177,614,355,1003,159,154,2
+https://github.com/ro-ag/verovio-rs/actions/runs/28912239703,2026-07-08T02:05:53Z,1abe5b225756007d458120a11e86a9f83dfbbd54,pull_request,342,177,237,291,334,216,136,183,2
+https://github.com/ro-ag/verovio-rs/actions/runs/28912130859,2026-07-08T02:03:16Z,d9151a96f022bbd61d1ce2b865ce147b2a8191a2,push,1174,142,183,254,1165,910,146,142,3
+https://github.com/ro-ag/verovio-rs/actions/runs/28911893397,2026-07-08T01:57:07Z,345452b901b5f1657b44457926f2d4a5670b3a94,pull_request,343,71,101,129,335,143,53,59,3
+https://github.com/ro-ag/verovio-rs/actions/runs/28910617590,2026-07-08T01:23:49Z,ebabe7c4151cd05b5e5ac9f1bfacedcc6e73c68c,pull_request,835,66,120,778,624,802,58,68,3
+https://github.com/ro-ag/verovio-rs/actions/runs/28703212623,2026-07-04T10:23:05Z,6af32470bf36d2738c86d53b1d9c0d2bfb50eb83,pull_request,1242,161,184,967,1054,1234,126,142,4
+https://github.com/ro-ag/verovio-rs/actions/runs/27925879687,2026-06-22T02:31:15Z,2d9663c36816863f2607ae6583745c5d13ed668d,push,300,62,120,113,293,120,59,50,2
+https://github.com/ro-ag/verovio-rs/actions/runs/27925417004,2026-06-22T02:15:18Z,80cf31219033b4736748b00052b98fd1751c122f,pull_request,917,94,106,100,909,108,43,58,4
+https://github.com/ro-ag/verovio-rs/actions/runs/27925358583,2026-06-22T02:13:24Z,7b71230bdbe226cca87c56b4387408960428fa65,push,1017,85,113,98,1011,120,42,63,2
+https://github.com/ro-ag/verovio-rs/actions/runs/27924820576,2026-06-22T01:55:38Z,7958d6ec7dec574896dd81b72bfa54559f1be368,pull_request,1008,85,108,95,1002,118,43,58,2
+https://github.com/ro-ag/verovio-rs/actions/runs/27922793549,2026-06-22T00:40:39Z,1139bab3663d84d9545206a05bcab6108df038ab,pull_request,962,71,146,89,953,120,57,58,4
+https://github.com/ro-ag/verovio-rs/actions/runs/27922380134,2026-06-22T00:23:58Z,d4759cffeb37ea545402479aa7505cd5230ef239,push,1747,77,103,141,893,140,49,53,3
+https://github.com/ro-ag/verovio-rs/actions/runs/27921843135,2026-06-22T00:05:43Z,781169b9ef8e68482bb16cca9a75a71576357e78,push,1938,69,103,140,1008,116,50,48,4
+https://github.com/ro-ag/verovio-rs/actions/runs/27921836497,2026-06-22T00:05:31Z,94562694c7d14a178b8449e16c306a2a296c2b4e,push,933,98,178,104,924,113,81,78,4

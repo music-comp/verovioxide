@@ -1,7 +1,8 @@
 # Slice01 · Linux source CI reuse
 
-Status: correction01 pending after independent attempt01; not accepted.
-Plan v1.1, 2026-12-29. Source 9280adf, release branch unchanged at edadb30.
+Status: minimal correction02 pending after independent attempt02; not accepted.
+Plan v1.2, 2026-12-29. Source ba2ade87829acc39942066742986dc1babd3ef9d;
+release branch unchanged at edadb30.
 Initial assignment and proposed evidence remain preserved.
 
 Start from exact origin/main edadb30f006e8c9b964368ea483151f689f70d87.
@@ -37,8 +38,14 @@ CDC independently reviews; Slice02 integrates only after acceptance.
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt.md | none | Duncan selected practical CI first and resolved release/0.4.x convention | Ready after all Project02–05 plans are installed and ownership handed over |
 | 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | CDC confirmed inherited coverage gap and introduced non-PR pending cancellation | Ready for Sofie correction handoff; no merge |
+| 2026-12-29 | cc-prompt-iteration02.md | cc-prompt-iteration01.md | R01/R02 verified; R03 numeric representation must remain portable to 6.5 | Ready for Sofie minimal correction handoff; no merge |
 
 [CDC attempt01](cdc-verification.md) preserves full checks and limits. Root
 coverage floor is not waived; public query-test strengthening and a minimal
 concurrency correction are explicitly authorized. No production behavior change,
 new timing investigation or out-of-order project execution.
+
+Attempt02 independently reproduces 501 tests and 95.17% included coverage.
+R01/R02 are resolved; R03 is a test-only numeric JSON representation correction
+authorized by Sofie. Both prior prompts and evidence remain preserved. Only the
+integration-test assertions change; no workflow/native/timing programme.

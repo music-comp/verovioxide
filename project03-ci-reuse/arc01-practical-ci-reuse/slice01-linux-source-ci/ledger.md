@@ -3,7 +3,7 @@
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P03-A01-S01-01 | Exact isolated branch baseline preserves Paul and all other work | Check release/0.4.x/feature ancestry at edadb30, native pin/status and named mutations | serious | Duncan branch direction | proposed-done | [Validation](artifacts/validation.md) | No reset/main/hardening mutation |
-| P03-A01-S01-02 | Linux stable/beta keep substantive test, Clippy/fmt/docs and real example coverage | Walk actual selected commands/features/populations and local results | serious | Preserve quality; reduce duplicate work | proposed-done | [Validation](artifacts/validation.md) | No pretending beta is MSRV 1.85 |
+| P03-A01-S01-02 | Linux stable/beta keep substantive test, Clippy/fmt/docs and real example coverage | Walk actual selected commands/features/populations and local results | serious | Preserve quality; reduce duplicate work | blocked | [CDC attempt02](cdc-verification.md) | R03: exact numeric query values need representation-independent assertions. |
 | P03-A01-S01-03 | Real native compilation uses safe content-checked compiler reuse | Verify CC/CXX ccache invocation, native/recipe/toolchain/target cache identity and no unkeyed archive/prebuilt shortcut | serious | Practical ccache mandate | proposed-done | [Validation](artifacts/validation.md) | No cache redesign/timing study |
 | P03-A01-S01-04 | Trigger/concurrency/platform changes preserve release obligations | Inspect PR cancellation, branch routing, manual macOS, real all-features and unchanged release matrix | serious | Duncan platform direction | proposed-done | [Correction01](artifacts/validation-iteration01.md) | R02: PR ref groups; non-PR run IDs unique. Manual/release matrix preserved. |
 | P03-A01-S01-05 | Narrow formatting fix preserves contributor API/test | Inspect options.rs diff/Paul ancestry and actual rustfmt result | correctness-grade | Existing CI failure | proposed-done | [Validation](artifacts/validation.md) | No behavior changes |
@@ -18,3 +18,8 @@ return for independent review before any merge or downstream activation.
 
 Correction01 proposes R01/R02 resolved at source `ba2ade87829acc39942066742986dc1babd3ef9d`.
 All rows await CDC acceptance. No integration has occurred.
+
+Current correction01 review: R01/R02 are verified at full source
+ba2ade87829acc39942066742986dc1babd3ef9d, including fresh 501 tests and 95.17%.
+R03 blocks acceptance until [iteration02](cc-prompt-iteration02.md) normalizes
+only the numeric query assertions. No S02/local merge or downstream activation.

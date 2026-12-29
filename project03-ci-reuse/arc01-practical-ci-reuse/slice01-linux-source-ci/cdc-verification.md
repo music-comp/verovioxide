@@ -1,5 +1,8 @@
 # CDC verification · Project03 Slice01
 
+Current: correction01 passes the coverage/concurrency repairs, but attempt02
+requires minimal correction02 for numeric JSON portability before acceptance.
+
 ## Attempt01 · 2026-12-29 · correction required
 
 Sol independently reviewed source 9280adf36e7f14414c96d13849cb9b04ba0303ed,
@@ -109,3 +112,70 @@ needed. Check syntax and explicit PR-versus-push/manual group cases.
 
 All higher-scale rows remain open. Slice02/local CI integration cannot start,
 and P04/P02/P05 stay paused. Preserve this attempt and the issued initial prompt.
+
+## Attempt02 · 2026-12-29 · minimal correction02 required
+
+Exact source ba2ade87829acc39942066742986dc1babd3ef9d, planning
+0659ac496b1e1d1e7a88fdc65903918e5fb83fcd. The full source SHA is verified
+against Git and all committed correction evidence; the earlier shortened chat
+omitted its last d, but the records are correct. Parent is 9280adf; release
+remains edadb30 and native 7135340. Only the four authorized correction paths
+changed. Fixture bytes exactly match reviewed 08439cd. Both source trailers parse.
+
+Fresh independent formatting check, make lint, make test and make coverage
+passed in /private/tmp/p03-cdc-c01.ZW4r3b, reusing validated native/Cargo outputs
+without a cold native rebuild or timing experiment. Actual tests total 501;
+fresh coverage is 3863/4059=95.17%, 196 missed, query 176/176=100%. Denominator
+and exclusions are unchanged. No library code, dependency or threshold changed.
+The positive known-ID oracles now execute unconditionally, missing-ID results
+and all seven NUL rejection routes are meaningful, serial markers remain and
+no tests were hidden. R01's coverage/vacuity repair is resolved at this scope.
+
+R02 is resolved: PRs use their ref and non-PR events their run_id; cancellation
+is still PR-only. Corrected workflow passes independent actionlint. Reusable/
+manual/release/cache paths are byte-unchanged from the reviewed first candidate,
+so first-pass verified/attributed evidence remains applicable with its hosted,
+platform/native safety and legacy prebuilt limits. CI.md correctly states the
+new grouping. No source, release, hardening or remote mutation was made by CDC.
+
+### P03-S01-R03 · numeric representation must not become a query contract
+
+Not accepted yet: test_query_times compares JSON Values to [500] and [1000].
+Accepted 6.5 support proof emits [500.0] and [1000.0] for the same correct default
+onset/offset. The existing hardening timing test also uses decimal Values.
+This makes the new test fail during the intended engine migration despite
+correct timing, violating the required baseline/future-hardening portability.
+
+Primary proof is the accepted [S11 native result](../../../project02-library-hardening/arc02-library-remediation/slice11-safe-host-capture-hook/artifacts/workbench/results.json),
+fixed/regression→timing→queries→target→detailed. An isolated Rust check against
+the candidate's actual serde_json library confirms Value([500]) differs from
+Value([500.0]), while decoding both as Vec<f64> produces exactly [500.0].
+See json-number.rs/json-number.log in the CDC scratch directory. No 6.5 build
+or source mutation was needed to demonstrate this representation mismatch.
+
+All related assertions were inspected: MIDI time/pitch/duration also compare
+numeric JSON directly. Their current native implementations emit integers,
+but normalize these five numeric observations together to avoid the analogous
+representation trap. Decode timing arrays to Vec<f64> and require exact one-
+item 500/1000 values; require scalar numeric 500/62/500 values for MIDI. Reject
+missing/null/string/boolean values. No tolerance, rounding, zero fallback,
+expandNever or weakened onset/duration expectations. Attribute oct/dur remain
+strings, as the native attribute serializer emits string pairs; page/time
+already use typed Rust values, and IDs/empty objects/expansion array checks
+have no numeric representation issue. No broader query changes are required.
+
+| Row | Attempt02 disposition |
+| --- | --- |
+| 01 | Verified at full ba2ade…ef9d pin; exact parent/base/native, clean scope and both trailers. |
+| 02 | R03 correction needed for required cross-engine query test portability; current 5.7 runtime remains green. |
+| 03 | Unchanged producer/cache contract; first-pass evidence reused with honest limits. |
+| 04 | Verified R02 fix and syntax; manual/release/platform/ref/permission obligations retained. |
+| 05 | Unchanged formatting-only Paul repair retained. |
+| 06 | Fresh independent 501 tests and 3863/4059=95.17% pass; no exclusions/threshold changes. |
+| 07 | Changed cancellation documentation is accurate; existing feature/MSRV/native limitations remain. |
+| 08 | Correct full committed pins and preserved records verified; correction02 must return for independent acceptance. |
+
+[Iteration02](cc-prompt-iteration02.md) changes only numeric assertions in the
+integration-test file. No S02 prompt or merge is issued before this correction
+is independently accepted. Higher-scale closure and downstream projects remain
+paused; no new investigation or timing programme is authorized.

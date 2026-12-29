@@ -16,9 +16,10 @@ All Project02–05 plans are prepared before implementation starts; Sofie owns
 Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
 
 Current: [S01 CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
-at 9280adf requires correction01 for inherited 94.65% coverage and non-PR pending
-run cancellation. No local integration or later project starts until independent
-acceptance; source/release ancestry remains intact.
+at ba2ade verifies R01/R02 with 501 tests and 95.17% coverage. Minimal correction02
+is still required for exact numeric JSON query portability to 6.5. No local
+integration or later project starts before independent acceptance; source and
+release ancestry remain intact.
 
 ## Source, delivery and authority
 

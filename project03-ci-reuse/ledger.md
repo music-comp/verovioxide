@@ -1,5 +1,8 @@
 # Project03 · acceptance ledger
 
+Current: R01/R02 verified at ba2ade (501 tests, 95.17%); R03 numeric query
+representation awaits correction02. No acceptance/local merge/downstream work.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P03-P01 | CI preserves real quality/tests/example checks while reusing compiler objects safely | Reconcile slice source, cache/input/feature checks and full root gate evidence/limits | serious | Duncan practical CI direction | open | | No timing guarantee or stale archive shortcut |

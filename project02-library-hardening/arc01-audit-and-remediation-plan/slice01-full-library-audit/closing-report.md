@@ -69,3 +69,12 @@ actual candidate assets and unpacked consumers without publishing. Rust/API
 owner resolves compatibility choices for error behavior, thread affinity and
 feature forwarding. Native Miri execution is unavailable. The next remediation
 plan remains unstarted until CDC accepts this slice.
+
+## CDC follow-through · 2026-12-28
+
+Independent [verification](cdc-verification.md) accepts all eight diagnosis rows
+with preserved reviewer qualifications and validation limits. The separate
+[retrospective](cdc-retrospective.md) is complete. Original CC observations and
+attribution above remain unchanged. The next remediation-plan slice carries
+all 25 root IDs, R09's synthesis omission and the expanded native global-state/
+exception cleanup concern; no source repair or publication has occurred.

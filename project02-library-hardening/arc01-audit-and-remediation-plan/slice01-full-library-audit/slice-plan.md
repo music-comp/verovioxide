@@ -1,6 +1,6 @@
 # Slice01 · full first-party library diagnosis
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment: `cc-prompt.md`.
+Status: accepted diagnosis. Plan v1.1, 2026-12-28. Accepted assignment: `cc-prompt.md`.
 CC Luna 6 High audits; CDC Sol 6.1 High independently verifies. Sofie owns
 context dispatch and coordinated native baseline checks. Source identity,
 authority, requested model settings and planning convention are in the parent
@@ -93,10 +93,17 @@ an API redesign delegated to CC. No dependent repair decision is left for CC.
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-28 | `cc-prompt.md` | none | Full authorised first-party diagnosis | Issued for Sofie dispatch |
+| 2026-12-28 | `cc-prompt.md` | none | Full authorised first-party diagnosis | Accepted after CC return `90194c2` and independent CDC review |
 
 Five actual corrective iterations maximum; preserve issued prompts unchanged.
 Create `closing-report.md`, CDC verification and retrospective only when their
 corresponding work occurs. Next action owner after intake is CC; review owner
 on return is CDC. Planning mutation/index ownership passes explicitly through
 Sofie at dispatch and back before independent review.
+
+## Version history
+
+- 2026-12-28 · v1.1 · Accepted unchanged-source diagnosis after independent
+  CDC source/report review and focused reproduction. Reviewer qualifications,
+  including R09 and C01/C04 cleanup, are preserved in `cdc-verification.md` and
+  carried into the remediation roadmap. Retrospective complete.

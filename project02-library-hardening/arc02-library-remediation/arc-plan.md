@@ -3,7 +3,8 @@
 Status: active. S1–S5/S7 timing/S8a/S9 are accepted at bounded scopes;
 S6 is reconciled. S10 native bugs and S11 support-only capture enabler are
 independently accepted and Sofie-reported pushed. S12 actual Rust/source/header/
-FFI/prebuilt integration is open; Arc02 composition remains open.
+FFI/prebuilt integration is paused by Duncan. Independent S13 comparative
+diagnosis is open; it adds no 0.4.0 requirements. Arc02 composition remains open.
 Updated 2026-12-29. Implement all 25 accepted roots and review qualifications
 as useful checked increments, retaining current native/integration limits.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
@@ -40,7 +41,8 @@ migration; C exports alone still do not establish broader engine parity.
 | [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
 | [10 · Native instance/write fixes](slice10-native-instance-and-write-fixes/slice-plan.md) | Independent C05/C03 commits/topics and eight-state native composition. | Closed; support 852c28e1/topics 5355dc18,d35ab706 independently accepted and Sofie-reported pushed; integration pending |
 | [11 · Support capture hook](slice11-safe-host-capture-hook/slice-plan.md) | Minimal protected predicate guarding both redirects, default true, opted-out failure/no-op evidence, no upstream topic or default change. | Closed; CDC accepted 86695068 and Sofie reports push verified; safe Rust wiring remains S12 |
-| [12 · Fork/FFI integration](slice12-fork-and-ffi-integration/slice-plan.md) | Exact fork producer/fallback, private safe-host adapter, complete Rust-facing CXX/raw exception containment, matching new local prebuilt and current consumer gates. | Open at hardening ae19c51/stock 7b6b58d; accepted pushed target 86695068 |
+| [12 · Fork/FFI integration](slice12-fork-and-ffi-integration/slice-plan.md) | Exact fork producer/fallback, private safe-host adapter, complete Rust-facing CXX/raw exception containment, matching new local prebuilt and current consumer gates. | Paused by Duncan; tracked stock 7b6b58d, only detached 86695068 unstaged; all Verovioxide integration/builds paused |
+| [13 · Comparative verovio-rs audit](slice13-verovio-rs-comparative-audit/slice-plan.md) | Full audit-v2 diagnosis of immutable eaa3c251 product plus consumed native 8d42439; source/CI/package comparison, acknowledgement provenance and safe scratch correctness checks. | Open; no third-party edits/fixes/public posting or new 0.4.0 requirements; Sofie owns timing/CI recommendations |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -246,3 +248,9 @@ pending. Arc02 composition and release preparation remain open.
   support push verified. Opened S12 actual Rust/FFI/fork producer and matching
   local-prebuilt integration at ae19c51/stock 7b6b58d. Higher-scale acceptance,
   final release/version/assets and public issue/PR filing remain separate.
+
+- 2026-12-29 · Duncan paused S12/builds and requested full independent
+  comparative audit of ro-ag/verovio-rs eaa3c251, consumed native 8d42439.
+  Opened S13 diagnosis only, all 69 tracked entries, source/test/build/CI/package
+  and precise acknowledgement provenance. Sofie owns timing/primary research/
+  CI recommendations. No fixes, external writes or added 0.4 requirements.

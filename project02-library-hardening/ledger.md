@@ -1,10 +1,11 @@
 # Project 02 · acceptance and composition ledger
 
-Current 2026-12-29: S11 is independently accepted on 86695068 and Sofie reports
-the support push verified. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) is open for actual Rust/FFI/
-producer/prebuilt integration; hardening is still ae19c51/stock 7b6b58d. All
-higher-scale open rows remain open. Historical updates below retain their
-issued-time status; no Arc02/project/release acceptance follows.
+Current 2026-12-29: S11 is accepted and Sofie reports support 86695068 pushed.
+Duncan paused S12/all Verovioxide integration/builds for CI examination and
+[S13 independent comparative audit](arc02-library-remediation/slice13-verovio-rs-comparative-audit/slice-plan.md).
+Hardening stays ae19c51/tracked 7b6b58d, only detached 86695068 unstaged. S13
+adds no 0.4 requirements; all higher-scale rows remain open. Historical updates
+below retain issued-time status; no Arc02/project/release acceptance follows.
 
 Open rows are obligations, not completion claims. A done row needs at least
 independently reproduced evidence at this scale. CDC assembles; Sofie supplies

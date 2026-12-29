@@ -1,6 +1,8 @@
 # Slice12 · fork producer and contained Rust FFI integration
 
-Status: open, ready for Sofie dispatch. Plan v1.0, 2026-12-29.
+Status: paused by Duncan for CI examination and a separate comparative audit.
+Plan v1.1, 2026-12-29. The issued prompt is preserved; no integration/build
+resumption is authorized by S13.
 
 Deliver the accepted fork fixes to actual Rust callers, preserve host stderr
 and locale in safe Rust, and contain C++ exceptions across every Rust-facing
@@ -44,3 +46,8 @@ concurrency guarantee is inferred from catch/mutex tests.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt.md | none | Accepted/pushed native fixes and capture enabler are ready for actual Rust/producer integration | Ready for Sofie dispatch |
+
+2026-12-29 · Duncan paused S12. Sofie prepared only the isolated detached
+submodule 86695068 (unstaged, no producer/source integration). S13 independently
+audits verovio-rs; its diagnosis adds no 0.4.0 requirements and does not resume
+this slice. All Verovioxide builds/integration remain paused.

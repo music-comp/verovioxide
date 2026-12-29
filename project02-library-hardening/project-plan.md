@@ -20,8 +20,10 @@ publication. This plan does not claim historical Project 01 acceptance.
 ## Current status · 2026-12-29
 
 Implementation is ae19c51c44283a820a60c7e64378eb087e71624e on
-hardening/0.4.0, with unchanged stock Verovio6.5 gitlink
-7b6b58d8201a1f42245a09f20c024806bd9ae6ec. Arc01 is accepted. Arc02's
+hardening/0.4.0, with tracked stock Verovio 6.5 gitlink
+7b6b58d8201a1f42245a09f20c024806bd9ae6ec. Sofie detached only the isolated
+submodule at 86695068, unstaged; producer integration has not happened.
+Arc01 is accepted. Arc02's
 S1–S5, S8a and [S9](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
 are independently accepted at their recorded scopes; S6's caller obligations
 were delivered through S3–S5 and residual consumer work through S8a/S9.
@@ -46,14 +48,18 @@ focused bug fixes, while Verovioxide still uses stock 7b6b58d.
 is independently accepted on support 86695068 after fresh matching-header native
 checks. Sofie reports its push verified, develop unchanged. Defaults remain
 unchanged; no upstream topic was added. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md)
-is open for actual safe-host/FFI and fork/source/header/prebuilt integration.
-Current Rust is still stock. Issue/PR drafts remain local for Duncan review.
+is paused by Duncan while CI and the separately authorized
+[S13 comparative audit](arc02-library-remediation/slice13-verovio-rs-comparative-audit/slice-plan.md)
+are examined. All Verovioxide builds/integration remain paused. S13 diagnoses
+the full pinned third-party product, adds no 0.4.0 requirements and does not
+resume S12. Sofie owns timing research/CI recommendations; CC audits workflow
+code. Current producer is still stock. Issue/PR drafts remain local for review.
 
 Duncan explicitly chose: keep host stderr and locale intact in safe Rust,
 document unsafe raw controls and contain C++ exceptions at FFI. Some third-party
 warnings may remain stderr. This is later binding-local integration, not a
-broader upstream-policy change. Verovioxide source/gitlink/producer remain
-unchanged. Arc02 composition, final native/profile/package/prebuilt
+broader upstream-policy change. Verovioxide source/tracked gitlink/producer remain
+unchanged; only the detached native working checkout is prepared. Arc02 composition, final native/profile/package/prebuilt
 revalidation, version/assets and Arc03 remain open.
 
 ## Authority and current preflight
@@ -108,7 +114,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; native fixes/capture enabler accepted in fork; S12 integration and independent arc composition remain open |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; native fixes/capture enabler accepted in fork; S12 paused; S13 independent comparison open; arc composition remains open |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -375,3 +381,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   support push verified. Opened S12 actual Rust/FFI/fork producer and matching
   local-prebuilt integration at ae19c51/stock 7b6b58d. Higher-scale acceptance,
   final release/version/assets and public issue/PR filing remain separate.
+
+- 2026-12-29 · Duncan paused S12/builds and requested full independent
+  comparative audit of ro-ag/verovio-rs eaa3c251, consumed native 8d42439.
+  Opened S13 diagnosis only, all 69 tracked entries, source/test/build/CI/package
+  and precise acknowledgement provenance. Sofie owns timing/primary research/
+  CI recommendations. No fixes, external writes or added 0.4 requirements.

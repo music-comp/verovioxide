@@ -11,6 +11,7 @@ pub mod ffi {
         unsafe fn set_default_resource_path(path: &[u8]) -> Result<()>;
         unsafe fn default_resource_path() -> Result<Vec<u8>>;
         unsafe fn test_exception(kind: i32) -> Result<()>;
+        unsafe fn test_host_policy(self: Pin<&mut Native>, data: &[u8]) -> Result<bool>;
         unsafe fn load_file(self: Pin<&mut Native>, a0: &[u8]) -> Result<bool>;
         unsafe fn load_data(self: Pin<&mut Native>, a0: &[u8]) -> Result<bool>;
         unsafe fn load_zip_data_base64(self: Pin<&mut Native>, a0: &[u8]) -> Result<bool>;

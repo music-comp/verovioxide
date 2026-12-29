@@ -32,8 +32,8 @@ Rust cxx transport. Both modes probe the default C and C++ compilers, including
 the C++ standard <string> header and runtime ABI macros. Install the matching
 compiler toolchain, standard headers and runtime used by the producer. The safe crate
 compiles its CXX bridge locally and requires `VEROVIOXIDE_HEADER_DIR` to
-point to the matching stock source tree. A supplied `VEROVIO_SOURCE_DIR`
-is also checked against the stock input identity. The selected bundle is
+point to the matching pinned fork source tree. A supplied `VEROVIO_SOURCE_DIR`
+is also checked against the fork input identity. The selected bundle is
 read only. Cargo owns its copied archive under OUT_DIR.
 
 With the prebuilt feature enabled, an explicit manifest is required for
@@ -63,12 +63,11 @@ GNU/Linux with default toolchain selection, C++ exceptions and RTTI,
 libc++ ABI 1 or the libstdc++ C++11 ABI. Custom compiler flags, runtime
 overrides and cross builds are rejected for prebuilt use. Matching a
 fingerprint does not establish native exception safety or isolate global
-state. Native assertions, allocation exhaustion, raw file status, logging,
-locale, Humdrum and default timing limits remain relevant.
+state. Native assertions, invalid pointers, termination and allocation exhaustion remain outside the recovery guarantees. Foreign clients and process-global logging require separate coordination.
 
 A future authorised 0.4.0 release may package verified bundles under
 `music-comp/verovioxide`'s unprefixed `0.4.0` tag. A proposed asset name is
-`verovio-6.5.0-<target>-cabi-stock-editinfo-v1-bindings-<bindings-sha256>-<profile>-<identity-sha256>.tar.gz`.
+`verovio-6.5.0-<target>-cabi-fork-guarded-v1-bindings-<bindings-sha256>-<profile>-<identity-sha256>.tar.gz`.
 The binding digest is the schema's `src/bindings.rs` recipe hash. The identity
 digest is SHA256 of the portable object serialized as UTF-8 JSON with sorted
 keys and compact separators. This distinguishes runtime, toolchain and

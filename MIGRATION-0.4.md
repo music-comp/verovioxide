@@ -1,6 +1,6 @@
 # Migration to 0.4
 
-Verovio 6.5.0 is the sole supported native source version. Update local
+The pinned music-comp Verovio 6.5.0 fork (86695068) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
 source overrides and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,
 the safe `Toolkit` supports `register_text_font` and
@@ -20,10 +20,7 @@ builders were removed. Request an XML declaration through
 
 `set_options_json` checks known option types and ranges. `render_data`
 forwards native option forms, including native coercions and ignored
-unknown keys, with checks for integer representability. The safe routes
-that call native SetOptions provisionally disallow enabling `setLocale`
-because it changes process-global locale. This restriction is provisional
-pending native policy review.
+unknown keys, with checks for integer representability. Safe routes disallow enabling `setLocale` because it changes process-global locale. False native coercions remain usable on forwarding routes.
 `redo_layout` reads its native `resetCache` payload and ignores
 unrelated keys without applying them as options.
 
@@ -35,6 +32,8 @@ headers for the local CXX bridge. No remote prebuilt is downloaded.
 First-party licensing is MIT OR Apache-2.0. Third-party components
 retain their respective licences and notices.
 
-Stock 6.5 default timing can disagree between scalar and detailed Times
-responses. Setting `{"expandNever":true}` before loading gives consistent
-results for the verified fixture. The native default remains unchanged.
+The fork corrects default detailed timing and per-instance Humdrum caches.
+No `expandNever` workaround is needed for the verified default fixtures.
+Safe calls preserve host stderr and locale. Raw calls retain native defaults
+and must discard a handle after a caught exception. Raw diagnostics are
+thread-local and can be read, taken or cleared through the sys crate.

@@ -191,9 +191,10 @@
 //! `Toolkit` is `Send` and `!Sync`. The safe binding serializes its native
 //! operations across instances, including construction and destruction.
 //! Separate instances can be moved to separate threads. Their native calls
-//! run under the binding lock. Raw and foreign callers do not acquire it.
-//! Native logging is process-global, and stock Humdrum buffer isolation has
-//! limitations. The safe JSON API rejects enabling the global locale option.
+//! run under the binding lock, as do binding-owned raw calls. Foreign callers
+//! must coordinate separately.
+//! Native logging is process-global. Binding-owned calls share a native entry
+//! lock. The safe JSON API rejects enabling the global locale option.
 //!
 //! Prefer fallible `try_*` methods for legacy getters and controls. A native
 //! exception poisons its handle. `take_native_error` retrieves the first

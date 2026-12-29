@@ -129,12 +129,17 @@ fn validate_options(json: &str) -> Result<()> {
     if contains_nul(&value) {
         return Err(Error::OptionsError("option contains a null byte".into()));
     }
-    if object
-        .get("setLocale")
-        .is_some_and(|v| v != &serde_json::Value::Bool(false))
-    {
+    // SetOptions coerces booleans, numbers and strings through OptionBool.
+    // Arrays and objects do not set this boolean option.
+    let enables_locale = object.get("setLocale").is_some_and(|value| match value {
+        serde_json::Value::Bool(b) => *b,
+        serde_json::Value::Number(n) => n.as_f64().is_some_and(|n| n != 0.0),
+        serde_json::Value::String(s) => s == "true",
+        _ => false,
+    });
+    if enables_locale {
         return Err(Error::OptionsError(
-            "setLocale is unavailable in the safe API; use false or omit it".into(),
+            "setLocale cannot be enabled through the safe API".into(),
         ));
     }
     Ok(())
@@ -5342,6 +5347,36 @@ mod direct_tests {
     const SCORE: &str = include_str!("../tests/fixtures/mei/query-ids.mei");
 
     #[test]
+    fn test_safe_host_stream_and_locale_in_child() {
+        const CHILD: &str = "VEROVOXCITY_HOST_POLICY_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            let toolkit = crate::test_support::toolkit().unwrap();
+            let result = toolkit
+                .with_native(|mut native| unsafe {
+                    native
+                        .as_mut()
+                        .test_host_policy(include_bytes!("../tests/fixtures/mei/query-ids.mei"))
+                })
+                .unwrap();
+            assert!(result);
+            return;
+        }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "toolkit::direct_tests::test_safe_host_stream_and_locale_in_child",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
     fn test_native_exception_poison_and_sticky_error() {
         // Isolate native exception probes from other tests and process state.
         const CHILD: &str = "VEROVO_S5_EXCEPTION_CHILD";
@@ -5681,6 +5716,8 @@ mod direct_tests {
         for (options, scale) in [
             (r#"{"scale":80.0}"#, 80),
             (r#"{"scale":8e1}"#, 80),
+            (r#"{"scale":80,"setLocale":0}"#, 80),
+            (r#"{"scale":80,"setLocale":"false"}"#, 80),
             (r#"{"scale":80,"unknownOption":true}"#, 80),
             (
                 r#"{"scale":80,"adjustPageHeight":1,"systemMaxPerPage":2.9}"#,

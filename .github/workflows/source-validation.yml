@@ -80,7 +80,7 @@ jobs:
             printf '%s\n' "${CFLAGS-}" "${CXXFLAGS-}" "${CPPFLAGS-}" "${MACOSX_DEPLOYMENT_TARGET-}" "${RUSTFLAGS-}" "${CARGO_ENCODED_RUSTFLAGS-}" "${CARGO_BUILD_TARGET-}"
           } | shasum -a 256 | awk '{print $1}')
           rust=$(rustc -vV | shasum -a 256 | awk '{print $1}')
-          recipe=$({ printf '%s\n' "$pin"; shasum -a 256 Cargo.toml Cargo.lock crates/*/Cargo.toml crates/verovioxide-sys/build.rs .github/workflows/source-validation.yml; } | shasum -a 256 | awk '{print $1}')
+          recipe=$({ printf '%s\n' "$pin"; shasum -a 256 Cargo.toml Cargo.lock crates/*/Cargo.toml crates/verovioxide-sys/{build.rs,build_support.rs,compat.cpp,entry.h,bridge.cpp,bridge.h,src/lib.rs,src/bindings.rs,src/bridge.rs} .github/workflows/source-validation.yml; } | shasum -a 256 | awk '{print $1}')
           {
             echo "compiler=$compiler"
             echo "recipe=$recipe"
@@ -89,9 +89,8 @@ jobs:
           echo "Native pin $pin; compiler $compiler; recipe $recipe"
           ccache --version
 
-      # The old producer can reuse an unkeyed archive. Scope restored Cargo
-      # fingerprints by the producer and toolchain, and bypass that archive
-      # whenever the build script runs. ccache validates individual compiles.
+      # Cargo fingerprints are scoped to the producer and toolchain.
+      # ccache validates the individual native compiler inputs.
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: source-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ steps.identity.outputs.rust }}-${{ inputs.all-features }}-${{ steps.identity.outputs.compiler }}-${{ steps.identity.outputs.recipe }}

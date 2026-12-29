@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a local stock core selected by a Cargo JSON build record."""
+"""Export a local fork core selected by a Cargo JSON build record."""
 import argparse
 import hashlib
 import json
@@ -38,7 +38,7 @@ def export(cargo_json, target, output, diagnostics=None):
     if (identity["mode"] != "bundled" or identity["target"] != target
             or not portable or portable["target"] != target
             or Path(identity["archive"]).resolve() != archive.resolve()):
-        raise ValueError("Cargo identity is not a supported stock bundled target")
+        raise ValueError("Cargo identity is not a supported fork bundled target")
     size = archive.stat().st_size
     if not 0 < size <= LIMIT:
         raise ValueError("archive size outside contract")

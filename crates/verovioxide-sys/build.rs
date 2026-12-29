@@ -9,7 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 const VEROVIO_VERSION: &str = "6.5.0";
-const SOURCE_SHA256: &str = "9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a";
+const SOURCE_SHA256: &str = "971c3f017749583bd826d20496cc1ecf23a78bc8619faee9975ee04a5985e50a";
 const SOURCE_LIMIT: u64 = 64 * 1024 * 1024;
 
 fn download(url: &str, dest: &Path, limit: u64, expected: Option<&str>) -> Result<(), String> {
@@ -70,9 +70,7 @@ fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
     let valid = file_hash(&tarball, SOURCE_LIMIT)
         .is_ok_and(|hash| verify_hash(&hash, SOURCE_SHA256).is_ok());
     if !valid {
-        let url = format!(
-            "https://github.com/rism-digital/verovio/archive/refs/tags/version-{VEROVIO_VERSION}.tar.gz"
-        );
+        let url = format!("https://github.com/music-comp/verovio/archive/{NATIVE_PIN}.tar.gz");
         download(&url, &tarball, SOURCE_LIMIT, Some(SOURCE_SHA256))?;
     }
     // Recreate from the verified archive, never trust an existing extracted tree.
@@ -85,7 +83,7 @@ fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
     tar::Archive::new(flate2::read::GzDecoder::new(file))
         .unpack(&extracted)
         .map_err(|e| format!("extract source: {e}"))?;
-    let root = extracted.join(format!("verovio-version-{VEROVIO_VERSION}"));
+    let root = extracted.join(format!("verovio-{NATIVE_PIN}"));
     if !root.join("src").is_dir() {
         return Err(format!("source archive lacks {}", root.display()));
     }
@@ -168,14 +166,14 @@ fn identity(
     use sha2::{Digest, Sha256};
     let digest = file_hash(archive, u64::MAX)?;
     let build_inputs = json!({"target": target, "source_sha256": source,
-        "abi": "unguarded", "configuration": config});
+        "abi": "fork-guarded-c-cxx-v1", "configuration": config});
     let build_digest = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&build_inputs).unwrap())
     );
     let record = json!({
         "target": target, "verovio_version": VEROVIO_VERSION,
-        "source_sha256": source, "abi": "unguarded", "mode": mode,
+        "source_sha256": source, "abi": "fork-guarded-c-cxx-v1", "mode": mode,
         "archive": archive, "archive_sha256": digest,
         "build_sha256": build_digest, "build_inputs": build_inputs
     });
@@ -271,10 +269,10 @@ fn native_config(
     build
 }
 
-// A portable contract for stock host-native GNU/Linux and macOS builds.
+// A portable contract for fork host-native GNU/Linux and macOS builds.
 // The source digest covers every consumed upstream input and its headers.
-const STOCK_INPUT_SHA256: &str = "2449bb147563888ed74f78dc2f782bc2db09d1d34067ba6a3947444b89a3d131";
-const NATIVE_PIN: &str = "7b6b58d8201a1f42245a09f20c024806bd9ae6ec";
+const FORK_INPUT_SHA256: &str = "54c4975540233e0c647351ab14b3f9859396a3dd4da2ad41bb231d6cfe3696cb";
+const NATIVE_PIN: &str = "86695068bf53dd6f4335b9f8020a0011c14b593a";
 
 fn tool_identity(tool: &cc::Tool, cpp: bool) -> Result<serde_json::Value, String> {
     use std::process::{Command, Stdio};
@@ -470,6 +468,7 @@ fn portable_identity(
         "build.rs",
         "build_support.rs",
         "compat.cpp",
+        "entry.h",
         "src/lib.rs",
         "src/bindings.rs",
     ] {
@@ -491,9 +490,9 @@ fn portable_identity(
         return Err("unsupported C++ runtime, exception or RTTI ABI".into());
     }
     Ok(json!({"engine": VEROVIO_VERSION, "native_pin": NATIVE_PIN,
-        "source_sha256": STOCK_INPUT_SHA256, "header_identity": STOCK_INPUT_SHA256,
+        "source_sha256": FORK_INPUT_SHA256, "header_identity": FORK_INPUT_SHA256,
         "crate_version": env::var("CARGO_PKG_VERSION").map_err(|e| e.to_string())?,
-        "abi": "stock-unguarded-c-wrapper-plus-editInfo-v1", "recipe": hashes,
+        "abi": "fork-guarded-c-cxx-v1", "recipe": hashes,
         "target": target, "runtime": if os == "macos" { "c++" } else { "stdc++" },
         "deployment": deployment, "profile": env::var("PROFILE").ok(),
         "opt_level": env::var("OPT_LEVEL").ok(), "debug": env::var("DEBUG").ok(),
@@ -550,7 +549,7 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
     println!("cargo:rerun-if-changed={}", manifest_path.display());
     if let Some(source) = env::var_os("VEROVIO_SOURCE_DIR") {
         let source = dunce::canonicalize(PathBuf::from(source)).map_err(|e| e.to_string())?;
-        verify_hash(&source_identity(&source, true)?, STOCK_INPUT_SHA256)?;
+        verify_hash(&source_identity(&source, true)?, FORK_INPUT_SHA256)?;
     }
     let deployment = macos_deployment_target(os)?;
     let expected = portable_identity(target, os, target_env, &deployment)?;
@@ -569,13 +568,16 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
     {
         let root = PathBuf::from(
             env::var_os("VEROVIOXIDE_HEADER_DIR")
-                .ok_or("set VEROVIOXIDE_HEADER_DIR to matching stock source for the CXX bridge")?,
+                .ok_or("set VEROVIOXIDE_HEADER_DIR to matching fork source for the CXX bridge")?,
         );
         let root = dunce::canonicalize(root).map_err(|e| e.to_string())?;
-        verify_hash(&source_identity(&root, true)?, STOCK_INPUT_SHA256)?;
+        verify_hash(&source_identity(&root, true)?, FORK_INPUT_SHA256)?;
         fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
-        fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")
-            .map_err(|e| e.to_string())?;
+        fs::write(
+            generated.join("git_commit.h"),
+            "#define GIT_COMMIT \"[86695068bf53dd6f4335b9f8020a0011c14b593a]\"\n",
+        )
+        .map_err(|e| e.to_string())?;
         compile_bridge(&root, &generated, os, target_env, &deployment);
     }
     #[cfg(not(feature = "bridge"))]
@@ -619,10 +621,14 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
         }
     }
     let source = source_identity(&verovio_dir, track_inputs)?;
+    verify_hash(&source, FORK_INPUT_SHA256)?;
     let generated = out.join("verovio-include");
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
-    fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")
-        .map_err(|e| e.to_string())?;
+    fs::write(
+        generated.join("git_commit.h"),
+        "#define GIT_COMMIT \"[86695068bf53dd6f4335b9f8020a0011c14b593a]\"\n",
+    )
+    .map_err(|e| e.to_string())?;
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let shim = manifest.join("compat.cpp");
     println!("cargo:rerun-if-changed={}", shim.display());
@@ -668,12 +674,13 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     sources.sort();
     build.files(sources);
     build
+        .include(verovio_dir.join("tools"))
         .file(verovio_dir.join("external/pugixml/src/pugixml.cpp"))
         .file(verovio_dir.join("tools/c_wrapper.cpp"));
     let compiler = build.get_compiler();
     let mut objects = build.compile_intermediates();
     let mut compatibility = configure(true, cc::Build::new());
-    compatibility.file(&shim);
+    compatibility.include(verovio_dir.join("tools")).file(&shim);
     objects.extend(compatibility.compile_intermediates());
     let mut hb = configure(true, cc::Build::new());
     upstream_warnings(&mut hb);
@@ -713,7 +720,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     for object in objects {
         archive.object(object);
     }
-    let portable = if source == STOCK_INPUT_SHA256 {
+    let portable = if source == FORK_INPUT_SHA256 {
         portable_identity(target, os, target_env, &deployment).ok()
     } else {
         None
@@ -755,7 +762,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=VEROVIOXIDE_PREBUILT_MANIFEST");
     println!("cargo:rerun-if-env-changed=VEROVIOXIDE_HEADER_DIR");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
-    for path in ["compat.cpp", "src/lib.rs", "src/bindings.rs"] {
+    for path in ["compat.cpp", "entry.h", "src/lib.rs", "src/bindings.rs"] {
         println!("cargo:rerun-if-changed={path}");
     }
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));

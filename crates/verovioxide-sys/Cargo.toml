@@ -43,3 +43,6 @@ verovioxide-data = { version = "0.3.0", path = "../verovioxide-data" }
 base64 = "0.22"
 tempfile = "3"
 serde_json = "1"
+
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"

@@ -1,6 +1,6 @@
 # verovioxide-data
 
-Bundled stock Verovio 6.5.0 resources for
+Bundled unchanged Verovio 6.5.0 resources for
 [verovioxide](https://crates.io/crates/verovioxide). The default safe
 crate embeds these resources through its `bundled-data` feature.
 

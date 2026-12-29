@@ -1364,6 +1364,7 @@ dependencies = [
  "cxx-build",
  "dunce",
  "flate2",
+ "libc",
  "serde_json",
  "sha2",
  "tar",

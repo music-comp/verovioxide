@@ -24,6 +24,7 @@ class Native {
 public:
     Native(bool with_resources, ::rust::Slice<const uint8_t> path);
     ~Native();
+    bool test_host_policy(::rust::Slice<const uint8_t> data);
     bool load_file(::rust::Slice<const uint8_t> a0);
     bool load_data(::rust::Slice<const uint8_t> a0);
     bool load_zip_data_base64(::rust::Slice<const uint8_t> a0);

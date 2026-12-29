@@ -8,7 +8,7 @@ should use the safe [verovioxide](https://crates.io/crates/verovioxide) crate.
 verovioxide-sys = "0.3"
 ```
 
-The build compiles stock Verovio 6.5.0. A C/C++ toolchain is required.
+The build compiles the pinned music-comp Verovio 6.5.0 fork. A C/C++ toolchain is required.
 Set `VEROVIO_SOURCE_DIR` to a matching local source tree to avoid downloading
 the pinned source archive. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`
 for the entire consumer build.
@@ -26,9 +26,12 @@ It also requires `VEROVIOXIDE_HEADER_DIR` when consuming a prebuilt.
 See [local prebuilt instructions](https://github.com/music-comp/verovioxide/blob/main/docs/local-prebuilt.md)
 for supported profiles and trust requirements.
 
-Raw functions require the caller to uphold their documented safety and
-lifetime requirements. They do not participate in the safe crate's
-native-call lock. Logging and other native state can be process-global.
+Raw functions require the caller to uphold their documented pointer and
+lifetime requirements. Binding-owned raw and CXX calls share a native entry
+lock. Foreign native clients must coordinate separately. Logging and other
+native state can be process-global. After a caught exception, inspect the
+thread-local diagnostic with `verovioxide_raw_take_error` and destroy the
+affected handle. The raw default stderr capture policy remains active.
 
 The [font registration example](examples/register_fonts.rs) exercises the
 raw interface. First-party code is MIT OR Apache-2.0. Third-party notices

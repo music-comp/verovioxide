@@ -979,33 +979,8 @@ fn test_query_page_and_attributes() {
 
 #[test]
 #[serial]
-fn test_stock_default_timing_discrepancy_p02_d01() {
-    // Track the observed stock 6.5 behavior until the native owner resolves
-    // P02-D01. This is a discrepancy witness, not the desired timing contract.
-    let mut toolkit = support::toolkit().unwrap();
-    toolkit
-        .load_data(include_str!("fixtures/mei/query-ids.mei"))
-        .unwrap();
-    assert_eq!(toolkit.get(Time::of("p02-d")).unwrap(), 500.0);
-    let times = json_result(toolkit.get(Times::of("p02-d")));
-    assert_ne!(times["tstampOn"], serde_json::json!([500.0]));
-}
-
-#[test]
-#[serial]
 fn test_query_time_and_times() {
-    // Stock 6.5 default expansion leaves the notation document's timing
-    // arrays unset. Explicitly select unexpanded output before loading.
-    let mut toolkit = support::toolkit().unwrap();
-    let svg = toolkit
-        .render_data(
-            include_str!("fixtures/mei/query-ids.mei"),
-            Some(r#"{"expandNever":true}"#),
-        )
-        .unwrap();
-    assert_valid_svg(&svg);
-    let options: serde_json::Value = serde_json::from_str(&toolkit.get_options()).unwrap();
-    assert_eq!(options["expandNever"], true);
+    let toolkit = query_fixture();
     assert_eq!(toolkit.get(Time::of("p02-c")).unwrap(), 0.0);
     assert_eq!(toolkit.get(Time::of("p02-d")).unwrap(), 500.0);
     assert_eq!(toolkit.get(Time::of("missing")).unwrap(), 0.0);
@@ -2118,4 +2093,73 @@ fn test_generic_image_native_path_bytes() {
         Err(verovioxide::Error::NullByteInString(_))
     ));
     assert_eq!(std::fs::read(path).unwrap(), b"original");
+}
+
+#[test]
+#[serial]
+fn test_native_default_repeat_fraction_and_reload() {
+    let mut toolkit = support::toolkit().unwrap();
+    let repeat = include_str!("fixtures/mei/timing-repeat.mei");
+    let reload = include_str!("fixtures/mei/timing-reload.mei");
+    for detailed_first in [false, true] {
+        toolkit.load_data(repeat).unwrap();
+        let id = "target-rend2";
+        if !detailed_first {
+            assert_eq!(toolkit.get(Time::of(id)).unwrap(), 1500.0);
+        }
+        let detail = json_result(toolkit.get(Times::of(id)));
+        assert_eq!(detail["tstampOn"], serde_json::json!([1500.0]));
+        assert_eq!(detail["tstampOff"], serde_json::json!([2000.0]));
+        assert_eq!(detail["qfracOn"], serde_json::json!([[3, 1]]));
+        assert_eq!(detail["qfracOff"], serde_json::json!([[4, 1]]));
+        assert_eq!(detail["qfracDuration"], serde_json::json!([[1, 1]]));
+        assert_eq!(toolkit.get(Time::of(id)).unwrap(), 1500.0);
+        assert_eq!(toolkit.get(Time::of("missing")).unwrap(), 0.0);
+        assert_eq!(
+            json_result(toolkit.get(Times::of("missing"))),
+            serde_json::json!({})
+        );
+        toolkit.load_data(reload).unwrap();
+        let reloaded = json_result(toolkit.get(Times::of("target")));
+        assert_eq!(reloaded["tstampOn"], serde_json::json!([0.0]));
+        assert_eq!(reloaded["tstampOff"], serde_json::json!([500.0]));
+        assert_eq!(reloaded["qfracDuration"], serde_json::json!([[1, 1]]));
+        assert_eq!(
+            json_result(toolkit.get(Times::of(id))),
+            serde_json::json!({})
+        );
+    }
+    let fractional = reload.to_owned().replace(
+        "<note xml:id=\"target\" dur=\"4\"",
+        "<note dur=\"8\" oct=\"4\" pname=\"c\" />\n<note xml:id=\"target\" dur=\"8\"",
+    );
+    assert_ne!(fractional, reload);
+    toolkit.load_data(&fractional).unwrap();
+    let detail = json_result(toolkit.get(Times::of("target")));
+    assert_eq!(detail["tstampOn"], serde_json::json!([250.0]));
+    assert_eq!(detail["tstampOff"], serde_json::json!([500.0]));
+    assert_eq!(detail["qfracOn"], serde_json::json!([[1, 2]]));
+    assert_eq!(detail["qfracDuration"], serde_json::json!([[1, 2]]));
+}
+
+#[test]
+#[serial]
+fn test_native_humdrum_cache_is_per_handle() {
+    let mut first = support::toolkit().unwrap();
+    let mut second = support::toolkit().unwrap();
+    first.load(SIMPLE_MEI).unwrap();
+    second.load(SIMPLE_MEI).unwrap();
+    let c = "**kern\n4c\n*-\n";
+    let d = "**kern\n4d\n*-\n";
+    let a = first.convert_humdrum_to_humdrum(c).unwrap();
+    let b = second.convert_humdrum_to_humdrum(d).unwrap();
+    assert!(a.contains("4c") && b.contains("4d"));
+    assert_eq!(first.get_humdrum().unwrap(), a);
+    assert_eq!(second.get_humdrum().unwrap(), b);
+    drop(second);
+    assert_eq!(first.get_humdrum().unwrap(), a);
+    first.load_data(SIMPLE_MEI).unwrap();
+    let regenerated = first.get_humdrum().unwrap();
+    assert_ne!(regenerated, b);
+    assert!(!regenerated.is_empty());
 }

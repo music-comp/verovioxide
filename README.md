@@ -1,11 +1,12 @@
 # Verovioxide
 
 [![CI](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml/badge.svg)](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml)
+![Verovio 6.5.0](https://img.shields.io/badge/Verovio-6.5.0-blue)
 [![Crate](https://img.shields.io/crates/v/verovioxide.svg)](https://crates.io/crates/verovioxide)
 [API documentation](https://docs.rs/verovioxide/)
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
-engraving library. The workspace targets stock Verovio 6.5.0 and Rust 1.85
+engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/86695068bf53dd6f4335b9f8020a0011c14b593a) and Rust 1.85
 or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
 package versions remain 0.3.0 until release preparation. The APIs below describe
 this source tree; the published 0.3 release has a different API.
@@ -81,7 +82,7 @@ let midi_json = toolkit.render_to_midi_json()?;
 
 Previously saved options can be read with `Options::from_json`. The legacy
 `minMeasureWidth` and `expansion` keys remain readable and serialize as
-`measureMinWidth` and `expand`. See the migration notes for removed controls. The safe API provisionally prevents
+`measureMinWidth` and `expand`. See the migration notes for removed controls. The safe API prevents
 enabling `setLocale` because it changes process-global locale.
 
 ## Resources and fonts
@@ -132,7 +133,7 @@ includes a [raw registration example](https://github.com/music-comp/verovioxide/
   compiles the native library. A no-default build also selects source unless
   `prebuilt` alone is requested without a trusted local manifest. No remote prebuilt is downloaded.
   The `bridge` feature adds the typed transport used by the safe crate.
-- `verovioxide-data` embeds the stock resource files.
+- `verovioxide-data` embeds the unchanged resource files.
 
 Cargo reuses native outputs when inputs are unchanged. Use a new
 `CARGO_TARGET_DIR` for a fresh build. The native library is statically
@@ -144,14 +145,15 @@ separately. This scope does not establish complete native semantic safety.
 The native schema contains 227 options, including nine command-only keys.
 The typed builder covers a subset and checked JSON provides access to
 additional supported options. `Toolkit` is Send and not Sync. Safe calls
-serialize native access, including construction and destruction. Raw and
-foreign callers do not share that lock. Logging is process-global and
-Humdrum buffer isolation remains limited. Stock 6.5 default timing can
-disagree between scalar and detailed Times responses. For affected scores,
-set `{"expandNever":true}` before loading to obtain consistent timing in
-the verified fixture. A native exception poisons its
-handle. Retrieve the error with `take_native_error` and discard the
-handle. Native assertions and allocation exhaustion are outside the
+serialize binding-owned native access, including construction, destruction
+and raw calls. Foreign native clients must coordinate separately. Safe calls
+preserve host stderr and locale. Raw calls retain native capture and global
+controls. Logging remains process-global. Default timing is verified for the
+included repeat and reload fixtures. A native exception poisons its handle.
+Retrieve the error with `take_native_error` and discard the handle. Raw callers
+can read or take the first pending thread-local error with
+`verovioxide_raw_error` and `verovioxide_raw_take_error`. Native assertions,
+invalid pointers, termination and allocation exhaustion remain outside the
 exception barrier's recovery guarantees.
 
 ## Examples and development

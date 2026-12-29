@@ -14,7 +14,7 @@
 //! - Native logging, locale and Humdrum state are shared. Serialize calls
 //!   involving shared state across handles and keep returned strings as owned copies.
 //! - MIDI and timing operations require a loaded score. Native code may assert
-//!   or throw on invalid input. The C wrapper has no exception barrier.
+//!   or throw on invalid input. Rust calls use guarded binding-owned exports. Native assertions and termination remain possible.
 //! - Font byte lengths must fit a nonnegative C int and describe readable
 //!   buffers. Metadata, aliases and paths must be valid NUL-terminated strings.
 //!
@@ -67,6 +67,7 @@ unsafe extern "C" {
     /// # Arguments
     ///
     /// * `value` - `true` to enable logging, `false` to disable
+    #[link_name = "verovioxide_guarded_enableLog"]
     pub fn enableLog(value: bool);
 
     /// Enable or disable logging to an internal buffer.
@@ -77,6 +78,7 @@ unsafe extern "C" {
     /// # Arguments
     ///
     /// * `value` - `true` to enable buffer logging, `false` to disable
+    #[link_name = "verovioxide_guarded_enableLogToBuffer"]
     pub fn enableLogToBuffer(value: bool);
 
     // =========================================================================
@@ -90,6 +92,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A pointer to the newly created toolkit instance, or null on failure.
+    #[link_name = "verovioxide_guarded_vrvToolkit_constructor"]
     pub fn vrvToolkit_constructor() -> *mut c_void;
 
     /// Create a new Verovio toolkit instance with a custom resource path.
@@ -101,6 +104,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A pointer to the newly created toolkit instance, or null on failure.
+    #[link_name = "verovioxide_guarded_vrvToolkit_constructorResourcePath"]
     pub fn vrvToolkit_constructorResourcePath(resourcePath: *const c_char) -> *mut c_void;
 
     /// Create a new Verovio toolkit instance without loading resources.
@@ -110,6 +114,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A pointer to the newly created toolkit instance, or null on failure.
+    #[link_name = "verovioxide_guarded_vrvToolkit_constructorNoResource"]
     pub fn vrvToolkit_constructorNoResource() -> *mut c_void;
 
     /// Destroy a Verovio toolkit instance and free its resources.
@@ -121,6 +126,7 @@ unsafe extern "C" {
     /// # Safety
     ///
     /// The toolkit pointer must be valid and must not be used after this call.
+    #[link_name = "verovioxide_guarded_vrvToolkit_destructor"]
     pub fn vrvToolkit_destructor(tkPtr: *mut c_void);
 
     // =========================================================================
@@ -137,6 +143,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the action was successful, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_edit"]
     pub fn vrvToolkit_edit(tkPtr: *mut c_void, editorAction: *const c_char) -> bool;
 
     /// Legacy alias for `vrvToolkit_editResponse`.
@@ -150,6 +157,7 @@ unsafe extern "C" {
     ///
     /// A JSON string with edit information. The pointer is valid until the next
     /// API call that returns a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_editInfo"]
     pub fn vrvToolkit_editInfo(tkPtr: *mut c_void) -> *const c_char;
 
     // =========================================================================
@@ -165,6 +173,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A JSON string describing all available options.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getAvailableOptions"]
     pub fn vrvToolkit_getAvailableOptions(tkPtr: *mut c_void) -> *const c_char;
 
     /// Get the default values for all options.
@@ -176,6 +185,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A JSON string with default option values.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getDefaultOptions"]
     pub fn vrvToolkit_getDefaultOptions(tkPtr: *mut c_void) -> *const c_char;
 
     /// Get the current option values.
@@ -187,6 +197,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A JSON string with current option values.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getOptions"]
     pub fn vrvToolkit_getOptions(tkPtr: *mut c_void) -> *const c_char;
 
     /// Get a usage string for command-line options.
@@ -198,6 +209,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// A string describing command-line option usage.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getOptionUsageString"]
     pub fn vrvToolkit_getOptionUsageString(tkPtr: *mut c_void) -> *const c_char;
 
     /// Set toolkit options from a JSON string.
@@ -210,6 +222,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if options were set successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_setOptions"]
     pub fn vrvToolkit_setOptions(tkPtr: *mut c_void, options: *const c_char) -> bool;
 
     /// Reset all options to their default values.
@@ -217,6 +230,7 @@ unsafe extern "C" {
     /// # Arguments
     ///
     /// * `tkPtr` - Pointer to the toolkit instance
+    #[link_name = "verovioxide_guarded_vrvToolkit_resetOptions"]
     pub fn vrvToolkit_resetOptions(tkPtr: *mut c_void);
 
     // =========================================================================
@@ -235,6 +249,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the data was loaded successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_loadData"]
     pub fn vrvToolkit_loadData(tkPtr: *mut c_void, data: *const c_char) -> bool;
 
     /// Load music data from a file.
@@ -247,6 +262,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was loaded successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_loadFile"]
     pub fn vrvToolkit_loadFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 
     /// Load compressed MusicXML data from a base64-encoded string.
@@ -259,6 +275,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the data was loaded successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_loadZipDataBase64"]
     pub fn vrvToolkit_loadZipDataBase64(tkPtr: *mut c_void, data: *const c_char) -> bool;
 
     /// Load compressed MusicXML data from a binary buffer.
@@ -272,6 +289,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the data was loaded successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_loadZipDataBuffer"]
     pub fn vrvToolkit_loadZipDataBuffer(
         tkPtr: *mut c_void,
         data: *const c_uchar,
@@ -292,6 +310,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the format was set successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_setInputFrom"]
     pub fn vrvToolkit_setInputFrom(tkPtr: *mut c_void, inputFrom: *const c_char) -> bool;
 
     /// Set the output format.
@@ -304,6 +323,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the format was set successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_setOutputTo"]
     pub fn vrvToolkit_setOutputTo(tkPtr: *mut c_void, outputTo: *const c_char) -> bool;
 
     // =========================================================================
@@ -321,6 +341,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The rendered output (format depends on outputTo setting).
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderData"]
     pub fn vrvToolkit_renderData(
         tkPtr: *mut c_void,
         data: *const c_char,
@@ -338,6 +359,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// SVG content as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToSVG"]
     pub fn vrvToolkit_renderToSVG(
         tkPtr: *mut c_void,
         page_no: c_int,
@@ -355,6 +377,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToSVGFile"]
     pub fn vrvToolkit_renderToSVGFile(
         tkPtr: *mut c_void,
         filename: *const c_char,
@@ -370,6 +393,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// Base64-encoded MIDI data.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToMIDI"]
     pub fn vrvToolkit_renderToMIDI(tkPtr: *mut c_void) -> *const c_char;
 
     /// Render the loaded document to a MIDI file.
@@ -382,6 +406,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToMIDIFile"]
     pub fn vrvToolkit_renderToMIDIFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 
     /// Render the loaded document to Plaine & Easie code.
@@ -393,6 +418,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// PAE code as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToPAE"]
     pub fn vrvToolkit_renderToPAE(tkPtr: *mut c_void) -> *const c_char;
 
     /// Render the loaded document to a PAE file.
@@ -405,6 +431,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToPAEFile"]
     pub fn vrvToolkit_renderToPAEFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 
     /// Render the expansion map for the document.
@@ -416,6 +443,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with the expansion map.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToExpansionMap"]
     pub fn vrvToolkit_renderToExpansionMap(tkPtr: *mut c_void) -> *const c_char;
 
     /// Render the expansion map to a file.
@@ -428,6 +456,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToExpansionMapFile"]
     pub fn vrvToolkit_renderToExpansionMapFile(tkPtr: *mut c_void, filename: *const c_char)
     -> bool;
 
@@ -441,6 +470,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with the timemap.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToTimemap"]
     pub fn vrvToolkit_renderToTimemap(
         tkPtr: *mut c_void,
         c_options: *const c_char,
@@ -457,6 +487,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToTimemapFile"]
     pub fn vrvToolkit_renderToTimemapFile(
         tkPtr: *mut c_void,
         filename: *const c_char,
@@ -477,6 +508,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// MEI XML content as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getMEI"]
     pub fn vrvToolkit_getMEI(tkPtr: *mut c_void, options: *const c_char) -> *const c_char;
 
     /// Save the document to a file.
@@ -490,6 +522,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_saveFile"]
     pub fn vrvToolkit_saveFile(
         tkPtr: *mut c_void,
         filename: *const c_char,
@@ -509,6 +542,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// Humdrum content as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getHumdrum"]
     pub fn vrvToolkit_getHumdrum(tkPtr: *mut c_void) -> *const c_char;
 
     /// Save the Humdrum representation to a file.
@@ -521,6 +555,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the file was saved successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getHumdrumFile"]
     pub fn vrvToolkit_getHumdrumFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 
     /// Convert Humdrum data to processed Humdrum.
@@ -533,6 +568,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// Processed Humdrum content.
+    #[link_name = "verovioxide_guarded_vrvToolkit_convertHumdrumToHumdrum"]
     pub fn vrvToolkit_convertHumdrumToHumdrum(
         tkPtr: *mut c_void,
         humdrumData: *const c_char,
@@ -548,6 +584,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// Base64-encoded MIDI data.
+    #[link_name = "verovioxide_guarded_vrvToolkit_convertHumdrumToMIDI"]
     pub fn vrvToolkit_convertHumdrumToMIDI(
         tkPtr: *mut c_void,
         humdrumData: *const c_char,
@@ -563,6 +600,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// Humdrum content.
+    #[link_name = "verovioxide_guarded_vrvToolkit_convertMEIToHumdrum"]
     pub fn vrvToolkit_convertMEIToHumdrum(
         tkPtr: *mut c_void,
         meiData: *const c_char,
@@ -581,6 +619,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The number of pages.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getPageCount"]
     pub fn vrvToolkit_getPageCount(tkPtr: *mut c_void) -> c_int;
 
     /// Get the page number containing a specific element.
@@ -593,6 +632,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The page number (1-based), or 0 if not found.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getPageWithElement"]
     pub fn vrvToolkit_getPageWithElement(tkPtr: *mut c_void, xmlId: *const c_char) -> c_int;
 
     // =========================================================================
@@ -608,6 +648,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The scale as a percentage (e.g., 100 for 100%).
+    #[link_name = "verovioxide_guarded_vrvToolkit_getScale"]
     pub fn vrvToolkit_getScale(tkPtr: *mut c_void) -> c_int;
 
     /// Set the rendering scale.
@@ -620,6 +661,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the scale was set successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_setScale"]
     pub fn vrvToolkit_setScale(tkPtr: *mut c_void, scale: c_int) -> bool;
 
     // =========================================================================
@@ -636,6 +678,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with element attributes.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getElementAttr"]
     pub fn vrvToolkit_getElementAttr(tkPtr: *mut c_void, xmlId: *const c_char) -> *const c_char;
 
     /// Get elements at a specific time in milliseconds.
@@ -648,6 +691,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with element IDs at the specified time.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getElementsAtTime"]
     pub fn vrvToolkit_getElementsAtTime(tkPtr: *mut c_void, millisec: c_int) -> *const c_char;
 
     /// Get expansion IDs for an element.
@@ -660,6 +704,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with expansion IDs.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getExpansionIdsForElement"]
     pub fn vrvToolkit_getExpansionIdsForElement(
         tkPtr: *mut c_void,
         xmlId: *const c_char,
@@ -675,6 +720,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with MIDI values.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getMIDIValuesForElement"]
     pub fn vrvToolkit_getMIDIValuesForElement(
         tkPtr: *mut c_void,
         xmlId: *const c_char,
@@ -693,6 +739,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The notated ID as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getNotatedIdForElement"]
     pub fn vrvToolkit_getNotatedIdForElement(
         tkPtr: *mut c_void,
         xmlId: *const c_char,
@@ -708,6 +755,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The time in milliseconds.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getTimeForElement"]
     pub fn vrvToolkit_getTimeForElement(tkPtr: *mut c_void, xmlId: *const c_char) -> c_double;
 
     /// Get timing information for an element.
@@ -720,6 +768,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with timing information.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getTimesForElement"]
     pub fn vrvToolkit_getTimesForElement(tkPtr: *mut c_void, xmlId: *const c_char)
     -> *const c_char;
 
@@ -737,6 +786,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with descriptive features.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getDescriptiveFeatures"]
     pub fn vrvToolkit_getDescriptiveFeatures(
         tkPtr: *mut c_void,
         options: *const c_char,
@@ -755,6 +805,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The resource path as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getResourcePath"]
     pub fn vrvToolkit_getResourcePath(tkPtr: *mut c_void) -> *const c_char;
 
     /// Set the resource path.
@@ -767,6 +818,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the path was set successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_setResourcePath"]
     pub fn vrvToolkit_setResourcePath(tkPtr: *mut c_void, path: *const c_char) -> bool;
 
     // =========================================================================
@@ -779,6 +831,7 @@ unsafe extern "C" {
     ///
     /// * `tkPtr` - Pointer to the toolkit instance
     /// * `c_options` - JSON options string (can be empty)
+    #[link_name = "verovioxide_guarded_vrvToolkit_redoLayout"]
     pub fn vrvToolkit_redoLayout(tkPtr: *mut c_void, c_options: *const c_char);
 
     /// Redo the pitch position layout for the current page.
@@ -786,6 +839,7 @@ unsafe extern "C" {
     /// # Arguments
     ///
     /// * `tkPtr` - Pointer to the toolkit instance
+    #[link_name = "verovioxide_guarded_vrvToolkit_redoPagePitchPosLayout"]
     pub fn vrvToolkit_redoPagePitchPosLayout(tkPtr: *mut c_void);
 
     // =========================================================================
@@ -802,6 +856,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// `true` if the selection was applied successfully, `false` otherwise.
+    #[link_name = "verovioxide_guarded_vrvToolkit_select"]
     pub fn vrvToolkit_select(tkPtr: *mut c_void, selection: *const c_char) -> bool;
 
     // =========================================================================
@@ -817,6 +872,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The version string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getVersion"]
     pub fn vrvToolkit_getVersion(tkPtr: *mut c_void) -> *const c_char;
 
     /// Get the toolkit instance ID.
@@ -828,6 +884,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The instance ID string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getID"]
     pub fn vrvToolkit_getID(tkPtr: *mut c_void) -> *const c_char;
 
     /// Get the log buffer contents.
@@ -841,6 +898,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// The log contents as a string.
+    #[link_name = "verovioxide_guarded_vrvToolkit_getLog"]
     pub fn vrvToolkit_getLog(tkPtr: *mut c_void) -> *const c_char;
 
     /// Reset the XML ID seed.
@@ -851,6 +909,7 @@ unsafe extern "C" {
     ///
     /// * `tkPtr` - Pointer to the toolkit instance
     /// * `seed` - The new seed value
+    #[link_name = "verovioxide_guarded_vrvToolkit_resetXmlIdSeed"]
     pub fn vrvToolkit_resetXmlIdSeed(tkPtr: *mut c_void, seed: c_int);
 
     // =========================================================================
@@ -867,6 +926,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with validation results.
+    #[link_name = "verovioxide_guarded_vrvToolkit_validatePAE"]
     pub fn vrvToolkit_validatePAE(tkPtr: *mut c_void, data: *const c_char) -> *const c_char;
 
     /// Validate Plaine & Easie code from a file.
@@ -879,6 +939,7 @@ unsafe extern "C" {
     /// # Returns
     ///
     /// JSON string with validation results.
+    #[link_name = "verovioxide_guarded_vrvToolkit_validatePAEFile"]
     pub fn vrvToolkit_validatePAEFile(tkPtr: *mut c_void, filename: *const c_char)
     -> *const c_char;
 }
@@ -1004,14 +1065,19 @@ mod tests {
 // Additional stock 6.5 entry points. Pointer ownership follows the module safety contract.
 unsafe extern "C" {
     /// Copy the last edit response. The pointer is borrowed from the toolkit.
+    #[link_name = "verovioxide_guarded_vrvToolkit_editResponse"]
     pub fn vrvToolkit_editResponse(tkPtr: *mut c_void) -> *const c_char;
     /// Copy the edit status. This differs from the edit response.
+    #[link_name = "verovioxide_guarded_vrvToolkit_editStatus"]
     pub fn vrvToolkit_editStatus(tkPtr: *mut c_void) -> *const c_char;
     /// Export the loaded score as MusicXML in the toolkit string buffer.
+    #[link_name = "verovioxide_guarded_vrvToolkit_exportToMusicXML"]
     pub fn vrvToolkit_exportToMusicXML(tkPtr: *mut c_void) -> *const c_char;
     /// Export the loaded score to a MusicXML file.
+    #[link_name = "verovioxide_guarded_vrvToolkit_exportToMusicXMLFile"]
     pub fn vrvToolkit_exportToMusicXMLFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
     /// Register readable font bytes under a NUL-terminated alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerTextFont"]
     pub fn vrvToolkit_registerTextFont(
         tkPtr: *mut c_void,
         data: *const c_uchar,
@@ -1019,6 +1085,7 @@ unsafe extern "C" {
         alias: *const c_char,
     ) -> *const c_char;
     /// Register font bytes with NUL-terminated SMuFL metadata and alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerMusicFont"]
     pub fn vrvToolkit_registerMusicFont(
         tkPtr: *mut c_void,
         data: *const c_uchar,
@@ -1027,12 +1094,14 @@ unsafe extern "C" {
         alias: *const c_char,
     ) -> *const c_char;
     /// Register a base64-encoded text font and alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerTextFontBase64"]
     pub fn vrvToolkit_registerTextFontBase64(
         tkPtr: *mut c_void,
         data: *const c_char,
         alias: *const c_char,
     ) -> *const c_char;
     /// Register base64 music font data with SMuFL metadata and alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerMusicFontBase64"]
     pub fn vrvToolkit_registerMusicFontBase64(
         tkPtr: *mut c_void,
         data: *const c_char,
@@ -1040,12 +1109,14 @@ unsafe extern "C" {
         alias: *const c_char,
     ) -> *const c_char;
     /// Register a text font from a NUL-terminated file path and alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerTextFontFile"]
     pub fn vrvToolkit_registerTextFontFile(
         tkPtr: *mut c_void,
         filename: *const c_char,
         alias: *const c_char,
     ) -> *const c_char;
     /// Register a music font and matching SMuFL metadata file under an alias.
+    #[link_name = "verovioxide_guarded_vrvToolkit_registerMusicFontFile"]
     pub fn vrvToolkit_registerMusicFontFile(
         tkPtr: *mut c_void,
         filename: *const c_char,
@@ -1053,8 +1124,10 @@ unsafe extern "C" {
         alias: *const c_char,
     ) -> *const c_char;
     /// Render the loaded score as MIDI JSON in the toolkit string buffer.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToMIDIJson"]
     pub fn vrvToolkit_renderToMIDIJson(tkPtr: *mut c_void) -> *const c_char;
     /// Render the loaded score to a MIDI JSON file.
+    #[link_name = "verovioxide_guarded_vrvToolkit_renderToMIDIJsonFile"]
     pub fn vrvToolkit_renderToMIDIJsonFile(tkPtr: *mut c_void, filename: *const c_char) -> bool;
 }
 
@@ -1062,3 +1135,22 @@ unsafe extern "C" {
 #[cfg(feature = "bridge")]
 #[doc(hidden)]
 pub mod bridge;
+
+unsafe extern "C" {
+    /// Read the first pending raw exception on this thread, or null.
+    /// The pointer remains valid until the next diagnostic operation on this thread.
+    pub fn verovioxide_raw_error() -> *const c_char;
+    /// Take the first pending raw exception. The returned pointer is thread-local.
+    pub fn verovioxide_raw_take_error() -> *const c_char;
+    /// Clear the first pending raw exception on this thread.
+    pub fn verovioxide_raw_clear_error();
+}
+
+unsafe extern "C" {
+    /// Exercise exception containment and stream cleanup on a live raw handle.
+    ///
+    /// # Safety
+    /// The handle must be valid. Dispose of it after this test-only fault.
+    #[doc(hidden)]
+    pub fn verovioxide_raw_test_exception(toolkit: *mut c_void, kind: c_int) -> bool;
+}

@@ -1,7 +1,8 @@
 # Slice01 · Linux source CI reuse
 
-Status: planned; executable prompt ready after complete Project02–05 plans are
-installed and Sofie hands over ownership. Plan v1.0, 2026-12-29.
+Status: correction01 pending after independent attempt01; not accepted.
+Plan v1.1, 2026-12-29. Source 9280adf, release branch unchanged at edadb30.
+Initial assignment and proposed evidence remain preserved.
 
 Start from exact origin/main edadb30f006e8c9b964368ea483151f689f70d87.
 Create local release/0.4.x there only if absent; preserve an existing ref and
@@ -35,3 +36,9 @@ CDC independently reviews; Slice02 integrates only after acceptance.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt.md | none | Duncan selected practical CI first and resolved release/0.4.x convention | Ready after all Project02–05 plans are installed and ownership handed over |
+| 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | CDC confirmed inherited coverage gap and introduced non-PR pending cancellation | Ready for Sofie correction handoff; no merge |
+
+[CDC attempt01](cdc-verification.md) preserves full checks and limits. Root
+coverage floor is not waived; public query-test strengthening and a minimal
+concurrency correction are explicitly authorized. No production behavior change,
+new timing investigation or out-of-order project execution.

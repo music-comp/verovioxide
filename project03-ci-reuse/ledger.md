@@ -6,3 +6,8 @@
 | P03-P02 | Manual macOS and unchanged platform release obligations remain explicit | Inspect workflow triggers, retained all-features/manual/release matrix and release instructions | serious | No loss of release checks | open | | No routine Windows existed |
 | P03-P03 | Reviewed CI is integrated locally into release/0.4.x rooted at Paul's exact main contribution | Verify accepted feature commit ancestry, local integration diff and final checks | serious | Ordered local integration | open | | No main/remote mutation |
 | P03-P04 | Arc/project composition and downstream routing are independently verified | Sofie checks final candidate/ledgers, CDC retro and P02/P04 dependencies with no out-of-order activation | correctness-grade | Framework; reordered plan | open | | All-project release waits remain |
+
+S01 attempt01 at 9280adf is not accepted: inherited coverage floor and non-PR
+pending cancellation require the scoped correction. [CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
+records independent checks. Project/local integration rows remain open; no P04,
+P02 or P05 implementation starts.

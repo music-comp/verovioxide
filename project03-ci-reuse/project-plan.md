@@ -1,6 +1,6 @@
 ---
 project: project03-ci-reuse
-status: planned
+status: active
 depends-on: ["origin/main edadb30 and complete Project02–05 planning"]
 blocks: ["Project04 audit execution", "Project02 resumption"]
 related: ["project02-library-hardening", "project04-verovio-rs-comparison", "project05-vvoxide-cli"]
@@ -14,6 +14,11 @@ and a rendered example while reducing duplicated native compilation and
 removing hosted macOS capacity from routine PR completion. No timing study.
 All Project02–05 plans are prepared before implementation starts; Sofie owns
 Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
+
+Current: [S01 CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
+at 9280adf requires correction01 for inherited 94.65% coverage and non-PR pending
+run cancellation. No local integration or later project starts until independent
+acceptance; source/release ancestry remains intact.
 
 ## Source, delivery and authority
 

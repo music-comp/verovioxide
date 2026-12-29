@@ -8,7 +8,11 @@ permissions:
   contents: read
 
 jobs:
+  validate-platforms:
+    uses: ./.github/workflows/platform-validation.yml
+
   local-contract:
+    needs: validate-platforms
     strategy:
       fail-fast: false
       matrix:

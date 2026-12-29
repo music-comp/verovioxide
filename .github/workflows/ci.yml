@@ -2,73 +2,42 @@ name: CI
 
 on:
   push:
-    branches: [main, 'hardening/**']
+    branches: [main, 'release/0.4.x', 'hardening/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'release/0.4.x', 'hardening/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  CARGO_TERM_COLOR: always
-  RUST_BACKTRACE: 1
-  RUST_TEST_THREADS: 1
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Test (${{ matrix.os }}, ${{ matrix.rust }})
-    runs-on: ${{ matrix.os }}
+  linux:
+    name: Linux (${{ matrix.rust }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        rust: [stable, '1.85.0']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.rust }}
-      - name: Set macOS deployment profile
-        if: runner.os == 'macOS'
-        run: echo "MACOSX_DEPLOYMENT_TARGET=13.3" >> "$GITHUB_ENV"
-      - name: Install Linux native tools
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.os }}-${{ matrix.rust }}
-      - name: Check source and fixture inventories
-        run: |
-          scripts/check-fixtures.sh
-          scripts/check-verovio-surface.py
-      - name: Test locked workspace
-        run: cargo test --workspace --locked --all-features
-      - name: Test safe feature combinations
-        if: matrix.rust == 'stable'
-        run: |
-          cargo test -p verovioxide --locked --no-default-features --all-targets
-          cargo test -p verovioxide --locked --no-default-features --doc
-          cargo test -p verovioxide --locked --no-default-features --features bundled-data --all-targets
-          cargo test -p verovioxide --locked --no-default-features --features png --all-targets
-          cargo test -p verovioxide-sys --locked --no-default-features --all-targets
-          cargo test -p verovioxide-sys --locked --no-default-features --features bundled --all-targets
-      - name: Render an example
-        if: matrix.rust == 'stable'
-        run: |
-          cargo run --locked -p verovioxide --example render_musicxml -- test-fixtures/musicxml/simple.musicxml "$RUNNER_TEMP/test-output.svg"
-          test -s "$RUNNER_TEMP/test-output.svg"
-          cargo run --locked -p verovioxide --no-default-features --example explicit_resources -- verovio/data test-fixtures/mei/simple.mei "$RUNNER_TEMP/explicit.svg"
-          test -s "$RUNNER_TEMP/explicit.svg"
+        include:
+          - rust: stable
+            quality: true
+          - rust: beta
+            quality: false
+    uses: ./.github/workflows/source-validation.yml
+    with:
+      runner: ubuntu-latest
+      rust: ${{ matrix.rust }}
+      quality: ${{ matrix.quality }}
+      all-features: false
 
-  fresh-msrv:
-    name: Fresh Rust 1.85 resolution
+  msrv:
+    name: Rust 1.85 locked and fresh resolution
     runs-on: ubuntu-latest
     env:
       CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+      RUST_TEST_THREADS: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,33 +48,10 @@ jobs:
       - name: Install native tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config
-      - name: Resolve and check in this disposable checkout
+          sudo apt-get install -y build-essential cmake pkg-config
+      - name: Check locked and freshly resolved workspace
         run: |
+          cargo check --locked --workspace --all-targets
           rm Cargo.lock
           cargo generate-lockfile
-          cargo check --workspace --all-targets --locked
-
-  quality:
-    name: Formatting, lint and documentation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-      - name: Install native tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config
-      - uses: Swatinem/rust-cache@v2
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-      - name: Build documentation
-        env:
-          RUSTDOCFLAGS: -D warnings
-        run: cargo doc --workspace --all-features --no-deps --locked
+          cargo check --locked --workspace --all-targets

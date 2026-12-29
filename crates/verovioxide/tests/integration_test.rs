@@ -1080,9 +1080,9 @@ fn test_query_midi_values() {
     use verovioxide::MidiValues;
     let toolkit = query_fixture();
     let midi = json_result(toolkit.get(MidiValues::of("p02-d")));
-    assert_eq!(midi["time"], 500);
-    assert_eq!(midi["pitch"], 62);
-    assert_eq!(midi["duration"], 500);
+    assert_eq!(midi["time"].as_f64(), Some(500.0));
+    assert_eq!(midi["pitch"].as_f64(), Some(62.0));
+    assert_eq!(midi["duration"].as_f64(), Some(500.0));
     assert_eq!(
         json_result(toolkit.get(MidiValues::of("missing"))),
         serde_json::json!({})

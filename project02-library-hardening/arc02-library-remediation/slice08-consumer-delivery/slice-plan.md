@@ -1,6 +1,6 @@
 # Slice08 · independent consumer delivery (S8a)
 
-Status: CC proposed, awaiting independent CDC review. Plan v1.0,2026-12-29.
+Status: closed; CDC accepteda58eb78, all eight rows. Plan v1.0,2026-12-29.
 Source intake2264938c56de2781fbbb7fc5a1a56b5f9f471706, stock native
 7b6b58d8201a1f42245a09f20c024806bd9ae6ec. S5 independently accepted
 at planning786e760; all518 stable/1.85 tests and96.19% included lines.
@@ -36,3 +36,9 @@ product decisions through Sofie rather than assuming a support promise.
 |2026-12-29|cc-prompt.md|none|S5 accepted; remaining independent consumer/delivery roots ready|Ready for Sofie dispatch|
 
 - 2026-12-29 · CC proposed the scoped consumer-delivery increment at `a58eb784078c7a4c08771202dcea07569d61fbf7`. See [validation](artifacts/validation.md) and [close](closing-report.md). S7 and S8b remain open.
+
+- 2026-12-29 · CDC accepteda58eb78: independent518 workspace tests,
+  no-default333/PNG-only369,1.85 all-target check and96.19% report.
+  [Verification](cdc-verification.md), [retrospective](cdc-retrospective.md).
+  Remaining local prebuilt/workflow/Make follow-through goes to numberedS9;
+  S7 and final policy-dependent release assets/version production stay held.

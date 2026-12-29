@@ -157,3 +157,10 @@ native or delivery obligations. S7 native roots remain open.
   with final native-policy-dependent assets held. No version/publication action.
 
 - 2026-12-29 · S8a proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; independent CDC review remains pending. S7 native policy and S8b prebuilt/release workflow contract remain open.
+
+- 2026-12-29 · [S8a accepted](slice08-consumer-delivery/cdc-verification.md)
+  at a58eb78/stock7b6b58d, all eight rows. Independent518 workspace tests,
+  no-default333/PNG-only369 and1.85 all-target check pass; report96.19%.
+  Native13.3 output/package identities inspected; Sofie's exact-pin Rosetta/
+  cross/README/19-output consumer results attributed. S9 owns independent
+  local prebuilt/workflow/Make follow-through; S7 and final assets/version held.

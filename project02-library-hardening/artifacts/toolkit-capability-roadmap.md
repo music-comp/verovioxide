@@ -671,3 +671,9 @@ S8b local prebuilt contract follows separately; S7 native/global/rawIO/default
 timing policy remains held. Broader engine stages remain roadmap proposals.
 
 S8a proposes the independent consumer-delivery increment at `a58eb784078c7a4c08771202dcea07569d61fbf7`. Its [validation](../arc02-library-remediation/slice08-consumer-delivery/artifacts/validation.md) records the verified feature and package scope. Native policy and the local prebuilt contract remain open.
+
+S8a accepteda58eb78: current feature/package/MSRV/CI/docs and measured native
+mac13.3 profile are recorded in its
+[CDC review](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md).
+S9 (S8b follow-through) owns verified local prebuilt/workflow/Make composition;
+no native policy or final release readiness follows from S8a acceptance.

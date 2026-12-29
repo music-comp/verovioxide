@@ -272,3 +272,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   No new release/publication authority or version bump.
 
 - 2026-12-29 · S8a consumer-delivery candidate `a58eb784078c7a4c08771202dcea07569d61fbf7` proposed for independent review. Native policy, prebuilt contract and release preparation remain open.
+
+- 2026-12-29 · [S8a accepted](arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md)
+  at a58eb78/stock7b6b58d with eight rows/518 current tests and96.19% report.
+  Packages, features,1.85,CI/docs and native13.3 have bounded evidence.
+  S9 (S8b follow-through) owns local prebuilt/workflow/Make residuals; native
+  policy and P02-D01 plus final version/assets/release composition remain held.

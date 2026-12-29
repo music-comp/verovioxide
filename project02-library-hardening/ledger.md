@@ -1,5 +1,11 @@
 # Project 02 · acceptance and composition ledger
 
+Current 2026-12-29: S11 is independently accepted on 86695068 and Sofie reports
+the support push verified. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) is open for actual Rust/FFI/
+producer/prebuilt integration; hardening is still ae19c51/stock 7b6b58d. All
+higher-scale open rows remain open. Historical updates below retain their
+issued-time status; no Arc02/project/release acceptance follows.
+
 Open rows are obligations, not completion claims. A done row needs at least
 independently reproduced evidence at this scale. CDC assembles; Sofie supplies
 independent composition; Duncan retains Operator acceptance/publication decisions.
@@ -11,7 +17,7 @@ independent composition; Duncan retains Operator acceptance/publication decision
 | P02-P03 | Hardened crates compose through safe/native/resource contracts, preserve required behavior and pass code quality, meaningful tests and 95% included line coverage | Run required Make gates, affected feature/MSRV/native/consumer checks; inspect report population and regression outcomes | serious | AGENTS; Arc02 | open | | Excluded sys/native lines are not covered by the percentage |
 | P02-P04 | Local 0.4.0 candidate, release notes, generated packages and tag/crates.io preparation are reviewable at one exact candidate SHA | Inspect metadata/artifacts/licenses, packaged consumer outside ancestry, dry-run/staged dependency evidence and proposed tag instructions | correctness-grade | Release-preparation authority; Arc03 | open | | No tag creation, push, merge or publication needed |
 | P02-P05 | Arcs compose into the authorised candidate, findings reconcile, independent higher-scale verification and CDC retrospectives are complete | Sofie verifies candidate and cross-arc ledger, review and retrospective records; record Operator decision separately | serious | Framework higher-scale gates | open | | Child acceptance is insufficient; Operator acceptance remains pending |
-| P02-P06 | Work ends at the publication pause, preserving root checkout, existing releases and other-owned changes | Inspect local branch/ref/status/diffs and handoff action record; state pending publication authority | serious | Duncan's explicit action boundary | open | | No external write is authorised |
+| P02-P06 | Work ends at the publication pause, preserving root checkout, existing releases and other-owned changes | Inspect local branch/ref/status/diffs and handoff action record; state pending publication authority | serious | Duncan's explicit action boundary | open | | No Verovioxide release/publication write is authorized; tested fork pushes are Sofie-owned after review |
 
 S9 is independently accepted at ae19c51: [CDC verification](arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). Project-scale rows remain open; this review grants no project acceptance. Arc01 has its recorded independent composition, while C01/C02/C04/C05/raw C03/P02-D01, Arc02 composition and final 0.4 release preparation remain outstanding. The [held S7 decision point](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point) records options and limits. Arc03 also retains actual final asset metadata/privacy/determinism and per-produced-bundle digest checks.
 

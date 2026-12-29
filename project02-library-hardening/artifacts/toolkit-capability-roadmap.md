@@ -10,8 +10,8 @@ has not been merged or released.
 | --- | --- |
 | **Implemented** | [Direct Toolkit calls](#bridge-choice), owned results, category help, MusicXML export, MIDI JSON, runtime font registration, checked options and the existing raw C API. [Delivered capabilities and tests](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map) |
 | **Verified locally** | [Packages and features](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilt libraries](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). The current test counts are 521 workspace and 513 prebuilt. Rust line coverage is 96.19% with sys and native code excluded. |
-| **Three fork bug fixes verified** | [S7 timing](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) and [S10 Humdrum/writes](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md) are accepted; support is852c28e1 and three independent topics were pushed by Sofie. Verovioxide still uses stock 6.5. [S11](../arc02-library-remediation/slice11-safe-host-capture-hook/slice-plan.md) adds only the native capture opt-out; S12 later wires safe-host/FFI and source/prebuilt integration. |
-| **Waiting for native fixes** | Repeat the affected checks, complete the library review, bump all three crates to 0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
+| **Fork ready; Rust integration open** | [S7 timing](../arc02-library-remediation/slice07-native-timing/cdc-verification.md), [S10 Humdrum/writes](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md) and [S11 capture hook](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md) are accepted; Sofie verified support 86695068 pushed. Verovioxide still uses stock 6.5. [S12](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) now integrates safe-host/contained FFI and matching source/prebuilt identities. |
+| **Waiting for integrated verification** | Repeat the affected checks, complete the library review, bump all three crates to 0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
 | **Future proposals** | [Score traversal, structured edits, drawing devices, callbacks and wider engine access](#medium-and-longer-term), more typed options and [weekly upstream monitoring](#freshness-and-published-claims). |
 
 The [stage table](#proposed-stages-and-user-outcomes) tracks implementation.
@@ -131,19 +131,20 @@ direct C++/raw C, with matching ABI drivers, unchanged normal bytes and
 preserved diagnostics. Sofie reports all accepted heads pushed atomically;
 develop stays7b81177.
 
-**Next local assignment:** [S11 support-only capture hook](../arc02-library-remediation/slice11-safe-host-capture-hook/slice-plan.md)
-prefers one protected virtual const/noexcept predicate, default true, checked
-first in both redirect operations. A later private safe subclass returns false
-immutably. It minimizes override surface versus two hooks or mutable flag state.
-No upstream topic/default change or current Rust wiring is assigned. A changed
-vtable requires rebuilt matching native core/headers and later new identity.
+**Native enabler accepted:** [S11 CDC review](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md)
+accepts support 86695068. The protected const/noexcept predicate defaults true;
+first guards make both capture operations no-ops for an immutable false override.
+Fresh baseline/fixed matching-header builds prove in-call host identity, default
+preservation, controlled unwind and S7/S10 regressions. Sofie reports push
+verified; both develop refs remain7b81177. No upstream topic/default change.
 
-**S12 remains later:** select opt-out for the safe CXX-owned object, remove its
-old StreamGuard restoration, retain safe locale protection and document unsafe
-raw controls, contain exceptions at Rust FFI boundaries, and update fork pin/
-source fallback/expected hashes/headers/producer/prebuilt recipes coherently.
-No stock prebuilt or stock source archive can stand in for accepted fork code.
-No S12 implementation or release change is made by this handoff.
+**Next local assignment:** [S12 fork/FFI integration](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md).
+Select opt-out for the real private CXX object and remove safe StreamGuard;
+retain locale protection, document unsafe raw controls, contain every Rust-
+facing native route and update source/fallback/core/header/prebuilt identities
+together. The exact fork archive and eight acceptance rows are in that plan.
+Stock6.5 sources/assets cannot substitute for the accepted fork. Native changes
+are accepted, but current Rust still uses stock and has not gained the hook.
 
 **New Operator decision for later integration:** “Keep host stderr and locale
 intact in safe Rust, document unsafe raw controls, and contain C++ exceptions
@@ -170,8 +171,8 @@ AGENTS/CONTRIBUTING/the PR template and the official
 | C02 locale | Duncan requires safe Rust to keep host locale intact. Preserve/document unsafe raw controls and verify safe effective routes plus destruction. Binding-local implementation/verification pending; no broad upstream option change. |
 | C04 exceptions | Duncan requires containment at the FFI boundary. Current safe CXX catch-all/poison is delivered; remaining raw-boundary/error/cleanup work is binding-local and must retain truthful diagnostics/ABI limits. Assertions/noexcept/OOM limits remain explicit. |
 
-After accepted native commits and any upstream response, separately assign
-Verovioxide integration: actual fork pin/provenance, matching native headers/
+S12 is assigned from the accepted native commits; an upstream response is not
+a prerequisite. Integrate actual fork pin/provenance, matching native headers/
 CXX core and fresh manifests/packages/profile checks. No stock prebuilt can
 be assumed valid after native changes. Keep notices and Send/!Sync/resource/
 failure witnesses. The native bug fixes do not themselves accept Arc02 or
@@ -195,10 +196,11 @@ does not authorize remote assets or remove final policy-dependent checks.
 | S4 | [Implemented](../arc02-library-remediation/slice04-stock-650-producer/cdc-verification.md) | Stock 6.5.0, raw bindings, 15 resource files, third-party notices and runtime fonts. |
 | S5 | [Implemented](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md) | Direct CXX, category help, owned outputs, edit response and status, safe font registration, MusicXML, MIDI JSON, 34 typed controls and checked JSON. Legacy saved options remain readable. |
 | S6 | Covered by S3–S5 and S8 | No additional caller implementation needed after testing those changes together. |
-| S7 | [Timing accepted in fork](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) | Fork and safe-host requirements are decided. S10 native bugs are accepted; S11 enabler is ready and S12 integration remains later. |
+| S7 | [Timing accepted in fork](../arc02-library-remediation/slice07-native-timing/cdc-verification.md) | Fork and safe-host requirements are decided. S10 native bugs are accepted; S11 enabler is accepted; S12 integration is open. |
 | S8–S9 | [Packages](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilts](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md) implemented | These checks were independent of S7. They must run again against any changed native build. |
-| S10–S11 | [S10 accepted](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md); [S11 ready](../arc02-library-remediation/slice11-safe-host-capture-hook/slice-plan.md) | Native bugs are fixed in the fork. The support-only capture hook preserves ordinary raw/upstream defaults; safe Rust integration remains S12. |
-| Release preparation | Waiting on S7 and integrated review | Prepare 0.4.0 versions, package validation, notes and release instructions. The dry run used the existing 0.3.0 versions. |
+| S10–S11 | [S10 accepted](../arc02-library-remediation/slice10-native-instance-and-write-fixes/cdc-verification.md); [S11 accepted](../arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md) | Native bugs are fixed in the fork. The support-only capture hook preserves ordinary raw/upstream defaults; safe Rust integration is assigned in S12. |
+| S12 | [Open](../arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) | Genuine safe-host behavior, all Rust-facing exception barriers and accepted fork/core/header/fallback/local-prebuilt identity, with current consumer gates. |
+| Release preparation | Waiting on S12 and independent integrated review | Prepare 0.4.0 versions, package validation, notes and release instructions. The dry run used the existing 0.3.0 versions. |
 
 ## Medium and longer term
 
@@ -751,3 +753,9 @@ For 6.5, the following are particularly important source traces.
   Native default and immutable opt-out controls pass on matching builds.
   CDC review and support push remain pending. S12 owns safe Rust selection,
   stream-guard removal, locale/FFI verification and native integration.
+
+- 2026-12-29 · S11 independently accepted on 86695068 with fresh matching-header
+  default/opt-out/unwind and S7/S10 native regressions. Sofie reports accepted
+  support push verified. Opened S12 actual Rust/FFI/fork producer and matching
+  local-prebuilt integration at ae19c51/stock 7b6b58d. Higher-scale acceptance,
+  final release/version/assets and public issue/PR filing remain separate.

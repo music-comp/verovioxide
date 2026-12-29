@@ -1,8 +1,9 @@
 # Arc02 · library remediation
 
 Status: active. S1–S5/S7 timing/S8a/S9 are accepted at bounded scopes;
-S6 is reconciled. S10 independent native bugs are accepted; S11 support-only capture enabler is ready. Safe-host requirements
-are chosen for later binding-local integration; Arc02 composition remains open.
+S6 is reconciled. S10 native bugs and S11 support-only capture enabler are
+independently accepted and Sofie-reported pushed. S12 actual Rust/source/header/
+FFI/prebuilt integration is open; Arc02 composition remains open.
 Updated 2026-12-29. Implement all 25 accepted roots and review qualifications
 as useful checked increments, retaining current native/integration limits.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
@@ -14,8 +15,10 @@ Consume the [accepted roadmap](../arc01-audit-and-remediation-plan/slice02-remed
 with the [governing CDC qualifications](../arc01-audit-and-remediation-plan/slice02-remediation-roadmap/cdc-verification.md),
 not its superseded broad dependency holds. Same explicit Autonomous Mode roles:
 Luna CC, Sol CDC independent slice review, Sofie independent arc composition;
-requested model/settings and scope persist from the project plan. No external
-action or publication is authorised. Check current ownership/pins at each handoff.
+requested model/settings and scope persist from the project plan. CC/CDC make
+no external writes; Sofie owns authorized tested fork pushes after acceptance.
+Public issue/PR drafts await Duncan review; release remains paused. Check
+current ownership/pins at each handoff.
 
 The [current Operator decisions](../project-plan.md#operator-decisions-and-next-handoff)
 supersede future 5.7-specific recipes. S1 remains an accepted historical 5.7
@@ -36,7 +39,8 @@ migration; C exports alone still do not establish broader engine parity.
 | [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | Closed; S8a accepted a58eb78 and S9 local prebuilt follow-through accepted ae19c51. No release-ready claim |
 | [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
 | [10 · Native instance/write fixes](slice10-native-instance-and-write-fixes/slice-plan.md) | Independent C05/C03 commits/topics and eight-state native composition. | Closed; support 852c28e1/topics 5355dc18,d35ab706 independently accepted and Sofie-reported pushed; integration pending |
-| [11 · Support capture hook](slice11-safe-host-capture-hook/slice-plan.md) | Minimal protected predicate guarding both redirects, default true, opted-out failure/no-op evidence, no upstream topic or default change. | Open at support 852c28e1; Rust/FFI/producer wiring remains S12 |
+| [11 · Support capture hook](slice11-safe-host-capture-hook/slice-plan.md) | Minimal protected predicate guarding both redirects, default true, opted-out failure/no-op evidence, no upstream topic or default change. | Closed; CDC accepted 86695068 and Sofie reports push verified; safe Rust wiring remains S12 |
+| [12 · Fork/FFI integration](slice12-fork-and-ffi-integration/slice-plan.md) | Exact fork producer/fallback, private safe-host adapter, complete Rust-facing CXX/raw exception containment, matching new local prebuilt and current consumer gates. | Open at hardening ae19c51/stock 7b6b58d; accepted pushed target 86695068 |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -55,8 +59,9 @@ OUT_DIR and parallel cc rather than introducing an unnecessary cache product.
 Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
-Duncan chose the native fork, superseding checked-copy changes. Slice07 timing
-is locally assigned; safe-host requirements are chosen for later binding-local integration.
+Duncan chose the native fork, superseding checked-copy changes. S7/S10 native
+fixes and S11 capture hook are accepted; S12 integrates the chosen safe-host
+requirements and contained FFI into actual Rust consumers.
 Direct Toolkit migration is implemented and accepted in S5. Current delivery work is accepted
 through S9, with final native-dependent revalidation outstanding. First-party licensing, unsupported typed
 controls and obsolete font flags now have explicit Operator decisions. These
@@ -159,7 +164,7 @@ native or delivery obligations. S7 native roots remain open.
 
 - 2026-12-29 · Opened [Slice08 S8a](slice08-consumer-delivery/slice-plan.md)
   at 2264938/stock 7b6b58d after S5 acceptance. Feature/package/CI/docs residuals
-  proceed independently of S7. Use verified native mac13.3 default and explicit
+  proceed independently of S7. Use verified native mac 13.3 default and explicit
   full-consumer/CI13.3; reject incompatible lower overrides with guidance.
   S8b verified local prebuilt contract remains a subsequent scoped assignment,
   with final native-policy-dependent assets held. No version/publication action.
@@ -235,3 +240,9 @@ S11 proposed on 2026-12-29. The support-only capture hook and its native
 default/opt-out/failure checks are recorded in [the S11 close](slice11-safe-host-capture-hook/closing-report.md).
 CDC review, authorized support push and S12 safe adapter integration remain
 pending. Arc02 composition and release preparation remain open.
+
+- 2026-12-29 · S11 independently accepted on 86695068 with fresh matching-header
+  default/opt-out/unwind and S7/S10 native regressions. Sofie reports accepted
+  support push verified. Opened S12 actual Rust/FFI/fork producer and matching
+  local-prebuilt integration at ae19c51/stock 7b6b58d. Higher-scale acceptance,
+  final release/version/assets and public issue/PR filing remain separate.

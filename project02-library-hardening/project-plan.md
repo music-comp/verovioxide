@@ -42,11 +42,12 @@ d35ab706 pass individual and composition tests. Sofie reports those heads pushed
 atomically; develop remains7b81177. Native support now contains the three
 focused bug fixes, while Verovioxide still uses stock 7b6b58d.
 
-[Slice11](arc02-library-remediation/slice11-safe-host-capture-hook/slice-plan.md)
-is ready for a narrow support-only capture opt-out with unchanged defaults.
-There is no new upstream topic. S12 will later integrate the private safe
-adapter/locale/FFI policy and verified fork/source/header/prebuilt identities.
-Issue/PR drafts remain local for Duncan review.
+[Slice11](arc02-library-remediation/slice11-safe-host-capture-hook/cdc-verification.md)
+is independently accepted on support 86695068 after fresh matching-header native
+checks. Sofie reports its push verified, develop unchanged. Defaults remain
+unchanged; no upstream topic was added. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md)
+is open for actual safe-host/FFI and fork/source/header/prebuilt integration.
+Current Rust is still stock. Issue/PR drafts remain local for Duncan review.
 
 Duncan explicitly chose: keep host stderr and locale intact in safe Rust,
 document unsafe raw controls and contain C++ exceptions at FFI. Some third-party
@@ -107,7 +108,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; S7 native-policy choice and independent arc composition remain open |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; native fixes/capture enabler accepted in fork; S12 integration and independent arc composition remain open |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -368,3 +369,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   S11 opens a support-only one-predicate capture enabler, defaults unchanged.
   S12 hardening/producer/FFI integration remains unassigned; current Rust source,
   native gitlink and release state are unchanged.
+
+- 2026-12-29 · S11 independently accepted on 86695068 with fresh matching-header
+  default/opt-out/unwind and S7/S10 native regressions. Sofie reports accepted
+  support push verified. Opened S12 actual Rust/FFI/fork producer and matching
+  local-prebuilt integration at ae19c51/stock 7b6b58d. Higher-scale acceptance,
+  final release/version/assets and public issue/PR filing remain separate.

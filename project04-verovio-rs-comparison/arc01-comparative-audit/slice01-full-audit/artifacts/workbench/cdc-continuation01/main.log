@@ -1,0 +1,54 @@
+version=6.2.1 pages=1
+[Error] Unsupported option 'notARealOption'
+unknown_option=Ok(())
+[Warning] Element 'missing' not found
+[Warning] Element 'missing' not found
+missing_time=Some(0) missing_midi=Ok(None)
+times_n1=Ok(Some(ElementTimes { qfrac_on: [[0, 1]], qfrac_off: [[0, 1]], qfrac_duration: [[0, 1]], qfrac_tied_duration: [[0, 1]], tstamp_on: [0.0], tstamp_off: [0.0] })) times_n2=Ok(Some(ElementTimes { qfrac_on: [[0, 1]], qfrac_off: [[0, 1]], qfrac_duration: [[0, 1]], qfrac_tied_duration: [[0, 1]], tstamp_on: [0.0], tstamp_off: [0.0] }))
+timemap=[
+	{
+		"on": [
+			"n1" 
+		],
+		"qstamp": 0,
+		"tempo": 120,
+		"tstamp": 0 
+	},
+	{
+		"off": [
+			"n1" 
+		],
+		"on": [
+			"n2" 
+		],
+		"qstamp": 1,
+		"tstamp": 500 
+	},
+	{
+		"off": [
+			"n2" 
+		],
+		"on": [
+			"n3" 
+		],
+		"qstamp": 2,
+		"tstamp": 1000 
+	},
+	{
+		"off": [
+			"n3" 
+		],
+		"qstamp": 4,
+		"tstamp": 2000 
+	} 
+] 
+
+redo_pagewidth_before=Some(Number(2100)) after=Some(Number(2100))
+program_override_track0=[TrackEvent { delta: u28(0), kind: Midi { channel: u4(0), message: ProgramChange { program: u7(40) } } }, TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(100) } } }, TrackEvent { delta: u28(480), kind: Midi { channel: u4(5), message: NoteOff { key: u7(60), vel: u7(0) } } }, TrackEvent { delta: u28(0), kind: Meta(EndOfTrack) }]
+solo_track1=TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(100) } } }
+solo_track31=TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(0) } } }
+solo_track32=TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(100) } } }
+solo_track33=TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(100) } } }
+png_zero=Ok([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1])
+wav=[82, 73, 70, 70, 48, 0, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 2, 0, 68, 172, 0, 0, 16, 177, 2, 0, 4, 0, 16, 0, 100, 97, 116, 97, 12, 0, 0, 0, 1, 128, 255, 127, 0, 0, 255, 63, 255, 127, 1, 192]
+bad_sf2=Some(Audio("SoundFont: the RIFF chunk was not found"))

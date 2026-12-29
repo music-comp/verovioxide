@@ -1,0 +1,12 @@
+late_lyric_events=[TrackEvent { delta: u28(0), kind: Midi { channel: u4(5), message: NoteOn { key: u7(60), vel: u7(100) } } }, TrackEvent { delta: u28(480), kind: Midi { channel: u4(5), message: NoteOff { key: u7(60), vel: u7(0) } } }, TrackEvent { delta: u28(0), kind: Meta(EndOfTrack) }, TrackEvent { delta: u28(480), kind: Meta(Lyric([108, 97, 116, 101])) }]
+repeated_id_duration=Some((0.0, 100.0))
+width_before=Some(Number(2100)) after=Some(Number(2100))
+[Error] Unsupported option 'notARealOption'
+unknown_option=Ok(())
+[Warning] Element 'missing' not found
+missing_time=Some(0) first_page=1
+
+thread 'main' (38413204) panicked at /private/tmp/verovio-rs-audit.gdKHBU/candidate/crates/verovio/src/midi.rs:166:19:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+oversized_octave_panicked=true

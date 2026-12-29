@@ -1,5 +1,8 @@
 # Slice 01 · independent comparative audit of verovio-rs
 
+**Returned for correction02.** See [CDC review](cdc-verification.md) and
+[the current assignment](cc-prompt-iteration02.md). Arc01 stays open.
+
 **Audit resumed.** Duncan accepted Project 03 on 2026-12-29 at bdb2176.
 [Continuation](cc-prompt-iteration01.md) · [Resume record](artifacts/resume.md).
 The original historical P02/S13 prompt is preserved unchanged. All eight
@@ -78,6 +81,7 @@ trailers. Independent verification/retrospective follow proposed closure.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | P03 accepted; explicit comparison continuation with newer structural/API priority | Issued after alignment with the engineering comparison design |
+| 2026-12-29 | cc-prompt-iteration02.md | cc-prompt-iteration01.md | CDC R01–R06: calibrated severity/evidence, supported witnesses, timing/default globals, structural and close reconciliation | Prepared for Sofie dispatch; no later-stage activation |
 
 This status records authority/checkpoint, not an audit result or scope reduction.
 Source remains immutable eaa3c251/native 8d42439; full audit-v2 diagnosis precedes

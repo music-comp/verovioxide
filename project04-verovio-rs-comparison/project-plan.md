@@ -1,6 +1,10 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Active · Arc 01.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
+**Active · Arc 01, correction02.** [Independent review](arc01-comparative-audit/slice01-full-audit/cdc-verification.md)
+returned the first audit packet; [current assignment](arc01-comparative-audit/slice01-full-audit/cc-prompt-iteration02.md)
+completes the same diagnosis before any comparison/transfer activation.
+
+**Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
 at bdb2176 on local `release/0.4.x`. This comparison blocks
 resuming [Project 02](../project02-library-hardening/project-plan.md) implementation.
 All work lives on planning. Preserve both products and their distinct goals.
@@ -37,3 +41,7 @@ step. The [pause record](arc01-comparative-audit/slice01-full-audit/artifacts/re
 records progress, evidence and the original identifiers.
 
 2026-12-29 · v1.1 · Prioritise engineering judgement and the ownership of MIDI processing.
+
+2026-12-29 · v1.2 · CDC returned continuation01 for evidence/severity, supported
+witness, timing/global-state and structural/closure reconciliation. Scope unchanged;
+Arc02 and implementation remain paused.

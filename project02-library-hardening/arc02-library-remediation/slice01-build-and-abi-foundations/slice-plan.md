@@ -1,6 +1,6 @@
 # Slice01 · build and ABI foundations
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: closed; CDC accepted `b5d658f` on 2026-12-28. Plan v1.1, 2026-12-28. Current assignment `cc-prompt.md`.
 Source: `.worktrees/hardening`, `hardening/0.4.0`,
 `a2be888a958c96c88b1f9fec49c24d844058695f`; native
 `7135340c3cbcdf3980e1c11c5311dab59fc17094`. Same authorised Luna CC /
@@ -51,3 +51,11 @@ choices remain CC discretion. No new product/API policy is delegated here.
 
 Five corrective iterations maximum; preserve prompts. Return source/planning
 commits and all evidence for CDC independent review, then release ownership.
+
+## Close and history
+
+CC proposed close `97742e4` at exact source `b5d658f`; all six rows are
+independently accepted in [CDC verification](cdc-verification.md), with
+[retrospective](cdc-retrospective.md). This completed the original 5.7.0
+contract. Future 6.5.0 migration/surface decisions are governed by the amended
+project/arc plans; no next prompt is issued here.

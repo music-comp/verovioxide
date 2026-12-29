@@ -1,7 +1,7 @@
 ---
 project: project02-library-hardening
 status: active
-depends-on: ["Verovio 5.7.0 native contract and resources"]
+depends-on: ["Verovio 6.5.0 target and clarified public wrapper contract"]
 blocks: ["local 0.4.0 publication decision"]
 related: ["project01-verovioxide", "music-comp/verovioxide"]
 ---
@@ -33,7 +33,8 @@ that upload release assets. A later publication decision belongs to Duncan.
 | --- | --- |
 | Implementation intake | `main` at `a2be888a958c96c88b1f9fec49c24d844058695f`, clean at intake |
 | Implementation worktree | `.worktrees/hardening`, branch `hardening/0.4.0`, same initial SHA; root checkout protected |
-| Native contract | Submodule Verovio 5.7.0 at `7135340c3cbcdf3980e1c11c5311dab59fc17094` in the hardening worktree |
+| Historical audit/S1 native contract | Submodule Verovio 5.7.0 at `7135340c3cbcdf3980e1c11c5311dab59fc17094` in the hardening worktree |
+| 0.4.0 native target | Duncan chose Verovio 6.5.0 only; tag `version-6.5.0`, commit `7b6b58d8201a1f42245a09f20c024806bd9ae6ec`, tar SHA256 `9a95980411f71cbf13e6a6f96bbd799768445819c4f17e33708158d16c19b52a` (Sofie-verified intake; migration not implemented) |
 | Planning intake | Orphan `planning`, `.worktrees/planning`, `6a2ac7c54851b6f128ab5938b9fb26746e51ef4a`, clean |
 | CDC | Sol, explicitly requested Sol 6.1 High; planning, design and independent slice review |
 | CC | Luna, explicitly requested Luna 6 High; audit/implementation and self-checks |
@@ -66,7 +67,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 build/ABI foundations and early R10/95% work open |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1 accepted at b5d658f against 5.7.0; 6.5.0 Toolkit-surface planning next; code migration not dispatched |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
 Arc02's scope includes every accepted relevant finding, severity first and
@@ -111,15 +112,64 @@ child acceptance cannot establish it. Final reporting identifies delivered
 source SHA, planning SHA, checks, remaining risks and the publication pause.
 Operator acceptance remains separate from technical candidate readiness.
 
-## Current next action and version history
+## Operator decisions and next handoff
 
-Slice01 diagnosis from CC `90194c2` is independently accepted with explicit
-reviewer qualifications; source remains unchanged. Slice02 delivers the
-complete remediation roadmap with governing CDC qualifications. CDC hands planning ownership to Sofie for Luna
-dispatch; CC returns proposed-done planning for independent review. License,
-API and native-policy recommendations remain unsettled pending their actual
-owner decisions; unaffected authorised work does not need another permission
-ritual. Sofie accepted independent Arc01 composition at `adaeed6`; Arc02 S1 is now open.
+These choices supersede future portions of the original 5.7 roadmap, not its
+historical observations or accepted S1 evidence. Every one of the 25 root IDs
+and all reviewer qualifications remain tracked and must be revalidated at 6.5.
+
+- **Target 6.5.0 only for 0.4.0.** Migrate build/FFI/resources and perform a
+  focused full boundary delta audit before relying on old findings or proofs.
+  Source selection must not silently choose a different engine version.
+- **MIT OR Apache-2.0 throughout first-party code.** Update own metadata and
+  corresponding licence texts/docs. Preserve third-party rights/provenance;
+  this choice does not relicense Verovio or its fonts/dependencies.
+- **Remove unsupported fields/builders in 0.4.0 and document migration.**
+  Verify against 6.5: the non-equivalent `svgXmlDeclaration`,
+  `svgFontFaceInclude`, `midiTempo`, `midiVelocity` typed controls are removal
+  candidates; retain useful supported controls by correct `measureMinWidth`
+  and `expand` mapping. Do not remove supported APIs by inference.
+- **Follow 6.5.0; retire obsolete font flags and document runtime registration.**
+  Replace old selected-font-tree plans with the actual 15-file native data set:
+  Leipzig default, Bravura fallback, four Tinos text faces and matching support
+  files. Verify exact bytes/notices and real load/render behavior. Document
+  and test runtime registration of user-supplied fonts with matching SMuFL
+  metadata; do not redistribute obsolete assets merely for a test. Historical
+  Liberation provenance remains historical, not a new bundled requirement.
+- **Preserve the merged contributor.** Sofie fetched exact upstream main
+  `edadb30f006e8c9b964368ea483151f689f70d87`, Paul Schuegraf's PR #1
+  (@pschuegr), with `system_max_per_page`. After S1 acceptance, Sofie preserves
+  the old accepted S1 tip under a local branch and replays only the two
+  unpublished source commits onto that upstream commit. Preserve attribution,
+  add release credit and test visible one-system-per-page behavior at 6.5
+  (`systemMaxPerPage`, native range 0..24), not only serialization.
+- **Native overlays are not approved.** Duncan wants discussion. Process/global
+  state, locale, exception containment and raw file failures remain material
+  obligations; no private overlay or unguarded prebuilt is silently accepted.
+
+Duncan endorses designing directly against **`vrv::Toolkit`**, with the
+medium/long-term aim that Rust users have the same capabilities as C++ users,
+staged where necessary. The next slice is **planning only**: a source-grounded
+6.5.0 public Toolkit inventory and one linked living staged roadmap, prioritising
+ordinary 0.4.0 Toolkit capabilities. It must classify lifecycle/operating
+environment/options, documented API including `PrintOptionUsage`, nodoc public
+capabilities and extension boundaries into score traversal/editing, rendering
+devices/callbacks and other engine subsystems. A count of C exports alone does
+not establish coverage; reconcile the published 100% claim honestly.
+
+Compare CXX, a hand-written direct C++ adapter and upstream C against concrete
+use cases, failure semantics, ownership/build/MSRV/package/upgrade costs and a
+proof plan; this is distinct from the still-unapproved private native overlay.
+Sofie first preserves the accepted S1 tip and integrates Paul's exact upstream
+commit. CDC retains planning ownership for the next planning-only dispatch.
+No migration/code execution or later medium/long-term implementation is
+assigned by this roadmap; subsequent executable scope follows accepted design.
+
+Rust 1.85, meaningful tests and >=95% included line coverage remain required.
+Ordinary independent repairs may proceed when their actual inputs/ownership are
+ready; the holds above apply to their named work, not every unrelated fix.
+
+## Version history
 
 - 2026-12-28 · v1.0 · Opened Project 02 from clean implementation/planning
   intake and Duncan's explicit Autonomous Mode project authorisation. Separate
@@ -140,3 +190,16 @@ ritual. Sofie accepted independent Arc01 composition at `adaeed6`; Arc02 S1 is n
   Arc02 S1 with build/MSRV/C-char fixes and meaningful early R10 tests to meet
   the existing >=95% included line floor. Independent later repairs follow
   actual prerequisites; no new approval gate or policy approval is inferred.
+
+- 2026-12-28 · v1.4 · S1 accepted at `b5d658f` / native 5.7.0, six rows,
+  >=95% included line coverage. Recorded Duncan's 6.5-only, first-party dual
+  licence, unsupported-control removal and runtime-font/flag decisions plus
+  contributor preservation. Kept the native-overlay hold and new unresolved
+  complete-C++-wrapper surface question explicit; dispatch waits for Sofie's
+  clarification/integration handoff. Historical diagnosis remains preserved.
+
+- 2026-12-28 · v1.5 · Duncan endorsed direct `vrv::Toolkit` design and a
+  staged capability/freshness roadmap. Next assignment is planning-only surface
+  inventory/bridge comparison, prioritising ordinary 0.4.0 capabilities; it
+  grants no later execution. Hardening ownership returned to Sofie immediately
+  after S1 acceptance for contributor integration; CDC keeps planning ownership.

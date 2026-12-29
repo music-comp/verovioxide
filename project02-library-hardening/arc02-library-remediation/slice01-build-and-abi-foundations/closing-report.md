@@ -45,3 +45,10 @@ CDC independently verifies the source, ledger and evidence and writes
 the retrospective. Sofie owns independent cross-target/arc composition
 checks. Planning and source mutation/index ownership return through
 Sofie on this scoped commit. No next slice or publication is claimed.
+
+## Independent review follow-through
+
+CDC accepted all six rows at `b5d658f`: [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). The original CC record above is
+preserved. Future engine/surface/licensing/font decisions are recorded in the
+governing project and arc plans; no 6.5.0 or release acceptance is implied.

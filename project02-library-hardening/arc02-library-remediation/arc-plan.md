@@ -1,6 +1,6 @@
 # Arc02 · library remediation
 
-Status: active. Plan v1.0, 2026-12-28. Implement all 25 accepted audit roots and
+Status: active. Plan v1.1, 2026-12-28. Implement all 25 accepted audit roots and
 review qualifications as useful checked library increments on `hardening/0.4.0`.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
 at `adaeed6d71d42feffa8b2f4d678f62f047e7a0be`; its source baseline is
@@ -14,21 +14,29 @@ Luna CC, Sol CDC independent slice review, Sofie independent arc composition;
 requested model/settings and scope persist from the project plan. No external
 action or publication is authorised. Check current ownership/pins at each handoff.
 
+The [current Operator decisions](../project-plan.md#operator-decisions-and-next-handoff)
+supersede future 5.7-specific recipes. S1 remains an accepted historical 5.7
+increment. All 25 roots need explicit 6.5 revalidation and retained/changed/new
+boundary evidence; old proofs cannot be silently relabelled. Before S2 dispatch,
+Sofie preserves Paul's exact upstream contribution and records the intended
+complete C++ wrapper surface. The existing C exports alone do not establish it.
+
 | Slice | Useful increment and actual dependencies | State |
 | --- | --- | --- |
-| [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | Correct native source/output/target inputs, Rust 1.85 and portable C char, with meaningful early R10 tests and >=95% included line coverage. Needs accepted Arc01 only. B01/B02/B04/B05/B06/R09 and early R10. | Open |
-| 02 · Native ownership and failure | C01/C02/C04/C05, instance Humdrum and true exception/global-state containment; needs S1 build substrate and the actual native policy decision. | Planned late; policy-dependent work held |
-| 03 · Reliable loading and output | R01/R03/C03/R08, preserving documented sentinels and valid files. Safe ZIP/range/file work can proceed after needed S1 inputs; raw native file semantics retain their real overlay integration dependency, not a blanket wait on unrelated policy. | Ready portions independent of S2 |
-| 04 · Options and queries | R05/R06/R12, actual native controls and safe JSON. MEI/escaping/nondefault regressions can proceed independently; only unsupported-option behavior waits for its policy decision. | Planned late |
-| 05 · Resource selection and PNG | Full R11 selected byte tree/default/reporting and R07 bounded PNG; needs compatible renderer from S1 and actual resource consumers. No blanket native-policy or numeric approval hold. | Planned late |
-| 06 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, source/package/feature/MSRV/prebuilt/docs truth. Independent fixture/gate/feature/docs fixes proceed as inputs allow; final legal signoff and matching guarded native archive depend on their actual decisions/results. | Planned late |
+| [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
+| 02 · Toolkit capability roadmap (planning only) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Next planning assignment; no code migration authorised by this packet |
+| 03 · Reliable loading and output | R01/R03/C03/R08, checked ZIP/font input lengths, page ranges, safe outputs and documented sentinels at 6.5. Raw native failure half retains its actual native-policy dependency. | Independent portions after actual 6.5 inputs |
+| 04 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
+| 05 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
+| 06 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
+| 07 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | No release-ready claim while material obligations remain |
 
-Every repair owns its affected tests/docs as it lands; S6 is for remaining
+Every repair owns its affected tests/docs as it lands; S7 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
 visible when portions land separately. Source branch commits are candidates,
-not merged or published results. Keep both raw/safe C03 failure checks, public
-builder/JSON forms, working examples and serial native tests. No documentation-
-only escape satisfies R11. Numeric invalid-value policy is normal engineering:
+not merged or published results. Keep raw/safe C03 failure checks, supported builder/JSON forms, documented
+authorised removals, working examples and serial native tests. R11 now requires
+the actual 6.5 bundled/runtime-font contract, not the obsolete selected-font tree. Numeric invalid-value policy is normal engineering:
 256 MiB (268,435,456 bytes) per RGBA pixmap, checked before allocation, preserving
 ordinary valid images; not a bound on total renderer memory.
 
@@ -40,9 +48,10 @@ OUT_DIR and parallel cc rather than introducing an unnecessary cache product.
 Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
-Native policy, unsupported-option behavior and licensing remain genuine pending
-owner decisions recorded in Project 02/Arc01. These are not approval gates for
-unaffected authorised fixes. Detail next slices against accepted source and ready
+Native policy/overlays and source-grounded bridge/surface planning remain pending
+work recorded in Project 02; direct Toolkit design is now Operator-endorsed. First-party licensing, unsupported typed
+controls and obsolete font flags now have explicit Operator decisions. These
+holds do not block unrelated authorised fixes. Detail next slices against accepted source and ready
 work, retaining all remaining root obligations. CDC independently reviews slices
 and writes retrospectives; Sofie independently verifies this arc's composition.
 
@@ -51,3 +60,15 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
 - 2026-12-28 · v1.0 · Opened after independent Arc01 acceptance. Qualified the
   roadmap's overbroad waits, moved early R10/95% work into S1, retained full R11
   and raw/safe outputs, and applied documented 256 MiB PNG budget.
+
+- 2026-12-28 · v1.1 · S1 independently accepted with its original 5.7
+  scope. Added explicit 6.5 migration/delta before subsequent repairs, retained
+  all 25 root obligations, replaced R11's obsolete selection contract with
+  Duncan's mandatory-bundle/runtime-font choice and recorded authorised own-code
+  dual licensing/removals/contributor preservation. Native repair moves to its
+  own held slice; dispatch remains held for the current full-C++-surface question.
+
+- 2026-12-28 · v1.2 · Next S2 is planning-only 6.5 Toolkit surface and
+  living roadmap, following Duncan's direct-Toolkit direction. The implementation
+  migration/delta remains a subsequent explicit assignment, not implicit code
+  scope. Planning must preserve all 25 roots and propose source-grounded staging.

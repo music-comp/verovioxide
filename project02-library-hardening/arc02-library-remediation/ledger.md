@@ -9,3 +9,10 @@
 | P02-A02-05 | Arc findings/limits and retrospectives bubble into Project 02/Arc03 without external actions | Inspect close, row/root walk, independent gate and all child/arc retrospectives; preserve publication pause | correctness-grade | Framework; project authority | open | | |
 
 S9 is independently accepted at ae19c51: [CDC verification](slice09-local-prebuilt-contract/cdc-verification.md). Row01 retains its historical acceptance; rows02–05 stay open for native remediation and independent arc composition. S9 local integrity/quality evidence does not close C01/C02/C04/C05/rawC03/P02-D01 or final policy-dependent profile/package/prebuilt revalidation. No Arc02 acceptance or new assignment is issued.
+
+Fork choice update2026-12-29: the checked-copy proposal is superseded by
+music-comp/verovio/verovioxide-support. Focused Slice07 P02-D01 is open,
+not accepted. Both develop refs and Verovioxide integration stay unchanged.
+Tested fork pushes are Sofie-owned after CDC review; public issue/PR drafts
+await Duncan. Remaining locale/log/exception policies and arc/project rows
+remain open. See the current living roadmap and Slice07 ledger.

@@ -1,0 +1,10 @@
+# Slice07 · native timing acceptance ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P02-A02-S07-01 | Support and upstream topic are correctly isolated | Exact6.5 support base, locally created topic/worktree from7b81177, focused diff, both develop refs and Verovioxide source/gitlink/producer unchanged | serious | Fork direction; contribution guidance | open | | No146-commit broad PR |
+| P02-A02-S07-02 | Minimal native repair fixes default detailed timing without changing playback defaults | Correct timing-document ownership/lookup, native scalar/detailed consistency, original IDs/unknown-ID behavior and ordinary API signatures preserved | serious | P02-D01 | open | | No hidden expandNever setting |
+| P02-A02-S07-03 | Both actual bases have meaningful before/after evidence | Stock6.5/repaired support and upstream-develop/local-topic builds, same minimal inputs/options/order, timestamps/fractions, query order, repeat/explicit expansion/reload controls | serious | Native delta; verification | open | | Match each binary/header/data tree; no mixed ABI |
+| P02-A02-S07-04 | Minimal evidence and focused regression fit native guidance | Complete one/two-measure MEI with needed IDs, direct C++ driver/commands/outputs, clang-format22 check, relevant build/regression smoke and honest corpus limits | correctness-grade | Fork AGENTS; upstream workflow | open | | No generated/vendor/external-corpus changes |
+| P02-A02-S07-05 | Local issue/PR drafts are accurate and reviewable | Required PR template, affected stage, actual base/topic before/after attachments, related report distinction, AI/harness/MCP disclosure and factual CLA status | correctness-grade | Contribution-style; fork AGENTS | open | | Drafts only; Sofie owns authorized tested-fork push |
+| P02-A02-S07-06 | Scope, native follow-through and clean handoff remain truthful | Six-row close, exact commits/both parsed trailers, original evidence preserved, other roots/policies/integration/public gates open | correctness-grade | Project/Arc authority | open | | No producer/gitlink/Arc02/release action |

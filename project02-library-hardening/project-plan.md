@@ -29,12 +29,20 @@ Current 521 workspace tests,1.85 all-target checks,513 local prebuilt tests,
 19 output comparisons and96.19% included Rust coverage do not certify native
 safety or whole-arc readiness.
 
-**Next is Duncan's held S7 native-policy choice**, recorded with options and
-a recommendation in the [living roadmap](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point).
-C01/C02/C04/C05, remaining rawC03 and P02-D01 default timing remain open.
-No new CC assignment/native-policy execution, Arc02 acceptance, version bump
-or final release asset production is authorized by this review. Independent
-higher-scale composition and Arc03 remain outstanding; no external action.
+**Native route chosen:** Duncan created music-comp/verovio and directed
+verovioxide-support fixes plus focused upstream contributions. The
+[living roadmap](artifacts/toolkit-capability-roadmap.md#s7-native-policy-decision-point)
+records this choice, superseding the checked OUT_DIR-copy proposal.
+[Slice07](arc02-library-remediation/slice07-native-timing/slice-plan.md) is ready
+for one local P02-D01 timing fix on6.5 and a separate develop-based topic.
+CC creates that isolated topic/worktree; both develop refs stay7b81177.
+Sofie owns authorized tested-fork pushes after independent acceptance.
+Issue/PR drafts stay local for Duncan's review before public filing.
+
+Locale/logging/raw-exception policy is not silently approved. Humdrum and
+short-write bugs are independent follow-through topics. Verovioxide's source,
+gitlink and producer remain unchanged until a separate accepted integration.
+Arc02 composition/acceptance, version bump, final assets and Arc03 remain open.
 
 ## Authority and current preflight
 
@@ -42,10 +50,12 @@ Duncan explicitly authorised **Project 02 in full Autonomous Mode**, including
 full audit, a complete remediation plan, all fixes and local 0.4.0 release
 preparation (release notes, tag readiness and crates.io preparation). This is
 the explicit project-wide override of the framework's arc-default scope.
-No push, merge, publication or external release mutation is authorised. Preserve
+No Verovioxide push, merge, publication or external release mutation is authorised. Preserve
 existing releases and drafts. Tag readiness is an inspected candidate SHA,
 tag name and commands for later approval; creating a tag is not needed now.
-Local commits are authorised and remain reviewable. Do not trigger workflows
+Local commits are authorised and remain reviewable. Duncan separately authorized
+tested fork pushes, owned by Sofie after independent acceptance; CC is local-only.
+Issue/PR drafts await Duncan’s review before public filing. Do not trigger workflows
 that upload release assets. A later publication decision belongs to Duncan.
 
 | Input or owner | Recorded state |
@@ -161,9 +171,11 @@ and all reviewer qualifications remain tracked and must be revalidated at 6.5.
   unpublished source commits onto that upstream commit. Preserve attribution,
   add release credit and test visible one-system-per-page behavior at 6.5
   (`systemMaxPerPage`, native range 0..24), not only serialization.
-- **Native overlays are not approved.** Duncan wants discussion. Process/global
-  state, locale, exception containment and raw file failures remain material
-  obligations; no private overlay or unguarded prebuilt is silently accepted.
+- **Fork chosen for native fixes.** Duncan created music-comp/verovio and chose
+  verovioxide-support plus focused upstream contributions, superseding the
+  proposed private OUT_DIR changes. The first assignment is local timing only.
+  Locale/logging/raw-exception compatibility decisions remain distinct; no
+  unguarded prebuilt or blanket native policy is silently accepted.
 
 Duncan endorses designing directly against **`vrv::Toolkit`**, with the
 medium/long-term aim that Rust users have the same capabilities as C++ users,
@@ -185,7 +197,8 @@ The [living roadmap](artifacts/toolkit-capability-roadmap.md) retains the
 historical85+3 inventory and current69+3 route map,16 nodoc classifications
 and longer-term capability stages. Those future stages confer no execution
 authority. S9 completes the independent local prebuilt/Make/workflow increment;
-native policy is the remaining implementation decision, not bridge selection.
+native timing work now starts in the approved fork; remaining compatibility
+policies are distinct, not a pending bridge selection.
 
 Rust 1.85, meaningful tests and >=95% included line coverage remain required.
 Ordinary independent repairs may proceed when their actual inputs/ownership are
@@ -322,3 +335,11 @@ ready; the holds above apply to their named work, not every unrelated fix.
   spacing. The [planning revision map](artifacts/planning-pin-map.md) resolves
   the earlier references to identical trees. No implementation or acceptance
   decision changed.
+
+- 2026-12-29 · Fork route chosen and focused Slice07 native timing opened.
+  Support7b6b58d and both develop refs7b81177 are independently pinned locally.
+  CC may create a separate develop topic/worktree and commit the minimal fix;
+  Sofie owns authorized tested fork pushes after CDC acceptance. Drafts await
+  Duncan review; no Verovioxide producer/gitlink or release change assigned.
+  [Planning pin map](artifacts/planning-pin-map.md) resolves normalized historical
+  planning revisions; issued evidence wording and implementation pins remain intact.

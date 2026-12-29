@@ -10,7 +10,7 @@ has not been merged or released.
 | --- | --- |
 | **Implemented** | [Direct Toolkit calls](#bridge-choice), owned results, category help, MusicXML export, MIDI JSON, runtime font registration, checked options and the existing raw C API. [Delivered capabilities and tests](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map) |
 | **Verified locally** | [Packages and features](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilt libraries](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). The current test counts are 521 workspace and 513 prebuilt. Rust line coverage is 96.19% with sys and native code excluded. |
-| **Decision pending** | [How to handle six remaining native concerns](#s7-native-policy-decision-point). No engine patches have been applied. [Examples and upstream reports](#stock-650-behaviour-and-upstream-reports) |
+| **Fork chosen; local timing work ready** | Duncan chose music-comp/verovio and its verovioxide-support branch. [Slice07](../arc02-library-remediation/slice07-native-timing/slice-plan.md) fixes P02-D01 with a separate upstream-develop topic. Locale/logging/exception policies remain distinct. [Fork decision and scope](#s7-native-policy-decision-point) |
 | **Waiting for native fixes** | Repeat the affected checks, complete the library review, bump all three crates to 0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
 | **Future proposals** | [Score traversal, structured edits, drawing devices, callbacks and wider engine access](#medium-and-longer-term), more typed options and [weekly upstream monitoring](#freshness-and-published-claims). |
 
@@ -102,39 +102,52 @@ Search results cannot rule out a differently worded report. No issue was filed.
 
 ## S7 native-policy decision point
 
-**Recommendation awaiting Duncan’s decision.** The upstream submodule
-stays at `7b6b58d`. The [observations above](#stock-650-behaviour-and-upstream-reports)
-explain the remaining concerns. Each proposed change needs its own test.
-A change to the build copy would create a distinct native variant, with
-matching headers and new prebuilt identities.
+**Fork choice made · 2026-12-29.** Duncan created
+[music-comp/verovio](https://github.com/music-comp/verovio) and directed a
+verovioxide-support branch, fixes there and focused upstream contributions.
+This supersedes the proposed checked OUT_DIR patch copy. No build-time private
+transformation is chosen. The direct CXX bridge remains the accepted design.
 
-| Choice | Benefit | Cost |
-| --- | --- | --- |
-| **Recommended if we need all six guarantees for 0.4.0** · patch a checked build copy | Verify exact stock inputs, apply reviewed changes under Cargo’s `OUT_DIR` and compile both the engine and bridge with matching headers. The submodule stays untouched. | We maintain the changes until upstream adopts a fix. Each upgrade must fail if the expected inputs change. The stock binaries cannot be reused. |
-| Stay on stock and wait for upstream | Keep an unmodified engine and avoid a private change set. We can report reproducible failures separately. | The current Rust guards leave some failures observable. The full hardening criteria would keep 0.4.0 on hold. |
-| Maintain a fork | Gives larger changes their own version history. | More long-term maintenance, a different gitlink and a larger divergence from upstream. |
+Sofie created and verified .worktrees/verovio-support at stock6.5
+7b6b58d8201a1f42245a09f20c024806bd9ae6ec. origin/develop and upstream/develop
+both equal7b81177915645a8fc1e95d16a323e716c81c2d06; histories diverge22
+develop-only/146 support-only commits. Keep develop clean and sync-only.
+A PR must come from one focused topic based on upstream/develop, not from the
+whole support branch. On upstream changes, refresh the clean develop line,
+adapt/rebase individual topics and reverify their witnesses. Keep the6.5 support
+line deliberate; do not import unrelated develop history into it.
 
-### Proposed repairs if approved
+**Current execution:** [Slice07 native timing](../arc02-library-remediation/slice07-native-timing/slice-plan.md)
+authorizes local P02-D01 work only, including CC creation of an isolated
+develop-based topic/worktree. Four before/after revisions and a minimal direct
+C++/MEI witness are required. Verovioxide stays ae19c51/native7b6b58d; no producer,
+gitlink or artifact integration yet. A source-only check found the same lookup
+on develop; actual develop runtime proof belongs to CC.
 
-Treat the observable bugs and the host application’s requirements separately.
-The two score examples and short-write failures are candidates for upstream
-reports. Locale, diagnostics and raw exception handling require deliberate
-compatibility choices for Verovioxide.
+Duncan authorized pushing tested fixes to the fork. **Sofie owns those pushes
+after independent acceptance; CC does not push.** Issue/PR drafts remain local
+for Duncan's review before public filing. The broader intent to contribute
+upstream is approved; current public messages, external test-suite edits and
+workflow/release actions are not part of this local assignment. Follow fork
+AGENTS/CONTRIBUTING/the PR template and the official
+[coding](https://book.verovio.org/contributing/guidelines.html) and
+[workflow](https://book.verovio.org/contributing/workflow.html) guidance.
 
-| Area | Proposed behaviour and acceptance check |
+| Remaining area | Focus and authority |
 | --- | --- |
-| C05 · score ownership | Give each Toolkit its own Humdrum buffer. Check creation, conversion, clear and drop in interleaved instances. The private C++ layout changes, so the bridge and core must use matching headers. |
-| P02-D01 · timing | Look up the note in the document holding the calculated timing. Verify 500–1,000 ms under default settings, then check repeats, expansion modes, reload and missing IDs. Keep playback defaults intact. |
-| C03 · raw file writes | Validate before opening and check write, flush and close for all nine formats, including binary MIDI. Repeat the one-byte-limit, missing-parent and existing-file checks. Keep MusicXML’s correct failure result. |
-| C01 · logging | Isolate diagnostic buffers, synchronise controls and avoid replacing the host’s `std::cerr` buffer. Prefer explicit sinks. Some third-party diagnostics could then remain on stderr instead of appearing in `get_log`. Test independent handles and an unrelated host writer. |
-| C02 · locale | Reject requests to change the process locale before any mutation. Preserve false and absent values. Check formatting under different host locales and interleaved destruction. The existing safe guard is provisional. |
-| C04 · exceptions | Preserve the raw signatures and sentinels. Contain exceptions at every C entry point and provide a way to distinguish errors from legitimate empty results. Test standard and non-standard throws, construction failures and cleanup in child processes. Assertions, termination in `noexcept` code and genuine allocation exhaustion can still end the process. |
+| P02-D01 timing | Assigned first: minimal consistent lookup of timing-bearing elements under ordinary defaults, with500/1000ms fixture evidence, query order, repeats/expansion, reload and missing IDs. Separate6.5 support and develop topic proofs; no hidden expandNever. |
+| C05 Humdrum | Next independent bug topic: instance-owned buffers through create/convert/get/clear/drop, distinct two-handle scores and correct lifetimes. Separate narrow support and develop commits/review. No technical dependency on timing. |
+| C03 short writes | Another independent bug topic: all nine writers, binary MIDI and final stream/flush/close status, before-open sentinel/missing-parent checks and child-only output limits. Preserve MusicXML's already-correct failure. Separate from Humdrum/timing. |
+| C01 diagnostics | Logging ownership/synchronization and host stderr capture are compatibility choices. An approved fork does not silently approve replacing capture with a different channel. Keep current Rust serialization and limitations pending a deliberate design. |
+| C02 locale | Current safe rejection is provisional. Native process-locale/default/host-formatting policy is still unsettled; do not turn an intentionally global upstream option into a no-op or rejection without an explicit choice. |
+| C04 exceptions | Safe CXX catch-all/poison is delivered. Raw C error/sentinel/diagnostic and cleanup policy remains a separate binding/upstream decision. Preserve ABI and distinguish actual termination/OOM limits; no new blanket safety claim. |
 
-Any approved changes need notices, migration guidance and a build identity
-covering stock inputs, patches and the resulting headers. Repeat the raw,
-CXX, thread-transfer, resource, package and prebuilt checks before reviewing
-the full library. Keep the existing `Send` and `!Sync` contract under review.
-Only then prepare the three 0.4.0 crates and release materials.
+After accepted native commits and any upstream response, separately assign
+Verovioxide integration: actual fork pin/provenance, matching native headers/
+CXX core and fresh manifests/packages/profile checks. No stock prebuilt can
+be assumed valid after native changes. Keep notices and Send/!Sync/resource/
+failure witnesses. The native bug fixes do not themselves accept Arc02 or
+authorize0.4.0 bump/assets/publication.
 
 Arc03 must inspect the **actual final** assets for member timestamps/UID/GID,
 build-path/privacy metadata and deterministic-export policy, then bind trusted
@@ -674,3 +687,9 @@ For 6.5, the following are particularly important source traces.
   R11 follows `src/resources.cpp:65–118` and the font registration methods
   in `src/toolkit.cpp`. Inspect effective output and filesystem effects
   independently of Rust serialization and native success flags.
+
+- 2026-12-29 · Fork decision supersedes OUT_DIR-copy proposal. Opened focused
+  Slice07 P02-D01 at support7b6b58d with separate develop7b81177 topic.
+  Tested fork pushes are authorized for Sofie after CDC acceptance; CC local
+  only and issue/PR drafts await Duncan's review. Other native bug topics and
+  unsettled locale/log/exception policy remain explicitly separated.

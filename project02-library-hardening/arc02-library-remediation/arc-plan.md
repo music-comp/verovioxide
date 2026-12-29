@@ -1,6 +1,6 @@
 # Arc02 · library remediation
 
-Status: active; S1–S5/S8a/S9 accepted, S6 reconciled; S7 choice and independent arc composition remain open. Updated2026-12-29. Implement all 25 accepted audit roots and
+Status: active; S1–S5/S8a/S9 accepted, S6 reconciled; fork choice made, focused S7 timing ready; remaining native policies and arc composition remain open. Updated2026-12-29. Implement all 25 accepted audit roots and
 review qualifications as useful checked library increments on `hardening/0.4.0`.
 Planning stays separate. Arc01 composition was independently accepted by Sofie
 at `adaeed6d71d42feffa8b2f4d678f62f047e7a0be`; its source baseline is
@@ -29,8 +29,8 @@ migration; C exports alone still do not establish broader engine parity.
 | [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Closed; CDC accepted8de13a6 / stock 7b6b58d; no engine patches |
 | [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted2264938 after correction01; no native-safety claim |
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
-| 07 · Native ownership and failure | C01/C02/C04/C05, P02-D01 timing and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
-| [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | S8a independent package/feature/MSRV/CI/docs proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; S8b local prebuilt follows separately. No release-ready claim |
+| [07 · Native timing first](slice07-native-timing/slice-plan.md) | One minimal P02-D01 fix on fork6.5 support plus isolated upstream-develop topic, direct C++/MEI before/after and local issue/PR drafts. C05 and rawC03 follow as independent bug topics; C01/C02/C04 policies stay separate. | Open at support7b6b58d/develop7b81177; CC local only; Sofie owns accepted tested-fork pushes |
+| [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | Closed; S8a accepted a58eb78 and S9 local prebuilt follow-through accepted ae19c51. No release-ready claim |
 | [09 · Verified local prebuilt contract](slice09-local-prebuilt-contract/slice-plan.md) | S8b follow-through: trusted local artifact/core/header/ABI identity, raw and private CXX consumers, real workflow and Make repairs, negative cases and package/quality follow-through. | Closed; CDC accepted ae19c51; no native overlay or final release assets |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
@@ -50,8 +50,9 @@ OUT_DIR and parallel cc rather than introducing an unnecessary cache product.
 Existing unknown-owner outputs are protected. Retain baseline attribution and
 review the actual changed inputs before reusing old evidence.
 
-Native policy/check-copy changes remain held for Duncan; direct Toolkit
-migration is implemented and accepted in S5. Current delivery work is accepted
+Duncan chose the native fork, superseding checked-copy changes. Slice07 timing
+is locally assigned; locale/log/exception policy choices remain distinct.
+Direct Toolkit migration is implemented and accepted in S5. Current delivery work is accepted
 through S9, with final native-dependent revalidation outstanding. First-party licensing, unsupported typed
 controls and obsolete font flags now have explicit Operator decisions. These
 holds do not block unrelated authorised fixes. Detail next slices against accepted source and ready
@@ -191,3 +192,11 @@ native or delivery obligations. S7 native roots remain open.
   checked copy with unchanged submodule. This recommendation is not approval.
   Arc02 composition/acceptance and final native/profile/package/prebuilt refresh
   remain open; Arc03 also owns final artifact metadata/privacy/determinism.
+
+- 2026-12-29 · [Slice07 timing](slice07-native-timing/slice-plan.md) opened
+  after Duncan chose the fork. P02-D01 only; isolated develop topic creation
+  assigned to CC, both develop refs preserved. Humdrum C05 and short writes
+  C03 are separate independent follow-through. Sofie may push tested fixes
+  after independent acceptance; issue/PR drafts remain local for Duncan.
+  Fork integration into Verovioxide and remaining native policies are not
+  automatically approved by this assignment.

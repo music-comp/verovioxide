@@ -217,3 +217,8 @@ Verovioxide integration and remaining native policies are pending.
   assignment: two independent bug topics/support commits with individual and
   composition proof. Duncan's host stderr/locale/raw-control/FFI choice is
   recorded for later binding-local integration, not additional upstream policy.
+
+S10 proposed on 2026-12-29. C05 and C03 have separate support commits and
+develop topics with individual and combined native evidence. See
+[the S10 close](slice10-native-instance-and-write-fixes/closing-report.md). CDC review, authorized fork pushes,
+binding-local policy work and Verovioxide integration remain pending.

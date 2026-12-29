@@ -716,3 +716,8 @@ For 6.5, the following are particularly important source traces.
   Duncan chose safe-host stderr/locale preservation, unsafe raw documentation
   and FFI exception containment for later binding-local integration. This does
   not broaden the native bug topics into upstream-policy changes.
+
+- 2026-12-29 · [S10 proposed](../arc02-library-remediation/slice10-native-instance-and-write-fixes/closing-report.md).
+  Separate C05 and C03 support commits and develop topics pass the eight-state
+  native matrix. CDC review and authorized fork pushes remain pending.
+  Binding-local host-policy work and final integration remain open.

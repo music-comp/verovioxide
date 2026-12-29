@@ -1,0 +1,3270 @@
+{
+  "develop/base": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27296,
+        "sha256": "808653044723d217251ca70ac94514c33cca9c8fc82955e1e781b48caac88e8c"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          0.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            0.0
+          ],
+          "tstampOn": [
+            0.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {},
+        "scalar": 1500
+      }
+    }
+  },
+  "develop/both": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27296,
+        "sha256": "808653044723d217251ca70ac94514c33cca9c8fc82955e1e781b48caac88e8c"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          0.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            0.0
+          ],
+          "tstampOn": [
+            0.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {},
+        "scalar": 1500
+      }
+    }
+  },
+  "develop/c03": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27296,
+        "sha256": "808653044723d217251ca70ac94514c33cca9c8fc82955e1e781b48caac88e8c"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          0.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            0.0
+          ],
+          "tstampOn": [
+            0.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {},
+        "scalar": 1500
+      }
+    }
+  },
+  "develop/c05": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26385,
+            "sha256": "dce08608b1725ec8485ae9541d9b7e91433381d523196c0faed2e8738e7cbd9f"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27296,
+        "sha256": "808653044723d217251ca70ac94514c33cca9c8fc82955e1e781b48caac88e8c"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          0.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              0,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            0.0
+          ],
+          "tstampOn": [
+            0.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {},
+        "scalar": 1500
+      }
+    }
+  },
+  "support/base": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27292,
+        "sha256": "7eb2561695fa9ed35ce11c864dd2a49caee5eecb3e13bc6079ab6087da60c1e3"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              2,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            1000.0
+          ],
+          "tstampOn": [
+            500.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              4,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              3,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            2000.0
+          ],
+          "tstampOn": [
+            1500.0
+          ]
+        },
+        "scalar": 1500
+      }
+    }
+  },
+  "support/both": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27292,
+        "sha256": "7eb2561695fa9ed35ce11c864dd2a49caee5eecb3e13bc6079ab6087da60c1e3"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              2,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            1000.0
+          ],
+          "tstampOn": [
+            500.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              4,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              3,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            2000.0
+          ],
+          "tstampOn": [
+            1500.0
+          ]
+        },
+        "scalar": 1500
+      }
+    }
+  },
+  "support/c03": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": true,
+        "aOwn": false,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "svg": {
+          "ok": false,
+          "sentinelPreserved": true
+        }
+      },
+      "life": {
+        "aAfterB": false,
+        "aAfterClearB": false,
+        "aAfterCreateC": false,
+        "aAfterDropB": false,
+        "aGotB": true,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": false,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": false,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27292,
+        "sha256": "7eb2561695fa9ed35ce11c864dd2a49caee5eecb3e13bc6079ab6087da60c1e3"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              2,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            1000.0
+          ],
+          "tstampOn": [
+            500.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              4,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              3,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            2000.0
+          ],
+          "tstampOn": [
+            1500.0
+          ]
+        },
+        "scalar": 1500
+      }
+    }
+  },
+  "support/c05": {
+    "cpp": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "raw": {
+      "files": {
+        "expansion": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        "humdrum": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 120,
+            "sha256": "c3dd6ad65fa2528cd1743125294dae0c6a1ba908aa683115ba8db0933a856dd7"
+          }
+        },
+        "mei": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1584,
+            "sha256": "069041f24c4c575a34419319d9a70ccb509920efea83a6cffd1a7ce636289aaa"
+          }
+        },
+        "midi": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": true,
+          "normal": {
+            "bytes": 83,
+            "sha256": "f6c8812dec38c9dd4ba94f5d7f43dc2e0ca44679362a5971923c6c1821fc86fd"
+          }
+        },
+        "midi-json": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1342,
+            "sha256": "225ad5fc9eb3ac9891d48fe32541b4cb111127f86df00c065762082827c16f8c"
+          }
+        },
+        "musicxml": {
+          "capBytes": 1,
+          "capOk": false,
+          "missingOk": false,
+          "normal": {
+            "bytes": 1295,
+            "sha256": "4dc6053efdf9d9939fd8a1612addc682cbf61ace836e09d38dacb8d479810af3"
+          }
+        },
+        "pae": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 44,
+            "sha256": "fa82615ebcd2e98f2ce13270554b5227619184922c86c6f4cf80a1e79324eea9"
+          }
+        },
+        "svg": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 26381,
+            "sha256": "6feeb49492fb56dbe8858962890b49371a3322237dc86b1892857f8f727c6bbd"
+          }
+        },
+        "timemap": {
+          "capBytes": 1,
+          "capOk": true,
+          "missingOk": false,
+          "normal": {
+            "bytes": 307,
+            "sha256": "b0bd294939b1f38ebf3fe4021fb33b26ae406b7bf8df1c0fea0362fe7d6621fb"
+          }
+        }
+      },
+      "interaction": {
+        "aGotB": false,
+        "aOwn": true,
+        "bOwn": true,
+        "writtenA": true,
+        "writtenB": true
+      },
+      "invalid": {
+        "mei": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "musicxml": {
+          "ok": false,
+          "sentinelPreserved": true
+        },
+        "pae": {
+          "ok": true,
+          "sentinelPreserved": false
+        },
+        "svg": {
+          "ok": true,
+          "sentinelPreserved": false
+        }
+      },
+      "life": {
+        "aAfterB": true,
+        "aAfterClearB": true,
+        "aAfterCreateC": true,
+        "aAfterDropB": true,
+        "aGotB": false,
+        "bAfterA": true,
+        "clearMatchesLoadedA": true,
+        "clearMatchesLoadedB": true,
+        "clearRegeneratesLoaded": true,
+        "clearStable": true,
+        "distinct": true,
+        "filterDistinct": true,
+        "filterRetainsA": true,
+        "filterRetainsB": true,
+        "loadedScoresDistinct": true,
+        "repeated": true,
+        "savedPointerValid": true
+      }
+    },
+    "smoke": {
+      "midi": {
+        "bytes": 132,
+        "sha256": "8f20ca2759d40e365bde2d55ff8b7dd92b37dc12b97758224a69073d88010226"
+      },
+      "svg": {
+        "bytes": 27292,
+        "sha256": "7eb2561695fa9ed35ce11c864dd2a49caee5eecb3e13bc6079ab6087da60c1e3"
+      },
+      "timemap": [
+        {
+          "on": [
+            "t1cd6xy4"
+          ],
+          "qstamp": 0.0,
+          "tempo": 120.0,
+          "tstamp": 0.0
+        },
+        {
+          "off": [
+            "t1cd6xy4"
+          ],
+          "on": [
+            "target"
+          ],
+          "qstamp": 1.0,
+          "tstamp": 500.0
+        },
+        {
+          "off": [
+            "target"
+          ],
+          "on": [
+            "t1cd6xy4-rend2"
+          ],
+          "qstamp": 2.0,
+          "tstamp": 1000.0
+        },
+        {
+          "off": [
+            "t1cd6xy4-rend2"
+          ],
+          "on": [
+            "target-rend2"
+          ],
+          "qstamp": 3.0,
+          "tstamp": 1500.0
+        },
+        {
+          "off": [
+            "target-rend2"
+          ],
+          "qstamp": 4.0,
+          "tstamp": 2000.0
+        }
+      ]
+    },
+    "timing": {
+      "missing-id": {
+        "detailed": {},
+        "scalar": 0
+      },
+      "reload": {
+        "qfracDuration": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOff": [
+          [
+            1,
+            1
+          ]
+        ],
+        "qfracOn": [
+          [
+            0,
+            1
+          ]
+        ],
+        "qfracTiedDuration": [
+          [
+            0,
+            1
+          ]
+        ],
+        "tstampOff": [
+          500.0
+        ],
+        "tstampOn": [
+          0.0
+        ]
+      },
+      "target": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              2,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            1000.0
+          ],
+          "tstampOn": [
+            500.0
+          ]
+        },
+        "scalar": 500
+      },
+      "target-rend2": {
+        "detailed": {
+          "qfracDuration": [
+            [
+              1,
+              1
+            ]
+          ],
+          "qfracOff": [
+            [
+              4,
+              1
+            ]
+          ],
+          "qfracOn": [
+            [
+              3,
+              1
+            ]
+          ],
+          "qfracTiedDuration": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tstampOff": [
+            2000.0
+          ],
+          "tstampOn": [
+            1500.0
+          ]
+        },
+        "scalar": 1500
+      }
+    }
+  }
+}

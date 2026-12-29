@@ -34,3 +34,8 @@ C05/C03 is open with independent topics/commits/composition evidence. Duncan
 chose safe Rust host stderr/locale preservation, unsafe raw documentation and
 FFI exception containment for later binding-local integration. Higher-scale
 rows remain open; no broad upstream-policy change or Arc02 acceptance.
+
+S10 proposed on 2026-12-29. C05 and C03 have separate support commits and
+develop topics with individual and combined native evidence. See
+[the S10 close](arc02-library-remediation/slice10-native-instance-and-write-fixes/closing-report.md). CDC review, authorized fork pushes,
+binding-local policy work and Verovioxide integration remain pending.

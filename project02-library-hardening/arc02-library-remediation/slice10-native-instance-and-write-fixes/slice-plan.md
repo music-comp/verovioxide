@@ -36,3 +36,8 @@ packages/prebuilt, Arc02 and release revalidation remain separate.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 |2026-12-29|cc-prompt.md|none|S7 timing accepted; independent C05/C03 topics can share build setup|Ready for Sofie dispatch|
+
+CC proposed close on 2026-12-29. [Validation](artifacts/validation.md)
+covers both isolated fixes and their combined states. [Close](closing-report.md)
+records the pins and [ledger](ledger.md) proposes all eight rows. CDC review
+and Sofie's authorized fork pushes remain pending.

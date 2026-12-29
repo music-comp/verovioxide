@@ -1,16 +1,17 @@
 ---
 project: project02-library-hardening
 status: active
-depends-on: ["Verovio 6.5.0 target and clarified public wrapper contract"]
+depends-on: ["Project03 reviewed CI integrated", "Project04 audit/recommendations assessed", "Verovio 6.5.0 target and clarified public wrapper contract"]
 blocks: ["local 0.4.0 publication decision"]
-related: ["project01-verovioxide", "music-comp/verovioxide"]
+related: ["project01-verovioxide", "project03-ci-reuse", "project04-verovio-rs-comparison", "project05-vvoxide-cli", "music-comp/verovioxide"]
 ---
 
 # Project 02 · a hardened library and reviewable 0.4.0 candidate
 
 Deliver a complete evidence-led audit, a remediation plan covering every
 finding, the resulting fixes, and locally verified 0.4.0 release preparation
-for the safe, sys and data crates. The first useful result is an independently
+for the safe, sys and data crates plus the later Project05 CLI crate at the
+final four-crate release gate. The first useful result is an independently
 reviewed diagnosis that lets Duncan and CDC choose responsible repairs. The
 usable implementation result belongs on `hardening/0.4.0`, with user docs,
 tests, examples and packaging alongside the affected code. The final result is
@@ -48,12 +49,22 @@ focused bug fixes, while Verovioxide still uses stock 7b6b58d.
 is independently accepted on support 86695068 after fresh matching-header native
 checks. Sofie reports its push verified, develop unchanged. Defaults remain
 unchanged; no upstream topic was added. [S12](arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md)
-is paused by Duncan while CI and the separately authorized
-[S13 comparative audit](arc02-library-remediation/slice13-verovio-rs-comparative-audit/slice-plan.md)
-are examined. All Verovioxide builds/integration remain paused. S13 diagnoses
-the full pinned third-party product, adds no 0.4.0 requirements and does not
-resume S12. Sofie owns timing research/CI recommendations; CC audits workflow
-code. Current producer is still stock. Issue/PR drafts remain local for review.
+is paused under the ordered cross-project route. [Project03 CI](../project03-ci-reuse/project-plan.md)
+implements first and its reviewed changes merge locally into release/0.4.x.
+Then [Project04 comparison](../project04-verovio-rs-comparison/project-plan.md)
+completes the relocated full audit and recommendations are assessed; accepted
+applicable lessons are integrated into Project02 before resumption. Old S13 is
+paused and relocates to Project04; its source directory remains untouched until
+Sofie's move. No other out-of-order execution is active.
+
+On resumption, reconcile CI with hardening's newer workflows without overwriting
+its unstaged detached 866 gitlink. Retain deliberate 1.85/fresh-resolution and
+native/header/package/prebuilt gates. Deliver S12 and every remaining root plus
+P02-D01, independently accept Arc02, then merge reviewed library implementation
+into release/0.4.x BEFORE [Project05 CLI](../project05-vvoxide-cli/project-plan.md).
+Project05 owns CLI/all examples/install/Make. Native 6.5.0 support badge consistency
+is a Project02 TODO. Final release preparation waits for ALL projects/blockers,
+four crates on release/0.4.x and independent composition; no publication.
 
 Duncan explicitly chose: keep host stderr and locale intact in safe Rust,
 document unsafe raw controls and contain C++ exceptions at FFI. Some third-party
@@ -68,7 +79,9 @@ Duncan explicitly authorised **Project 02 in full Autonomous Mode**, including
 full audit, a complete remediation plan, all fixes and local 0.4.0 release
 preparation (release notes, tag readiness and crates.io preparation). This is
 the explicit project-wide override of the framework's arc-default scope.
-No Verovioxide push, merge, publication or external release mutation is authorised. Preserve
+Local reviewed merges into release/0.4.x are now authorized in the explicit
+project order; main remains protected. No Verovioxide push, publication or
+external release mutation is authorized. Preserve
 existing releases and drafts. Tag readiness is an inspected candidate SHA,
 tag name and commands for later approval; creating a tag is not needed now.
 Local commits are authorised and remain reviewable. Duncan separately authorized
@@ -114,8 +127,8 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
 | [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Closed; both slices and independent Sofie composition accepted |
-| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; native fixes/capture enabler accepted in fork; S12 paused; S13 independent comparison open; arc composition remains open |
-| 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
+| [02 · Library remediation](arc02-library-remediation/arc-plan.md) | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Active; S1–S5/S8a/S9 accepted at bounded scopes, S6 reconciled; native fixes/capture enabler accepted in fork; S12 paused until CI integration and Project04 audit/recommendation disposition; old S13 relocates to Project04; arc composition remains open |
+| [03 · Four-crate local 0.4.0 release preparation](arc03-local-release-preparation/arc-plan.md) | Integrated library+CLI source, all four packages/notes/install/examples, final native/profile/assets and local tag/crates.io packet | Project03 CI integrated, Project04 audit/recommendations disposed, Arc02 accepted and library merged, Project05 accepted/merged, every blocker resolved on release/0.4.x | Planned and blocked; no version/assets/tag/publication now |
 
 Arc02's scope includes every accepted relevant finding, severity first and
 ordered by real dependencies. No opportunistic rewrite or blanket deprecation
@@ -124,6 +137,19 @@ selects the contract. Consequential public API, lifecycle, compatibility or
 architecture changes must be recorded before affected implementation. Ordinary
 engineering choices inside the authorised contract continue autonomously;
 ambiguous product/architecture choices return to Duncan through Sofie.
+
+## Ordered execution and branch convention
+
+All Project02–05 plans precede implementation. Duncan explicitly resolved
+release/<Major>.<Minor>.x: release/0.4.x in .worktrees/release-0.4.x, rooted at
+origin/main edadb30 with Paul preserved. No literal 0.4.x branch. Project03
+feature/ci-reuse integrates first, Project04 diagnoses next, then Project02
+assesses/integrates accepted recommendations and resumes hardening. Reconcile
+workflow changes carefully, preserving the currently unstaged native checkout.
+Reviewed library implementation merges locally before feature/vvoxide-cli.
+Project05 includes all examples/install/Make and its reviewed CLI joins the
+same release branch. Project02 Arc03 waits for all projects/blockers and four
+crates. No main merge, push, remote workflow action, tag or publication.
 
 ## Definition of done
 
@@ -144,7 +170,8 @@ claim. Add affected feature/MSRV/native/public-package checks where needed.
 Preserve the declared Rust 1.85 contract unless Duncan explicitly chooses a
 change after evidence and tradeoffs. A current-toolchain pass is not MSRV proof.
 
-Release preparation must inspect the generated package boundary, local
+Release preparation waits for the ordered projects and four integrated crates
+on release/0.4.x. It must inspect every generated package boundary, local
 cross-crate 0.4.0 dependency resolution, licenses/notices/resources, documented
 examples and a consumer outside source ancestry. Registry dry runs cannot prove
 unpublished sibling availability; use honest local package/registry staging
@@ -387,3 +414,10 @@ ready; the holds above apply to their named work, not every unrelated fix.
   Opened S13 diagnosis only, all 69 tracked entries, source/test/build/CI/package
   and precise acknowledgement provenance. Sofie owns timing/primary research/
   CI recommendations. No fixes, external writes or added 0.4 requirements.
+
+- 2026-12-29 · Duncan reordered all work: complete Project02–05 plans first,
+  then Project03 reviewed CI into release/0.4.x, Project04 audit/recommendation
+  disposition, resumed P02/CI reconciliation/S12 and accepted library merge,
+  Project05 CLI merge, finally P02 Arc03 four-crate preparation. Convention:
+  release/<Major>.<Minor>.x, worktree .worktrees/release-0.4.x. No main or
+  remote action is authorized.

@@ -1,11 +1,11 @@
 # Arc02 · remediation and composition ledger
 
-Current 2026-12-29: S11 is accepted and Sofie reports support 86695068 pushed.
-Duncan paused S12/all Verovioxide integration/builds for CI examination and
-[S13 independent comparative audit](slice13-verovio-rs-comparative-audit/slice-plan.md).
-Hardening stays ae19c51/tracked 7b6b58d, only detached 86695068 unstaged. S13
-adds no 0.4 requirements; all higher-scale rows remain open. Historical updates
-below retain issued-time status; no Arc02/project/release acceptance follows.
+Current2026-12-29: P02/S12 and old S13 stay paused until reviewed Project03 CI
+is in release/0.4.x, then Project04 audit/recommendations are assessed/integrated.
+Project04 owns the relocated comparison. Preserve hardening's unstaged native866
+while reconciling newer CI on resumption. Library acceptance/integration precedes
+Project05 CLI; Arc03 waits for all projects/blockers and four crates. All open
+higher-scale rows remain open; historical updates retain issued-time status.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

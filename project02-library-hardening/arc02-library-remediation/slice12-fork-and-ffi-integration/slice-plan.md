@@ -51,3 +51,11 @@ concurrency guarantee is inferred from catch/mutex tests.
 submodule 86695068 (unstaged, no producer/source integration). S13 independently
 audits verovio-rs; its diagnosis adds no 0.4.0 requirements and does not resume
 this slice. All Verovioxide builds/integration remain paused.
+
+2026-12-29 · Reordered dependency supersedes the earlier S13 route: all plans
+first, reviewed Project03 CI in release/0.4.x, Project04 audit/recommendation
+assessment and integration, then P02 resumes. Reconcile newer CI without
+trampling the unstaged native gitlink. Issued prompts are preserved; CDC
+supplies current source/dependency instructions on actual resumption. Accepted
+library merges before Project05 CLI; Arc03 waits for all projects/four crates.
+No execution is activated by this status record.

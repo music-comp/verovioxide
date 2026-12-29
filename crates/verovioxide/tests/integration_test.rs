@@ -999,8 +999,12 @@ fn test_query_time() {
 fn test_query_times() {
     let toolkit = query_fixture();
     let times = query_json(toolkit.get(Times::of("p02-d")));
-    assert_eq!(times["tstampOn"], serde_json::json!([500]));
-    assert_eq!(times["tstampOff"], serde_json::json!([1000]));
+    let onset: Vec<f64> =
+        serde_json::from_value(times["tstampOn"].clone()).expect("numeric onset array");
+    let offset: Vec<f64> =
+        serde_json::from_value(times["tstampOff"].clone()).expect("numeric offset array");
+    assert_eq!(onset, [500.0]);
+    assert_eq!(offset, [1000.0]);
     assert_eq!(
         query_json(toolkit.get(Times::of("missing"))),
         serde_json::json!({})
@@ -1091,9 +1095,9 @@ fn test_query_midi_values() {
     use verovioxide::MidiValues;
     let toolkit = query_fixture();
     let midi = query_json(toolkit.get(MidiValues::of("p02-d")));
-    assert_eq!(midi["time"], 500);
-    assert_eq!(midi["pitch"], 62);
-    assert_eq!(midi["duration"], 500);
+    assert_eq!(midi["time"].as_f64(), Some(500.0));
+    assert_eq!(midi["pitch"].as_f64(), Some(62.0));
+    assert_eq!(midi["duration"].as_f64(), Some(500.0));
     assert_eq!(
         query_json(toolkit.get(MidiValues::of("missing"))),
         serde_json::json!({})

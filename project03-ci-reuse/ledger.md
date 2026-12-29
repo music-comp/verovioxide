@@ -1,15 +1,17 @@
 # Project03 · acceptance ledger
 
-**Technical criteria verified by Sofie at bdb2176.** See the
-[review and limitations](closing-report.md#independent-verification).
-Duncan’s final project acceptance is separately pending.
+**Accepted by Duncan on 2026-12-29** at full source
+bdb2176b7dd11317de024bc142845fb9e37c0008 after Sofie's independent composition
+c9e04ec. [Operator decision](closing-report.md#operator-acceptance) ·
+[Technical review and limits](closing-report.md#independent-verification).
+No remote/publication authority or native/release-readiness claim is implied.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P03-P01 | CI preserves real quality/tests/example checks while reusing compiler objects safely | Reconcile slice source, cache/input/feature checks and full root gate evidence/limits | serious | Duncan practical CI direction | done | [Closing assembly](closing-report.md) | No timing guarantee or stale archive shortcut |
 | P03-P02 | Manual macOS and unchanged platform release obligations remain explicit | Inspect workflow triggers, retained all-features/manual/release matrix and release instructions | serious | No loss of release checks | done | [Closing assembly](closing-report.md) | No routine Windows existed |
 | P03-P03 | Reviewed CI is integrated locally into release/0.4.x rooted at Paul's exact main contribution | Verify accepted feature commit ancestry, local integration diff and final checks | serious | Ordered local integration | done | [Closing assembly](closing-report.md) | No main/remote mutation |
-| P03-P04 | Arc/project composition and downstream routing are independently verified | Sofie checks final candidate/ledgers, CDC retro and P02/P04 dependencies with no out-of-order activation | correctness-grade | Framework; reordered plan | done | [Closing assembly](closing-report.md), [CDC retrospective](cdc-retrospective.md) | Independent review passed, Duncan acceptance pending |
+| P03-P04 | Arc/project composition and downstream routing are independently verified | Sofie checks final candidate/ledgers, CDC retro and P02/P04 dependencies with no out-of-order activation | correctness-grade | Framework; reordered plan | done | [Closing assembly](closing-report.md), [CDC retrospective](cdc-retrospective.md) | Independent review c9e04ec and Duncan acceptance 2026-12-29 recorded |
 
 ## Historical disposition before the corrections
 

@@ -32,3 +32,12 @@ higher-scale gates outside child self-checks. These are focused prompting
 recommendations; no framework change or experiment is enacted. Hosted behavior,
 future engine integration and broader recurrence would be needed to evaluate
 whether the recommendations generalize. See the [closing assembly](closing-report.md).
+
+## Acceptance follow-through · 2026-12-29
+
+Sofie's independent composition passed at planning c9e04ec and source bdb2176;
+Duncan then explicitly accepted Project03. [Operator record](../closing-report.md#operator-acceptance).
+This resolves the gates that were pending when the analysis above was assembled.
+Scope/verification limits and unadopted process proposals are unchanged. The
+new P04 Arc01 instruction is explicit; dispatch remains held while its parent
+design is aligned with the newer capability/API/organisation priority.

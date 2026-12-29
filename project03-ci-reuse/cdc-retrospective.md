@@ -36,3 +36,12 @@ The remaining watch items are operational: hosted/platform execution and the
 old producer/prebuilt/MSRV limitations remain visible; P02 must reconcile the
 new CI with its stronger later contracts. No downstream work is activated by
 this analysis. See [closing assembly](closing-report.md) for actual pending gates.
+
+## Acceptance follow-through · 2026-12-29
+
+Sofie's independent composition passed at planning c9e04ec and source bdb2176;
+Duncan then explicitly accepted Project03. [Operator record](closing-report.md#operator-acceptance).
+This resolves the gates that were pending when the analysis above was assembled.
+Scope/verification limits and unadopted process proposals are unchanged. The
+new P04 Arc01 instruction is explicit; dispatch remains held while its parent
+design is aligned with the newer capability/API/organisation priority.

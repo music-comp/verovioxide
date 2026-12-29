@@ -1,6 +1,12 @@
 # Slice 01 · independent comparative audit of verovio-rs
 
-**Paused pending Project 03.** See the [resume record](artifacts/resume.md) and [current project](../../project-plan.md). The original prompt remains unchanged. This relocation preserves the scope and supersedes the earlier ready status.
+**Continuation prepared; dispatch HELD.** Duncan accepted Project03 on 2026-12-29
+at bdb2176 and authorized continuing P04 Arc01. His subsequent direction
+prioritizes capabilities, API design and code organisation. Sofie is aligning
+comparison design/parents before handoff. Plan v1.1, 2026-12-29.
+[Continuation draft](cc-prompt-iteration01.md) · [Resume record](artifacts/resume.md).
+The original historical P02/S13 prompt is preserved unchanged; all eight current
+P04 rows remain open. P02 and later work stay paused.
 
 Duncan requested a full comparative audit of ro-ag/verovio-rs while S12 and
 all Verovioxide integration/build work remain paused. Deliver a complete,
@@ -70,3 +76,13 @@ trailers. Independent verification/retrospective follow proposed closure.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-29 | cc-prompt.md | none | Duncan requested independent full comparative diagnosis while S12 remains paused | Dispatched, then paused and moved from P02-A02-S13 at Duncan’s request |
+
+## Current continuation record
+
+| Date | Prompt | Predecessor | Reason | Disposition |
+| --- | --- | --- | --- | --- |
+| 2026-12-29 | cc-prompt-iteration01.md | cc-prompt.md | P03 accepted; explicit comparison continuation with newer structural/API priority | Draft/unissued, held until Sofie aligns parents and hands over ownership |
+
+This status records authority/checkpoint, not an audit result or scope reduction.
+Source remains immutable eaa3c251/native 8d42439; full audit-v2 diagnosis precedes
+Arc02 comparison/transfer. No timing programme or source/implementation change.

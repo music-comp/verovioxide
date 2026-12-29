@@ -1,26 +1,26 @@
 ---
 project: project03-ci-reuse
-status: awaiting-operator-acceptance
+status: accepted
 depends-on: ["origin/main edadb30 and complete Project02–05 planning"]
-blocks: ["Project04 audit execution", "Project02 resumption"]
+blocks: []
 related: ["project02-library-hardening", "project04-verovio-rs-comparison", "project05-vvoxide-cli"]
 ---
 
 # Project03 · practical CI reuse
 
-Plan v1.2, 2026-12-29. Duncan chose a small local CI project before comparison,
+Plan v1.3, 2026-12-29. Duncan chose a small local CI project before comparison,
 library integration and CLI work. Keep real tests, Clippy, formatting, docs
 and a rendered example while reducing duplicated native compilation and
 removing hosted macOS capacity from routine PR completion. No timing study.
 All Project02–05 plans are prepared before implementation starts; Sofie owns
 Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
 
-Current: [S01 CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
-accepts bdb2176b7dd11317de024bc142845fb9e37c0008 after 501 tests / 95.17%;
-[S02](arc01-practical-ci-reuse/slice02-local-integration/cdc-verification.md)
-independently accepts its exact local fast-forward/integrated checks.
-[Arc](arc01-practical-ci-reuse/closing-report.md) and [project closing](closing-report.md)
-include the independent composition verdict. All technical rows passed. Duncan retains project acceptance.
+Current: accepted by Duncan on 2026-12-29 at local release/0.4.x
+bdb2176b7dd11317de024bc142845fb9e37c0008, after Sofie's independent composition
+c9e04ec. [Acceptance and bounded scope](closing-report.md#operator-acceptance).
+P04 Arc01 is authorized next, with dispatch held while Sofie revises its
+structural/API-focused parent design. P02, later comparison/transfer execution
+and CLI/release work remain behind their recorded gates.
 
 ## Source, delivery and authority
 
@@ -108,3 +108,9 @@ remain pending. [Project retrospective](cdc-retrospective.md). No scope expansio
 or downstream activation is made by this update.
 
 2026-12-29 · v1.2 · Sofie verified composition after integration. Local technical criteria passed. Duncan’s acceptance remains pending.
+
+2026-12-29 · v1.3 · Duncan explicitly accepted Project03 and continued the
+planned comparison, after independent composition c9e04ec at source bdb2176.
+Current acceptance supersedes the prior Operator-pending status, not the
+recorded native/MSRV/platform/remote/release limitations. P04 dispatch is held
+for the subsequent capability/API/code-organisation design update.

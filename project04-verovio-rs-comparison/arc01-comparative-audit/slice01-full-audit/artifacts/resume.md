@@ -1,7 +1,11 @@
 # Resume after Project 03
 
-**On hold at Duncan’s request.** First verify the reviewed CI work is
-integrated into `release/0.4.x`. Leave Project 02 implementation paused.
+**Resumption authorized; dispatch currently HELD.** Duncan accepted Project03
+on 2026-12-29 at release/0.4.x bdb2176b7dd11317de024bc142845fb9e37c0008,
+after Sofie's independent composition c9e04ec, and directed continuing the
+planned comparison. The later priority is capability/API/code organisation,
+not user perspective first. Sofie is aligning comparison design/parents before
+[continuation01](../cc-prompt-iteration01.md) is issued. Leave P02 paused.
 This audit is now Project 04 Arc 01 Slice 01. Current P04-A01-S01-01 through -08 preserve the row numbers of P02-A02-S13-01 through -08. The former Project 02 Arc 02
 Slice 13 assignment and its original eight row IDs remain traceable at planning
 commits 65f9a5c and b947a22. The original prompt is historical. Its audit
@@ -46,3 +50,12 @@ whole-product diagnosis. Sol reviews independently, then Sofie verifies
 composition. [Arc 02](../../../arc02-comparison-and-transfer/arc-plan.md) owns
 the matrix and actionable handoff into Project 02 before hardening resumes.
 No third-party fixes, public posts or new timing study.
+
+## Current handoff · 2026-12-29
+
+The P03 gate is fulfilled at its bounded local CI scope; no native6.5, hosted
+performance or release claim is added. Current continuation is Arc01 only,
+with all original 69-entry audit safeguards and row mapping retained. The new
+four-skill/structural priority is explicit in continuation01, but it remains
+unissued during the parent-design hold. No audit, build or source/remote action
+was performed by CDC while preparing this handoff.

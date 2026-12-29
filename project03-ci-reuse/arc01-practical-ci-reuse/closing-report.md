@@ -2,7 +2,8 @@
 
 **Accepted by Sofie, 2026-12-29.** Sol assembled the two slice reviews.
 I verified their combined result on local `release/0.4.x` at
-`bdb2176b7dd11317de024bc142845fb9e37c0008`. Duncan retains project acceptance.
+`bdb2176b7dd11317de024bc142845fb9e37c0008`. Duncan accepted Project03 on 2026-12-29 at this same source; see the
+[Operator decision](../closing-report.md#operator-acceptance).
 
 ## Capability and slice walk
 

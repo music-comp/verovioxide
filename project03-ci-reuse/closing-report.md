@@ -1,10 +1,23 @@
 # Project 03 · CI integrated locally
 
-**Ready for Duncan’s acceptance.** Sol assembled the slice reviews. Sofie
-independently verified the arc and all four project criteria on 2026-12-29.
-The reviewed changes are on local `release/0.4.x` at
-`bdb2176b7dd11317de024bc142845fb9e37c0008`. No GitHub run was triggered.
-The existing library integration remains paused.
+**Accepted by Duncan, 2026-12-29.** Sofie's independent arc/project review is
+recorded at planning c9e04ecfd2205c81e006f8cc18910754a2937709. Accepted source:
+local release/0.4.x bdb2176b7dd11317de024bc142845fb9e37c0008, native 5.7 baseline.
+Scope is the local CI mini-project and preserved verification limits, not native
+hardening, remote CI performance, release production or publication. P02 stays
+paused. P04 Arc01 continuation is authorized but dispatch is currently held
+while Sofie aligns its parent design with Duncan's new structural/API priority.
+
+## Operator acceptance
+
+Duncan's explicit decision, relayed for this record on 2026-12-29:
+
+> Accept Project 03 and continue the planned verovio-rs comparison
+
+This closes the Project03 acceptance gate at the exact source above, after
+independent composition. The later instruction prioritizes capabilities, API
+design and code organisation; P04 dispatch is held for matching parent-plan
+updates. No source/build/remote action or timing programme is authorized here.
 
 ## Independent verification
 
@@ -41,7 +54,8 @@ reviewed paths changed. The gitlink remains 7135340, the 5.7 baseline.
   The 6.5 producer, newer CI checks, badge, CLI and four-crate release have
   named owners. None has been silently dropped or declared complete here.
 
-Sofie · independent technical verification passed. Operator acceptance pending.
+Sofie · independent technical verification passed. Operator acceptance was
+pending at this review; the subsequent decision is recorded above.
 
 ## Intended result and one-arc walk
 
@@ -76,8 +90,9 @@ parsed 16-note output. No synthetic merge commit or unreviewed fix was added.
 
 ## Remaining gates, limits and downstream handoff
 
-Duncan retains final project acceptance. The local merge did not publish
-anything. The next work is the [comparison](../project04-verovio-rs-comparison/project-plan.md).
+Duncan has accepted this scoped CI project. The local merge did not publish
+anything. The authorized next work is [P04 Arc01](../project04-verovio-rs-comparison/project-plan.md),
+with dispatch held for the updated design/ownership handoff.
 
 Current native is still 5.7.0; source/workspace versions are unchanged. No Rust 1.85,
 native safety, trusted prebuilt production, foreign runtime, hosted cache or
@@ -86,8 +101,9 @@ no branch coverage; Make's exit code alone does not enforce the floor. Existing
 prebuilt ShellCheck/producer issues are preserved for P02, not hidden or declared
 fixed. No release/asset/tag/publication readiness follows from this mini-project.
 
-Project04 comparison, resumed P02/newer-CI/S12 reconciliation and P05 CLI remain
-paused until their actual authorized gates/handoffs. P02 owns later 6.5 source/
+P04 Arc01 alone may continue after the current dispatch hold is resolved.
+P04 Arc02, resumed P02/newer-CI/S12 reconciliation and P05 CLI remain behind
+their actual gates/handoffs. P02 owns later 6.5 source/
 header/ABI/local-prebuilt and deliberate MSRV/feature reconciliation; do not copy
 the temporary legacy prebuilt guard blindly. Its Arc03 still waits for all
 projects/blockers and four integrated crates. Badge/CLI scope remains with its

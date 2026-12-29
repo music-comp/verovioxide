@@ -1,8 +1,8 @@
 # Slice02 · integrate reviewed CI into local release/0.4.x
 
-Status: open, ready for Sofie dispatch after S01 acceptance. Plan v1.1, 2026-12-29.
-Accepted source bdb2176b7dd11317de024bc142845fb9e37c0008; target release/0.4.x
-remains edadb30f006e8c9b964368ea483151f689f70d87.
+Status: closed; four rows independently accepted. Plan v1.2, 2026-12-29.
+Release/0.4.x fast-forwarded from edadb30 to accepted source
+bdb2176b7dd11317de024bc142845fb9e37c0008; tree matches the reviewed feature.
 [Executable prompt](cc-prompt.md) · [S01 acceptance](../slice01-linux-source-ci/cdc-verification.md).
 
 After Slice01 independent acceptance, CDC supplies its exact accepted feature
@@ -33,3 +33,8 @@ for all projects/blockers and four crates. No release/versions/tags/publication.
 Row 04 clarifies scale ownership: CC supplies a reviewable integration packet,
 CDC independently reviews this slice/retro and Sofie later independently
 composes the arc/project. All actual higher-scale gates are retained.
+
+CDC independently accepted S02 after exact integration/evidence review.
+[Verification](cdc-verification.md) · [Retrospective](cdc-retrospective.md).
+Arc/project closure is assembled for Sofie, not self-accepted here. Duncan
+acceptance and all future work remain pending.

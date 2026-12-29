@@ -54,8 +54,8 @@ scratch directory above. The generated SVG is `s02-example.1hyNhV`.
 ## Reused evidence and limits
 
 Exact source tree, manifests, lockfile, native pin and recipe match the
-accepted S01 candidate. [S01 CDC verification](../slice01-linux-source-ci/cdc-verification.md)
-and [correction02 validation](../slice01-linux-source-ci/artifacts/validation-iteration02.md)
+accepted S01 candidate. [S01 CDC verification](../../slice01-linux-source-ci/cdc-verification.md)
+and [correction02 validation](../../slice01-linux-source-ci/artifacts/validation-iteration02.md)
 record fresh 501 passing tests, 3,863/4,059 included lines (95.17%), and
 query.rs 176/176. S01's lint, documentation, all-features example, cache,
 workflow and release-ref controls remain applicable at the identical inputs.

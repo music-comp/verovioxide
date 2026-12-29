@@ -1,0 +1,76 @@
+# Arc01 closing assembly · practical CI and local integration
+
+**Assembled by Sol CDC, 2026-12-29; independent composition pending.** Both
+slices are independently accepted at source bdb2176b7dd11317de024bc142845fb9e37c0008,
+now on local release/0.4.x. This is a proposed arc close, not CDC self-acceptance.
+Sofie supplies the independent composition verdict; Duncan's project gate is
+separate. No downstream work is activated.
+
+## Capability and slice walk
+
+The [arc](arc-plan.md) promises practical source CI reuse, preserved quality/
+platform checks and reviewed local integration from Paul's exact main commit.
+
+| Slice | Delivered result and accepted evidence |
+| --- | --- |
+| [01 · Linux source CI](slice01-linux-source-ci/cdc-verification.md) | Reusable Linux stable/beta source validation, ccache plus Rust cache, PR-only cancellation, manual/release checks and formatting; meaningful query contracts resolve the inherited coverage gap. All 8 rows accepted after two preserved corrections. |
+| [02 · Local integration](slice02-local-integration/cdc-verification.md) | Exact accepted fast-forward, unchanged native/Paul ancestry, same-tree evidence reuse and bounded release-path checks. All 4 rows accepted. |
+
+Both planned slices are delivered; none deferred/dropped. Their
+[retrospectives](slice01-linux-source-ci/cdc-retrospective.md) and
+[S02 retrospective](slice02-local-integration/cdc-retrospective.md) are complete.
+
+## Composition assembled for independent review
+
+At the exact integrated tree, ci.yml selects Linux stable/beta. Its reusable
+source-validation workflow establishes compiler/native/recipe identity, restores
+content-checked compiler objects, bypasses the old unkeyed archive when its
+producer runs, tests workspace/doctests and renders the real fixture. Stable
+also checks formatting, warnings-denied Clippy and docs. PRs share their ref;
+push/manual runs have distinct identities, avoiding pending-run replacement.
+
+The manual platform wrapper retains stable/beta on Linux/macOS with real
+all-features selection and safe local legacy fallback. prebuilt.yml first
+checks the release ref, then requires that validation, retains four existing
+platform builds and upload dependencies/explicit permissions. No routine
+Windows job was invented. The actual release/prebuilt producer remains a
+later library-hardening obligation; preserving it does not certify it.
+
+The release tree matches the accepted feature exactly:
+1f8a1531a1bdb55acf2354e945d8d3684d294828. The reviewed eight-file diff is unchanged;
+Paul/edadb30 and all three assistant source commits/trailers remain intact.
+No main/fork/hardening mutation or remote action accompanied integration.
+S01 independently passes 501 tests and 3863/4059=95.17% included lines; query 176/176.
+S02 reuses those exact-input gates and adds 11 actual release query tests plus
+an SVG with 16 note groups matching 16 fixture notes. Source/diff equality and
+saved output were independently checked by CDC, without a new build.
+
+This assembly traces the pieces into the promised capability. It is not the
+fresh independent arc composition verdict. [Arc row 03](ledger.md) stays open.
+Sofie should check the assembled current source/claims, retained test populations,
+cache versus unkeyed-archive distinction, manual/release flow, provenance and
+cross-project pause. Record actual scope/verdict with attribution here or in
+an existing project gate record; no placeholder success record is created.
+
+## Limits, drift and project bubble-up
+
+All root quality checks retain their actual populations; sys is excluded by
+filename, native C++ and branches are not measured, and the Make target does
+not enforce 95%. Current execution is local arm64 macOS/Rust 1.95. Hosted Linux
+stable/beta/macOS/Windows and GitHub cache save/restore remain unexecuted.
+No speedup, independent library-byte reproducibility, MSRV 1.85 or native safety
+claim follows. Six prebuilt ShellCheck diagnostics are inherited and retained.
+
+Tracked changes from S01: authorize useful public query tests for the inherited
+floor, correct pending-versus-running cancellation and normalize numeric JSON
+values without changing semantics. S02 clarified packet versus higher-gate
+ownership while retaining actual composition. Issued prompts and all failed
+attempts remain preserved. No cache product, source producer rewrite, timing
+study or third-party work was added.
+
+The proposed project capability has no unassigned mini-project promise. Future
+P02 must reconcile this CI with its newer MSRV/features/source/header/prebuilt
+workflows and replace legacy 5.7 assumptions deliberately. That is an existing
+ordered obligation, not work activated here. Project04/P02/P05 remain paused;
+Project02's four-crate release still waits for all projects/blockers. See
+[project closing assembly](../closing-report.md) and [CDC arc analysis](cdc-retrospective.md).

@@ -8,7 +8,7 @@ related: ["project02-library-hardening", "project04-verovio-rs-comparison", "pro
 
 # Project03 · practical CI reuse
 
-Plan v1.0, 2026-12-29. Duncan chose a small local CI project before comparison,
+Plan v1.1, 2026-12-29. Duncan chose a small local CI project before comparison,
 library integration and CLI work. Keep real tests, Clippy, formatting, docs
 and a rendered example while reducing duplicated native compilation and
 removing hosted macOS capacity from routine PR completion. No timing study.
@@ -16,10 +16,12 @@ All Project02–05 plans are prepared before implementation starts; Sofie owns
 Project 04 and 05 plans, now installed. Out-of-order execution stays paused.
 
 Current: [S01 CDC review](arc01-practical-ci-reuse/slice01-linux-source-ci/cdc-verification.md)
-accepts bdb2176b7dd11317de024bc142845fb9e37c0008 after fresh 501 tests and
-95.17% coverage; R01/R02/R03 are resolved. S02 is ready for the exact reviewed
-local fast-forward and integrated checks. Release remains edadb30; arc/project
-composition and later projects remain paused until their actual gates.
+accepts bdb2176b7dd11317de024bc142845fb9e37c0008 after 501 tests / 95.17%;
+[S02](arc01-practical-ci-reuse/slice02-local-integration/cdc-verification.md)
+independently accepts its exact local fast-forward/integrated checks.
+[Arc](arc01-practical-ci-reuse/closing-report.md) and [project closing](closing-report.md)
+are assembled with CDC retrospectives. Sofie independent composition and Duncan
+final acceptance are pending; no future work is activated.
 
 ## Source, delivery and authority
 
@@ -96,3 +98,12 @@ No badge or CLI/Make product work belongs here: native 6.5.0 support badge is a
 Project02 consistency TODO; CLI/all examples/install/Make belong to Project05.
 Any necessary scope change returns to CDC; ordinary workflow choices proceed
 within these explicit constraints. No benchmark or source-cache redesign.
+
+## Version history and pending close
+
+2026-12-29 · v1.1 · Arc01 supplies two accepted children and exact local bdb2176
+integration, with meaningful query gates and preserved workflow/platform scope.
+Closing reports and CDC analyses are assembled; the prior implementation-ready
+status is superseded. Independent arc/project composition and Duncan acceptance
+remain pending. [Project retrospective](cdc-retrospective.md). No scope expansion
+or downstream activation is made by this update.

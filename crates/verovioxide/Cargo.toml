@@ -19,6 +19,7 @@ png = ["resvg"]
 verovioxide-sys = { version = "0.3.0", path = "../verovioxide-sys" }
 verovioxide-data = { version = "0.3.0", path = "../verovioxide-data", optional = true }
 tempfile = { version = "3", optional = true }
+base64 = "0.22.1"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -27,6 +28,10 @@ serde_json = "1"
 resvg = { version = "0.45.1", optional = true }
 
 [dev-dependencies]
+roxmltree = "0.20.0"
 tempfile = "3"
 serial_test = "3"
 image = { version = "=0.25.9", default-features = false, features = ["png"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"

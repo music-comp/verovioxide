@@ -1582,3 +1582,387 @@ fn test_render_png_from_abc() {
     let png_bytes: Vec<u8> = voxide.render(Png::page(1)).expect("Failed to render PNG");
     assert_valid_png(&png_bytes);
 }
+
+#[test]
+#[serial]
+fn test_caller_zip_bytes_and_load_source() {
+    use verovioxide::ZipBuffer;
+
+    let mxl = include_bytes!("../../../test-fixtures/musicxml/simple.mxl");
+    let missing = include_bytes!("../../../test-fixtures/musicxml/missing-container.zip");
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit.load_zip_data_buffer(mxl).unwrap();
+    let mei = toolkit.get_mei().unwrap();
+    assert!(mei.contains("Simple Scale"));
+    toolkit.load(ZipBuffer(mxl)).unwrap();
+    assert!(toolkit.get_mei().unwrap().contains("Simple Scale"));
+    assert!(matches!(
+        toolkit.load_zip_data_buffer(&[]),
+        Err(verovioxide::Error::LoadError(_))
+    ));
+    assert!(matches!(
+        toolkit.load(ZipBuffer(missing)),
+        Err(verovioxide::Error::LoadError(_))
+    ));
+}
+
+fn pagination_toolkit(limit: u32) -> Toolkit {
+    let mut toolkit = Toolkit::new().unwrap();
+    let options = Options::builder()
+        .page_width(1100)
+        .page_height(5000)
+        .breaks(verovioxide::BreakMode::Auto)
+        .system_max_per_page(limit)
+        .build();
+    toolkit.set_options(&options).unwrap();
+    toolkit
+        .load(include_str!("../../../test-fixtures/mei/pagination.mei"))
+        .unwrap();
+    toolkit
+}
+
+#[test]
+#[serial]
+fn test_system_limit_changes_visible_pagination_without_losing_measures() {
+    use std::collections::HashSet;
+
+    let mut page_counts = Vec::new();
+    for limit in [0, 1, 2] {
+        let toolkit = pagination_toolkit(limit);
+        page_counts.push(toolkit.page_count());
+        let mut measures = HashSet::new();
+        let mut systems_per_page = Vec::new();
+        for page in 1..=toolkit.page_count() {
+            let svg = toolkit.render_to_svg(page).unwrap();
+            let xml = roxmltree::Document::parse(&svg).unwrap();
+            let systems = xml
+                .descendants()
+                .filter(|n| n.attribute("class") == Some("system"))
+                .count();
+            systems_per_page.push(systems);
+            for node in xml
+                .descendants()
+                .filter(|n| n.attribute("class") == Some("measure"))
+            {
+                measures.insert(node.attribute("id").unwrap().to_owned());
+            }
+        }
+        eprintln!(
+            "system limit {limit}: {} pages, {systems_per_page:?} systems per page",
+            toolkit.page_count()
+        );
+        assert_eq!(measures.len(), 16);
+        for n in 1..=16 {
+            assert!(measures.contains(&format!("m{n}-measure")));
+        }
+        if limit > 0 {
+            assert!(
+                systems_per_page
+                    .iter()
+                    .all(|&n| n > 0 && n <= limit as usize)
+            );
+        }
+    }
+    assert!(page_counts[0] < page_counts[1]);
+    assert!(page_counts[2] < page_counts[1]);
+}
+
+#[test]
+#[serial]
+fn test_caller_page_ranges_validate_before_effects() {
+    let toolkit = pagination_toolkit(1);
+    let dir = tempfile::tempdir().unwrap();
+    let destination = dir.path().join("pages.svg");
+    let output_dir = destination.with_extension("");
+    let count = toolkit.page_count();
+    for (start, end) in [(0, 1), (2, 1), (1, count + 1), (u32::MAX, u32::MAX)] {
+        assert!(toolkit.render(Svg::pages(start, end)).is_err());
+        assert!(
+            toolkit
+                .render_to_as(&destination, Svg::pages(start, end))
+                .is_err()
+        );
+        assert!(!output_dir.exists());
+    }
+    let sentinel = dir.path().join("sentinel.svg");
+    std::fs::write(&sentinel, b"original").unwrap();
+    assert!(toolkit.render_to_svg_file(&sentinel, u32::MAX).is_err());
+    assert_eq!(std::fs::read(&sentinel).unwrap(), b"original");
+    let pages = toolkit
+        .render(Svg::pages(1, count).with_declaration())
+        .unwrap();
+    assert_eq!(pages.len(), count as usize);
+    assert!(pages.iter().all(|svg| svg.starts_with("<?xml")));
+    toolkit
+        .render_to_as(&destination, Svg::pages(count, count))
+        .unwrap();
+    assert!(output_dir.join(format!("page-{count:03}.svg")).is_file());
+    let mut empty = Toolkit::new().unwrap();
+    assert!(empty.render(Svg::pages(1, 1)).is_err());
+    assert!(empty.render(Svg::all_pages()).is_err());
+    // Loading remains usable after an invalid request.
+    empty.load(SIMPLE_MEI).unwrap();
+}
+
+#[test]
+#[serial]
+fn test_caller_mei_mode_setters_change_real_xml() {
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit
+        .load(include_str!("../../../test-fixtures/mei/query-ids.mei"))
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    for (spec, score_based) in [
+        (Mei::with_options().page_based(true), false),
+        (Mei::with_options().page_based(false), true),
+        (Mei::with_options().scorebased_mei(true), true),
+        (Mei::with_options().scorebased_mei(false), false),
+        (
+            Mei::with_options().page_based(true).scorebased_mei(true),
+            true,
+        ),
+        (
+            Mei::with_options().scorebased_mei(true).page_based(true),
+            false,
+        ),
+    ] {
+        let spec = spec.remove_ids(false);
+        let xml: String = toolkit.render(spec.clone()).unwrap();
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        let has = |tag| doc.descendants().any(|n| n.has_tag_name(tag));
+        assert_eq!(has("section"), score_based);
+        assert_eq!(has("pages"), !score_based);
+        assert_eq!(
+            doc.descendants().filter(|n| n.has_tag_name("note")).count(),
+            2
+        );
+        let path = dir.path().join("score.mei");
+        toolkit.render_to_as(&path, spec).unwrap();
+        let file = std::fs::read_to_string(path).unwrap();
+        let doc_file = roxmltree::Document::parse(&file).unwrap();
+        assert_eq!(
+            doc_file.descendants().any(|n| n.has_tag_name("section")),
+            score_based
+        );
+    }
+}
+
+type FileOutput = fn(&Toolkit, &std::path::Path) -> verovioxide::Result<()>;
+
+fn file_outputs() -> [FileOutput; 7] {
+    [
+        |t, p| t.render_to_svg_file(p, 1),
+        |t, p| t.render_to_midi_file(p),
+        |t, p| t.render_to_pae_file(p),
+        |t, p| t.render_to_expansion_map_file(p),
+        |t, p| t.render_to_timemap_file(p, Some(r#"{"includeMeasures":true}"#)),
+        |t, p| t.save_file(p, Some(r#"{"scoreBased":false}"#)),
+        |t, p| t.save_humdrum_to_file(p),
+    ]
+}
+
+fn typed_file_outputs() -> [FileOutput; 10] {
+    [
+        |t, p| t.render_to_as(p, Svg::page(1).with_declaration()),
+        |t, p| t.render_to_as(p, Midi),
+        |t, p| t.render_to_as(p, Pae),
+        |t, p| t.render_to_as(p, ExpansionMap),
+        |t, p| t.render_to_as(p, Timemap),
+        |t, p| t.render_to_as(p, Mei),
+        |t, p| t.render_to_as(p, Humdrum),
+        |t, p| t.render_to_as(p, Timemap::with_options().include_measures(true)),
+        |t, p| t.render_to_as(p, Mei::with_options().page_based(true)),
+        |t, p| t.render_to(p),
+    ]
+}
+
+#[test]
+#[serial]
+fn test_caller_file_outputs_write_real_content_and_report_errors() {
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit.load(SIMPLE_MEI).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    for (index, write) in file_outputs().into_iter().enumerate() {
+        let path = dir.path().join(format!("output-{index}"));
+        write(&toolkit, &path).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        assert!(!bytes.is_empty());
+        match index {
+            0 => assert!(bytes.starts_with(b"<?xml")),
+            1 => assert!(bytes.starts_with(b"MThd")),
+            2 => assert!(std::str::from_utf8(&bytes).unwrap().contains('@')),
+            3 | 4 => {
+                let _: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            }
+            5 => {
+                let xml = std::str::from_utf8(&bytes).unwrap();
+                assert!(
+                    roxmltree::Document::parse(xml)
+                        .unwrap()
+                        .descendants()
+                        .any(|n| n.has_tag_name("pages"))
+                );
+            }
+            6 => assert!(std::str::from_utf8(&bytes).unwrap().contains("**kern")),
+            _ => unreachable!(),
+        }
+        assert!(write(&toolkit, dir.path()).is_err());
+        assert!(write(&toolkit, &dir.path().join("missing").join("output")).is_err());
+    }
+    for (index, write) in typed_file_outputs().into_iter().enumerate() {
+        let path = dir.path().join(format!("typed-{index}.svg"));
+        write(&toolkit, &path).unwrap();
+        let bytes = std::fs::read(path).unwrap();
+        assert!(!bytes.is_empty());
+        if index == 1 {
+            assert!(bytes.starts_with(b"MThd"));
+        }
+        assert!(write(&toolkit, dir.path()).is_err());
+        assert!(write(&toolkit, &dir.path().join("missing").join("output.svg")).is_err());
+    }
+    let path = dir.path().join("sentinel");
+    std::fs::write(&path, b"original").unwrap();
+    assert!(toolkit.save_file(&path, Some("{\0}")).is_err());
+    assert_eq!(std::fs::read(path).unwrap(), b"original");
+    let empty = Toolkit::new().unwrap();
+    assert!(
+        empty
+            .render_to_svg_file(&dir.path().join("empty.svg"), 1)
+            .is_err()
+    );
+    assert!(
+        empty
+            .render_to_midi_file(&dir.path().join("empty.mid"))
+            .is_err()
+    );
+    assert!(
+        empty
+            .save_file(&dir.path().join("empty.mei"), None)
+            .is_err()
+    );
+}
+
+#[cfg(unix)]
+#[test]
+#[serial]
+fn test_caller_file_short_write() {
+    const CHILD_DIR: &str = "VEROVOXCITY_SHORT_WRITE_CHILD_DIR";
+    if let Some(dir) = std::env::var_os(CHILD_DIR) {
+        let mut toolkit = Toolkit::new().unwrap();
+        toolkit.load(SIMPLE_MEI).unwrap();
+        // SAFETY: The limit and signal disposition are changed only in this
+        // isolated child, after resource initialization. No borrowed pointers escape.
+        unsafe {
+            let mut limit: libc::rlimit = std::mem::zeroed();
+            assert_eq!(libc::getrlimit(libc::RLIMIT_FSIZE, &mut limit), 0);
+            limit.rlim_cur = 1;
+            assert_ne!(libc::signal(libc::SIGXFSZ, libc::SIG_IGN), libc::SIG_ERR);
+            assert_eq!(libc::setrlimit(libc::RLIMIT_FSIZE, &limit), 0);
+        }
+        for (index, write) in file_outputs()
+            .into_iter()
+            .chain(typed_file_outputs())
+            .enumerate()
+        {
+            let path = std::path::Path::new(&dir).join(format!("short-{index}.svg"));
+            assert!(
+                write(&toolkit, &path).is_err(),
+                "output {index} reported success"
+            );
+            assert_eq!(std::fs::metadata(path).unwrap().len(), 1);
+        }
+        #[cfg(feature = "png")]
+        {
+            let path = std::path::Path::new(&dir).join("short-png.png");
+            assert!(
+                toolkit
+                    .render_to_as(&path, verovioxide::Png::page(1).width(100))
+                    .is_err()
+            );
+            assert_eq!(std::fs::metadata(path).unwrap().len(), 1);
+        }
+    } else {
+        let dir = tempfile::tempdir().unwrap();
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "test_caller_file_short_write", "--nocapture"])
+            .env(CHILD_DIR, dir.path())
+            // The child changes RLIMIT_FSIZE. Do not corrupt llvm-cov profiles.
+            .env("LLVM_PROFILE_FILE", "/dev/null")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "child failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        for index in 0..17 {
+            assert_eq!(
+                std::fs::metadata(dir.path().join(format!("short-{index}.svg")))
+                    .unwrap()
+                    .len(),
+                1
+            );
+        }
+        #[cfg(feature = "png")]
+        assert_eq!(
+            std::fs::metadata(dir.path().join("short-png.png"))
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+}
+
+#[test]
+#[serial]
+fn test_caller_feature_options_escape_and_execute() {
+    let mut toolkit = Toolkit::new().unwrap();
+    toolkit.load(SIMPLE_MEI).unwrap();
+    let result: String = toolkit
+        .get(
+            Features::with_options()
+                .option("quote\"", "雪\n\\")
+                .option("quote\"", "last"),
+        )
+        .unwrap();
+    let _: serde_json::Value = serde_json::from_str(&result).unwrap();
+}
+
+#[cfg(feature = "png")]
+#[test]
+#[serial]
+fn test_caller_png_range_dimensions_and_files() {
+    use verovioxide::Png;
+
+    let toolkit = pagination_toolkit(1);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("pages.png");
+    for (start, end) in [
+        (0, 1),
+        (2, 1),
+        (1, toolkit.page_count() + 1),
+        (u32::MAX, u32::MAX),
+    ] {
+        assert!(toolkit.render(Png::pages(start, end).width(100)).is_err());
+        assert!(
+            toolkit
+                .render_to_as(&path, Png::pages(start, end).width(100))
+                .is_err()
+        );
+        assert!(!path.with_extension("").exists());
+    }
+    for spec in [Png::pages(1, 1).scale(f32::NAN), Png::pages(1, 1).width(0)] {
+        assert!(toolkit.render_to_as(&path, spec).is_err());
+        assert!(!path.with_extension("").exists());
+    }
+    let bytes = toolkit
+        .render(Png::page(1).width(100).white_background())
+        .unwrap();
+    let image = image::load_from_memory(&bytes).unwrap().to_rgba8();
+    assert_eq!(image.width(), 100);
+    assert_eq!(image.get_pixel(0, 0).0, [255, 255, 255, 255]);
+    toolkit
+        .render_to_as(&path, Png::pages(1, 1).width(100))
+        .unwrap();
+    assert!(path.with_extension("").join("page-001.png").is_file());
+}

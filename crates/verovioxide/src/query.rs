@@ -12,7 +12,7 @@
 //! use verovioxide::{Toolkit, Page, Attrs, Time, Times};
 //!
 //! let mut voxide = Toolkit::new().unwrap();
-//! voxide.load("score.mei").unwrap();
+//! voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 //!
 //! // Get page containing an element
 //! let page: u32 = voxide.get(Page::of("note-001")).unwrap();
@@ -33,7 +33,7 @@
 //! use verovioxide::{Toolkit, Elements};
 //!
 //! let mut voxide = Toolkit::new().unwrap();
-//! voxide.load("score.mei").unwrap();
+//! voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 //!
 //! // Get elements sounding at 5000ms
 //! let elements: String = voxide.get(Elements::at(5000)).unwrap();
@@ -47,7 +47,7 @@
 //! use verovioxide::{Toolkit, Features};
 //!
 //! let mut voxide = Toolkit::new().unwrap();
-//! voxide.load("score.mei").unwrap();
+//! voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 //!
 //! let features: String = voxide.get(Features).unwrap();
 //! ```
@@ -89,7 +89,7 @@ pub trait QueryOutput {
 /// use verovioxide::{Toolkit, Page};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let page: u32 = voxide.get(Page::of("note-001")).unwrap();
 /// println!("Element is on page {}", page);
@@ -127,7 +127,7 @@ impl<'a> QueryOutput for Page<'a> {
 /// use verovioxide::{Toolkit, Attrs};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let attrs: String = voxide.get(Attrs::of("note-001")).unwrap();
 /// println!("Attributes: {}", attrs);
@@ -167,7 +167,7 @@ impl<'a> QueryOutput for Attrs<'a> {
 /// use verovioxide::{Toolkit, Time};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let time: f64 = voxide.get(Time::of("note-001")).unwrap();
 /// println!("Element starts at {} ms", time);
@@ -207,7 +207,7 @@ impl<'a> QueryOutput for Time<'a> {
 /// use verovioxide::{Toolkit, Times};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let times: String = voxide.get(Times::of("note-001")).unwrap();
 /// println!("Times: {}", times);
@@ -247,7 +247,7 @@ impl<'a> QueryOutput for Times<'a> {
 /// use verovioxide::{Toolkit, ExpansionIds};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let ids: String = voxide.get(ExpansionIds::of("note-001")).unwrap();
 /// println!("Expansion IDs: {}", ids);
@@ -287,7 +287,7 @@ impl<'a> QueryOutput for ExpansionIds<'a> {
 /// use verovioxide::{Toolkit, MidiValues};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let midi: String = voxide.get(MidiValues::of("note-001")).unwrap();
 /// println!("MIDI values: {}", midi);
@@ -327,7 +327,7 @@ impl<'a> QueryOutput for MidiValues<'a> {
 /// use verovioxide::{Toolkit, NotatedId};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let notated: String = voxide.get(NotatedId::of("note-001")).unwrap();
 /// println!("Notated ID: {}", notated);
@@ -371,7 +371,7 @@ impl<'a> QueryOutput for NotatedId<'a> {
 /// use verovioxide::{Toolkit, Elements};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// // Get elements at 5 seconds
 /// let elements: String = voxide.get(Elements::at(5000)).unwrap();
@@ -416,7 +416,7 @@ impl QueryOutput for Elements {
 /// use verovioxide::{Toolkit, Features};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let features: String = voxide.get(Features).unwrap();
 /// println!("Features: {}", features);
@@ -462,18 +462,24 @@ impl FeaturesOptionsBuilder {
         self
     }
 
-    /// Build the options JSON string.
+    /// Build the options JSON string in insertion order, including repeated keys.
     fn to_json(&self) -> String {
-        if self.options.is_empty() {
-            "{}".to_string()
-        } else {
-            let parts: Vec<String> = self
-                .options
-                .iter()
-                .map(|(k, v)| format!("\"{}\":\"{}\"", k, v))
-                .collect();
-            format!("{{{}}}", parts.join(","))
+        use serde::ser::{SerializeMap, Serializer};
+        struct Entries<'a>(&'a [(String, String)]);
+        impl serde::Serialize for Entries<'_> {
+            fn serialize<S: Serializer>(
+                &self,
+                serializer: S,
+            ) -> std::result::Result<S::Ok, S::Error> {
+                let mut map = serializer.serialize_map(Some(self.0.len()))?;
+                for (key, value) in self.0 {
+                    map.serialize_entry(key, value)?;
+                }
+                map.end()
+            }
         }
+        // Serializing strings to an in-memory JSON buffer is infallible.
+        serde_json::to_string(&Entries(&self.options)).expect("string JSON serialization")
     }
 }
 
@@ -636,5 +642,26 @@ mod tests {
 
         let query = Elements::at(i32::MAX);
         assert_eq!(query.millisec, i32::MAX);
+    }
+}
+
+#[cfg(test)]
+mod feature_json_tests {
+    use super::*;
+
+    #[test]
+    fn test_feature_json_escapes_and_preserves_order() {
+        let json = Features::with_options()
+            .option("a\"\\\n", "雪\t\"\\")
+            .option("repeat", "first")
+            .option("repeat", "second")
+            .to_json();
+        assert_eq!(
+            json,
+            "{\"a\\\"\\\\\\n\":\"雪\\t\\\"\\\\\",\"repeat\":\"first\",\"repeat\":\"second\"}"
+        );
+        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed["a\"\\\n"], "雪\t\"\\");
+        assert_eq!(parsed["repeat"], "second");
     }
 }

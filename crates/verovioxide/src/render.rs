@@ -12,7 +12,7 @@
 //! use verovioxide::{Toolkit, Svg, Midi, Timemap, Mei};
 //!
 //! let mut voxide = Toolkit::new().unwrap();
-//! voxide.load("score.mei").unwrap();
+//! voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 //!
 //! // SVG rendering
 //! let svg = voxide.render(Svg::page(1)).unwrap();
@@ -34,7 +34,7 @@
 //! use verovioxide::{Toolkit, Svg, Timemap};
 //!
 //! let mut voxide = Toolkit::new().unwrap();
-//! voxide.load("score.mei").unwrap();
+//! voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 //!
 //! // Infer format from extension
 //! voxide.render_to("output.svg").unwrap();
@@ -87,7 +87,7 @@ pub trait RenderSpec {
 /// use verovioxide::{Toolkit, Svg};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// let svg = voxide.render(Svg::page(1)).unwrap();
 /// let pages = voxide.render(Svg::all_pages()).unwrap();
@@ -162,6 +162,16 @@ impl RenderSpec for SvgPage {
     }
 }
 
+fn checked_pages(toolkit: &Toolkit, start: u32, end: u32) -> Result<std::ops::RangeInclusive<u32>> {
+    let count = toolkit.page_count();
+    if start == 0 || start > end || end > count {
+        return Err(Error::RenderError(format!(
+            "page range {start}..={end} is invalid for a {count}-page document"
+        )));
+    }
+    Ok(start..=end)
+}
+
 /// SVG page range render specification.
 #[derive(Debug, Clone)]
 pub struct SvgPages {
@@ -182,8 +192,9 @@ impl RenderOutput for SvgPages {
     type Output = Vec<String>;
 
     fn render(self, toolkit: &Toolkit) -> Result<Self::Output> {
-        let mut pages = Vec::with_capacity((self.end - self.start + 1) as usize);
-        for page in self.start..=self.end {
+        let range = checked_pages(toolkit, self.start, self.end)?;
+        let mut pages = Vec::new();
+        for page in range {
             let svg = if self.declaration {
                 toolkit.render_to_svg_with_declaration(page)?
             } else {
@@ -197,11 +208,12 @@ impl RenderOutput for SvgPages {
 
 impl RenderSpec for SvgPages {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        // Create directory named after the file (without extension)
+        let range = checked_pages(toolkit, self.start, self.end)?;
+        // Create directory only after validating the complete range.
         let dir = path.with_extension("");
         fs::create_dir_all(&dir).map_err(Error::IoError)?;
 
-        for page in self.start..=self.end {
+        for page in range {
             let svg = if self.declaration {
                 toolkit.render_to_svg_with_declaration(page)?
             } else {
@@ -362,7 +374,7 @@ impl RenderSpec for Humdrum {
 /// use verovioxide::{Toolkit, Timemap};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// // Default options
 /// let timemap = voxide.render(Timemap).unwrap();
@@ -457,7 +469,7 @@ impl RenderSpec for TimemapOptionsBuilder {
 /// use verovioxide::{Toolkit, Mei};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.musicxml").unwrap();
+/// voxide.load_file(std::path::Path::new("score.musicxml")).unwrap();
 ///
 /// // Default export
 /// let mei = voxide.render(Mei).unwrap();
@@ -488,9 +500,7 @@ impl RenderOutput for Mei {
 
 impl RenderSpec for Mei {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        let mei = toolkit.get_mei()?;
-        fs::write(path, &mei).map_err(Error::IoError)?;
-        Ok(())
+        toolkit.save_file(path, None)
     }
 }
 
@@ -498,8 +508,7 @@ impl RenderSpec for Mei {
 #[derive(Debug, Clone, Default)]
 pub struct MeiOptionsBuilder {
     remove_ids: Option<bool>,
-    page_based: Option<bool>,
-    scorebased_mei: Option<bool>,
+    score_based: Option<bool>,
 }
 
 impl MeiOptionsBuilder {
@@ -511,13 +520,13 @@ impl MeiOptionsBuilder {
 
     /// Generate page-based MEI output.
     pub fn page_based(mut self, v: bool) -> Self {
-        self.page_based = Some(v);
+        self.score_based = Some(!v);
         self
     }
 
     /// Generate score-based MEI output.
     pub fn scorebased_mei(mut self, v: bool) -> Self {
-        self.scorebased_mei = Some(v);
+        self.score_based = Some(v);
         self
     }
 
@@ -527,11 +536,8 @@ impl MeiOptionsBuilder {
         if let Some(v) = self.remove_ids {
             parts.push(format!("\"removeIds\":{}", v));
         }
-        if let Some(v) = self.page_based {
-            parts.push(format!("\"pageBasedMei\":{}", v));
-        }
-        if let Some(v) = self.scorebased_mei {
-            parts.push(format!("\"scoreBasedMei\":{}", v));
+        if let Some(v) = self.score_based {
+            parts.push(format!("\"scoreBased\":{}", v));
         }
         format!("{{{}}}", parts.join(","))
     }
@@ -547,9 +553,7 @@ impl RenderOutput for MeiOptionsBuilder {
 
 impl RenderSpec for MeiOptionsBuilder {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        let mei = toolkit.get_mei_with_options(&self.to_json())?;
-        fs::write(path, &mei).map_err(Error::IoError)?;
-        Ok(())
+        toolkit.save_file(path, Some(&self.to_json()))
     }
 }
 
@@ -571,7 +575,7 @@ impl RenderSpec for MeiOptionsBuilder {
 /// use verovioxide::{Toolkit, Png};
 ///
 /// let mut voxide = Toolkit::new().unwrap();
-/// voxide.load("score.mei").unwrap();
+/// voxide.load_file(std::path::Path::new("score.mei")).unwrap();
 ///
 /// // Render single page to PNG bytes
 /// let png_bytes: Vec<u8> = voxide.render(Png::page(1)).unwrap();
@@ -628,6 +632,10 @@ impl Png {
 /// PNG rendering options.
 ///
 /// Controls the output dimensions and background color for PNG rendering.
+///
+/// Dimensions and scale must be positive and finite. Each RGBA pixmap is
+/// limited to 256 MiB (67,108,864 pixels). This limit does not include other
+/// renderer allocations. An explicit scale takes priority over width and height.
 ///
 /// *Added in 0.3.0.*
 #[cfg(feature = "png")]
@@ -782,8 +790,10 @@ impl RenderOutput for PngPages {
     type Output = Vec<Vec<u8>>;
 
     fn render(self, toolkit: &Toolkit) -> Result<Self::Output> {
-        let mut pages = Vec::with_capacity((self.end - self.start + 1) as usize);
-        for page in self.start..=self.end {
+        validate_png_options(&self.options)?;
+        let range = checked_pages(toolkit, self.start, self.end)?;
+        let mut pages = Vec::new();
+        for page in range {
             let svg = toolkit.render_to_svg(page)?;
             let png = svg_to_png(&svg, &self.options)?;
             pages.push(png);
@@ -795,13 +805,13 @@ impl RenderOutput for PngPages {
 #[cfg(feature = "png")]
 impl RenderSpec for PngPages {
     fn render_to_file(self, toolkit: &Toolkit, path: &Path) -> Result<()> {
-        // Create directory named after the file (without extension)
+        validate_png_options(&self.options)?;
+        let range = checked_pages(toolkit, self.start, self.end)?;
         let dir = path.with_extension("");
-        fs::create_dir_all(&dir).map_err(Error::IoError)?;
-
-        for page in self.start..=self.end {
+        for page in range {
             let svg = toolkit.render_to_svg(page)?;
             let png = svg_to_png(&svg, &self.options)?;
+            fs::create_dir_all(&dir).map_err(Error::IoError)?;
             let page_path = dir.join(format!("page-{:03}.png", page));
             fs::write(&page_path, &png).map_err(Error::IoError)?;
         }
@@ -890,13 +900,13 @@ impl RenderSpec for PngAllPages {
             return Err(Error::RenderError("no data loaded".into()));
         }
 
-        // Create directory named after the file (without extension)
+        validate_png_options(&self.options)?;
         let dir = path.with_extension("");
-        fs::create_dir_all(&dir).map_err(Error::IoError)?;
 
         for page in 1..=count {
             let svg = toolkit.render_to_svg(page)?;
             let png = svg_to_png(&svg, &self.options)?;
+            fs::create_dir_all(&dir).map_err(Error::IoError)?;
             let page_path = dir.join(format!("page-{:03}.png", page));
             fs::write(&page_path, &png).map_err(Error::IoError)?;
         }
@@ -923,7 +933,7 @@ fn svg_to_png(svg: &str, options: &PngOptions) -> Result<Vec<u8>> {
 
     // Calculate target dimensions based on options
     let (target_width, target_height, scale_x, scale_y) =
-        calculate_png_dimensions(original_width, original_height, options);
+        calculate_png_dimensions(original_width, original_height, options)?;
 
     // Create pixmap with target dimensions
     let mut pixmap =
@@ -951,53 +961,81 @@ fn svg_to_png(svg: &str, options: &PngOptions) -> Result<Vec<u8>> {
         .map_err(|e| Error::RenderError(format!("failed to encode PNG: {}", e)))
 }
 
-/// Calculate target PNG dimensions based on options.
-///
-/// Returns (width, height, scale_x, scale_y).
+// Validate user input even when a higher-priority constraint is present.
+#[cfg(feature = "png")]
+fn validate_png_options(options: &PngOptions) -> Result<()> {
+    if options.width == Some(0)
+        || options.height == Some(0)
+        || options.scale.is_some_and(|s| !s.is_finite() || s <= 0.0)
+    {
+        return Err(Error::RenderError(
+            "PNG dimensions and scale must be positive and finite".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Calculate checked dimensions and scale before allocating a pixmap.
 #[cfg(feature = "png")]
 fn calculate_png_dimensions(
     original_width: f32,
     original_height: f32,
     options: &PngOptions,
-) -> (u32, u32, f32, f32) {
-    // Priority: explicit scale > width/height constraints > original size
-
-    if let Some(scale) = options.scale {
-        // Scale factor takes priority
-        let w = (original_width * scale).ceil() as u32;
-        let h = (original_height * scale).ceil() as u32;
-        return (w.max(1), h.max(1), scale, scale);
+) -> Result<(u32, u32, f32, f32)> {
+    validate_png_options(options)?;
+    if !original_width.is_finite()
+        || !original_height.is_finite()
+        || original_width <= 0.0
+        || original_height <= 0.0
+    {
+        return Err(Error::RenderError("invalid SVG dimensions".into()));
     }
-
-    match (options.width, options.height) {
-        (Some(w), Some(h)) => {
-            // Both dimensions specified - scale to fit, maintaining aspect ratio
-            let scale_x = w as f32 / original_width;
-            let scale_y = h as f32 / original_height;
-            let scale = scale_x.min(scale_y); // Fit within bounds
-            let final_w = (original_width * scale).ceil() as u32;
-            let final_h = (original_height * scale).ceil() as u32;
-            (final_w.max(1), final_h.max(1), scale, scale)
+    let ow = f64::from(original_width);
+    let oh = f64::from(original_height);
+    let scale = if let Some(scale) = options.scale {
+        f64::from(scale)
+    } else {
+        match (options.width, options.height) {
+            (Some(w), Some(h)) => (f64::from(w) / ow).min(f64::from(h) / oh),
+            (Some(w), None) => f64::from(w) / ow,
+            (None, Some(h)) => f64::from(h) / oh,
+            (None, None) => 1.0,
         }
-        (Some(w), None) => {
-            // Width only - scale proportionally
-            let scale = w as f32 / original_width;
-            let h = (original_height * scale).ceil() as u32;
-            (w.max(1), h.max(1), scale, scale)
+    };
+    let (w, h) = ((ow * scale).ceil(), (oh * scale).ceil());
+    if !w.is_finite()
+        || !h.is_finite()
+        || w < 1.0
+        || h < 1.0
+        || w > f64::from(u32::MAX)
+        || h > f64::from(u32::MAX)
+    {
+        return Err(Error::RenderError("PNG dimensions overflow".into()));
+    }
+    // Avoid a one-pixel rounding excess when fitting a box.
+    let mut width = w as u32;
+    let mut height = h as u32;
+    if options.scale.is_none() {
+        if let Some(limit) = options.width {
+            width = width.min(limit);
         }
-        (None, Some(h)) => {
-            // Height only - scale proportionally
-            let scale = h as f32 / original_height;
-            let w = (original_width * scale).ceil() as u32;
-            (w.max(1), h.max(1), scale, scale)
-        }
-        (None, None) => {
-            // No constraints - use original size
-            let w = original_width.ceil() as u32;
-            let h = original_height.ceil() as u32;
-            (w.max(1), h.max(1), 1.0, 1.0)
+        if let Some(limit) = options.height {
+            height = height.min(limit);
         }
     }
+    let bytes = u64::from(width)
+        .checked_mul(u64::from(height))
+        .and_then(|n| n.checked_mul(4));
+    if !matches!(bytes, Some(1..=268_435_456)) {
+        return Err(Error::RenderError("PNG pixmap exceeds 256 MiB".into()));
+    }
+    let scale = scale as f32;
+    if !scale.is_finite() || scale <= 0.0 {
+        return Err(Error::RenderError(
+            "PNG scale exceeds transform range".into(),
+        ));
+    }
+    Ok((width, height, scale, scale))
 }
 
 // =============================================================================
@@ -1101,7 +1139,7 @@ mod tests {
 
         let opts = Mei::with_options().remove_ids(true).page_based(false);
         assert!(opts.to_json().contains("\"removeIds\":true"));
-        assert!(opts.to_json().contains("\"pageBasedMei\":false"));
+        assert!(opts.to_json().contains("\"scoreBased\":true"));
     }
 
     #[test]
@@ -1126,15 +1164,14 @@ mod tests {
     #[test]
     fn test_mei_options_scorebased() {
         let opts = Mei::with_options().scorebased_mei(true);
-        assert!(opts.to_json().contains("\"scoreBasedMei\":true"));
+        assert!(opts.to_json().contains("\"scoreBased\":true"));
 
         let opts = Mei::with_options()
             .remove_ids(true)
             .page_based(false)
             .scorebased_mei(true);
         assert!(opts.to_json().contains("\"removeIds\":true"));
-        assert!(opts.to_json().contains("\"pageBasedMei\":false"));
-        assert!(opts.to_json().contains("\"scoreBasedMei\":true"));
+        assert_eq!(opts.to_json(), "{\"removeIds\":true,\"scoreBased\":true}");
     }
 
     #[test]
@@ -1165,7 +1202,7 @@ mod tests {
     #[test]
     fn test_mei_options_page_based_only() {
         let opts = Mei::with_options().page_based(true);
-        assert_eq!(opts.to_json(), "{\"pageBasedMei\":true}");
+        assert_eq!(opts.to_json(), "{\"scoreBased\":false}");
     }
 
     #[test]
@@ -1299,7 +1336,7 @@ mod png_tests {
     #[test]
     fn test_calculate_png_dimensions_original() {
         let options = PngOptions::default();
-        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options);
+        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options).unwrap();
         assert_eq!(w, 100);
         assert_eq!(h, 200);
         assert_eq!(sx, 1.0);
@@ -1312,7 +1349,7 @@ mod png_tests {
             scale: Some(2.0),
             ..Default::default()
         };
-        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options);
+        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options).unwrap();
         assert_eq!(w, 200);
         assert_eq!(h, 400);
         assert_eq!(sx, 2.0);
@@ -1325,7 +1362,7 @@ mod png_tests {
             width: Some(200),
             ..Default::default()
         };
-        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options);
+        let (w, h, sx, sy) = calculate_png_dimensions(100.0, 200.0, &options).unwrap();
         assert_eq!(w, 200);
         assert_eq!(h, 400);
         assert_eq!(sx, 2.0);
@@ -1338,7 +1375,7 @@ mod png_tests {
             height: Some(100),
             ..Default::default()
         };
-        let (w, h, _sx, _sy) = calculate_png_dimensions(100.0, 200.0, &options);
+        let (w, h, _sx, _sy) = calculate_png_dimensions(100.0, 200.0, &options).unwrap();
         assert_eq!(w, 50);
         assert_eq!(h, 100);
     }
@@ -1351,7 +1388,7 @@ mod png_tests {
             ..Default::default()
         };
         // Original is 100x200, so fitting into 200x200 means scale=1.0 (constrained by height)
-        let (w, h, _sx, _sy) = calculate_png_dimensions(100.0, 200.0, &options);
+        let (w, h, _sx, _sy) = calculate_png_dimensions(100.0, 200.0, &options).unwrap();
         // Scale by height: 200/200 = 1.0, so width = 100, height = 200
         assert_eq!(w, 100);
         assert_eq!(h, 200);
@@ -1391,5 +1428,73 @@ mod png_tests {
 
         let opts = PngOptions::default();
         let _cloned = opts.clone();
+    }
+}
+
+#[cfg(all(test, feature = "png"))]
+mod checked_png_tests {
+    use super::*;
+
+    #[test]
+    fn test_png_dimensions_reject_invalid_and_enforce_budget() {
+        let defaults = PngOptions::default();
+        assert_eq!(
+            calculate_png_dimensions(8192.0, 8192.0, &defaults)
+                .unwrap()
+                .0,
+            8192
+        );
+        assert!(calculate_png_dimensions(8192.0, 8193.0, &defaults).is_err());
+        // Both dimensions fit u32, but their RGBA byte count overflows u64.
+        assert!(calculate_png_dimensions(4_294_967_040.0, 4_294_967_040.0, &defaults).is_err());
+        let tiny = PngOptions {
+            width: Some(1),
+            ..defaults.clone()
+        };
+        assert!(calculate_png_dimensions(1.0e-40, 1.0e-40, &tiny).is_err());
+        for scale in [
+            0.0,
+            -1.0,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            f32::MAX,
+        ] {
+            let options = PngOptions {
+                scale: Some(scale),
+                ..defaults.clone()
+            };
+            assert!(calculate_png_dimensions(100.0, 200.0, &options).is_err());
+        }
+        for (w, h) in [
+            (0.0, 1.0),
+            (1.0, -1.0),
+            (f32::NAN, 1.0),
+            (1.0, f32::INFINITY),
+        ] {
+            assert!(calculate_png_dimensions(w, h, &defaults).is_err());
+        }
+        for options in [
+            PngOptions {
+                width: Some(0),
+                ..defaults.clone()
+            },
+            PngOptions {
+                height: Some(0),
+                ..defaults.clone()
+            },
+            PngOptions {
+                width: Some(0),
+                scale: Some(1.0),
+                ..defaults.clone()
+            },
+            PngOptions {
+                width: Some(u32::MAX),
+                height: None,
+                ..defaults.clone()
+            },
+        ] {
+            assert!(calculate_png_dimensions(100.0, 200.0, &options).is_err());
+        }
     }
 }

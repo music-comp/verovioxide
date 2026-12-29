@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei">
+  <meiHead><fileDesc><titleStmt><title>Query intervals</title></titleStmt><pubStmt/></fileDesc></meiHead>
+  <music><body><mdiv><score>
+    <scoreDef meter.count="2" meter.unit="4" key.sig="0">
+      <staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp>
+    </scoreDef>
+    <section>
+      <measure n="1" xml:id="m1-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m1-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m1-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="2" xml:id="m2-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m2-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m2-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="3" xml:id="m3-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m3-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m3-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="4" xml:id="m4-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m4-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m4-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="5" xml:id="m5-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m5-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m5-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="6" xml:id="m6-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m6-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m6-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="7" xml:id="m7-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m7-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m7-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="8" xml:id="m8-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m8-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m8-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="9" xml:id="m9-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m9-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m9-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="10" xml:id="m10-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m10-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m10-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="11" xml:id="m11-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m11-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m11-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="12" xml:id="m12-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m12-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m12-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="13" xml:id="m13-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m13-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m13-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="14" xml:id="m14-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m14-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m14-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="15" xml:id="m15-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m15-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m15-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+<measure n="16" xml:id="m16-measure">
+        <staff n="1"><layer n="1">
+          <note xml:id="m16-c" pname="c" oct="4" dur="4"/>
+          <note xml:id="m16-d" pname="d" oct="4" dur="4"/>
+        </layer></staff>
+        <tempo tstamp="1" midi.bpm="120">Allegro</tempo>
+      </measure>
+    </section>
+  </score></mdiv></body></music>
+</mei>

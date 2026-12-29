@@ -762,7 +762,12 @@ mod tests {
     fn test_system_max_per_page() {
         let options = Options::builder().system_max_per_page(1).build();
         assert_eq!(options.system_max_per_page, Some(1));
-        assert!(options.to_json().unwrap().contains("\"systemMaxPerPage\":1"));
+        assert!(
+            options
+                .to_json()
+                .unwrap()
+                .contains("\"systemMaxPerPage\":1")
+        );
     }
 
     #[test]

@@ -42,11 +42,39 @@
 use std::ffi::{CStr, CString, c_void};
 use std::path::Path;
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 #[cfg(feature = "bundled-data")]
 use tempfile::TempDir;
 
 use crate::error::{Error, Result};
 use crate::options::Options;
+
+// Check the exact length accepted by the native ZIP API before passing a
+// borrowed slice. The length-only helper also permits testing the boundary.
+fn zip_length(length: usize) -> Result<std::ffi::c_int> {
+    if length == 0 {
+        return Err(Error::LoadError("ZIP data is empty".into()));
+    }
+    std::ffi::c_int::try_from(length)
+        .map_err(|_| Error::LoadError("ZIP data exceeds the native length limit".into()))
+}
+
+// Keep the existing path contract even though Rust writes do not require C strings.
+fn validate_output_path(path: &Path) -> Result<()> {
+    let text = path
+        .to_str()
+        .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
+    CString::new(text)?;
+    Ok(())
+}
+
+fn write_output(path: &Path, output: &[u8]) -> Result<()> {
+    if output.is_empty() {
+        return Err(Error::RenderError("native output is empty".into()));
+    }
+    std::fs::write(path, output).map_err(Error::IoError)
+}
 
 /// Marker type for loading base64-encoded ZIP data (compressed MusicXML).
 ///
@@ -673,15 +701,11 @@ impl Toolkit {
     /// - [`load_zip_data_base64`](Self::load_zip_data_base64) - Load from base64 string
     /// - [`load_file`](Self::load_file) - Load from file path
     pub fn load_zip_data_buffer(&mut self, data: &[u8]) -> Result<()> {
-        // SAFETY: ptr is valid, data.as_ptr() is valid for data.len() bytes
+        let length = zip_length(data.len())?;
+        // SAFETY: data remains live for the call and length fits c_int.
         let success = unsafe {
-            verovioxide_sys::vrvToolkit_loadZipDataBuffer(
-                self.ptr,
-                data.as_ptr(),
-                data.len() as std::ffi::c_int,
-            )
+            verovioxide_sys::vrvToolkit_loadZipDataBuffer(self.ptr, data.as_ptr(), length)
         };
-
         if success {
             Ok(())
         } else {
@@ -1926,25 +1950,10 @@ impl Toolkit {
     /// - [`render_to_svg`](Self::render_to_svg) - Render to string
     /// - [`render_to_midi_file`](Self::render_to_midi_file) - Save MIDI to file
     pub fn render_to_svg_file(&self, path: &Path, page: u32) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success = unsafe {
-            verovioxide_sys::vrvToolkit_renderToSVGFile(self.ptr, c_path.as_ptr(), page as i32)
-        };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save SVG to file: {}",
-                path.display()
-            )))
-        }
+        validate_output_path(path)?;
+        // Native SVG file output includes the XML declaration.
+        let svg = self.render_to_svg_with_declaration(page)?;
+        write_output(path, svg.as_bytes())
     }
 
     /// Renders the document to MIDI and saves to a file.
@@ -1977,24 +1986,15 @@ impl Toolkit {
     /// - [`render_to_midi`](Self::render_to_midi) - Render to base64 string
     /// - [`render_to_svg_file`](Self::render_to_svg_file) - Save SVG to file
     pub fn render_to_midi_file(&self, path: &Path) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_renderToMIDIFile(self.ptr, c_path.as_ptr()) };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save MIDI to file: {}",
-                path.display()
-            )))
+        validate_output_path(path)?;
+        let encoded = self.render_to_midi()?;
+        let midi = STANDARD
+            .decode(encoded)
+            .map_err(|e| Error::RenderError(format!("invalid native MIDI base64: {e}")))?;
+        if !midi.starts_with(b"MThd") {
+            return Err(Error::RenderError("invalid native MIDI header".into()));
         }
+        write_output(path, &midi)
     }
 
     /// Renders the document to PAE and saves to a file.
@@ -2027,24 +2027,9 @@ impl Toolkit {
     /// - [`render_to_pae`](Self::render_to_pae) - Render to string
     /// - [`validate_pae`](Self::validate_pae) - Validate PAE code
     pub fn render_to_pae_file(&self, path: &Path) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_renderToPAEFile(self.ptr, c_path.as_ptr()) };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save PAE to file: {}",
-                path.display()
-            )))
-        }
+        validate_output_path(path)?;
+        let pae = self.render_to_pae()?;
+        write_output(path, pae.as_bytes())
     }
 
     /// Renders the expansion map and saves to a file.
@@ -2076,25 +2061,12 @@ impl Toolkit {
     ///
     /// - [`render_to_expansion_map`](Self::render_to_expansion_map) - Render to string
     pub fn render_to_expansion_map_file(&self, path: &Path) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success = unsafe {
-            verovioxide_sys::vrvToolkit_renderToExpansionMapFile(self.ptr, c_path.as_ptr())
-        };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save expansion map to file: {}",
-                path.display()
-            )))
+        validate_output_path(path)?;
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
         }
+        let map = self.render_to_expansion_map()?;
+        write_output(path, map.as_bytes())
     }
 
     /// Renders the timemap and saves to a file.
@@ -2128,36 +2100,22 @@ impl Toolkit {
     /// - [`render_to_timemap`](Self::render_to_timemap) - Render to string
     /// - [`render_to_timemap_with_options`](Self::render_to_timemap_with_options) - Render with options
     pub fn render_to_timemap_file(&self, path: &Path, options: Option<&str>) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-        let c_options = CString::new(options.unwrap_or("{}"))?;
-
-        // SAFETY: ptr is valid, c_path and c_options are valid null-terminated strings
-        let success = unsafe {
-            verovioxide_sys::vrvToolkit_renderToTimemapFile(
-                self.ptr,
-                c_path.as_ptr(),
-                c_options.as_ptr(),
-            )
-        };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save timemap to file: {}",
-                path.display()
-            )))
+        validate_output_path(path)?;
+        let options = options.unwrap_or("{}");
+        CString::new(options)?;
+        if self.page_count() == 0 {
+            return Err(Error::RenderError("no data loaded".into()));
         }
+        let map = self.render_to_timemap_with_options(options)?;
+        write_output(path, map.as_bytes())
     }
 
     /// Saves the document to a file with options.
     ///
-    /// This method saves the currently loaded document to a file. The output
-    /// format depends on the options and the configured output format.
+    /// This method writes MEI, using the same options as
+    /// [`get_mei_with_options`](Self::get_mei_with_options). The output
+    /// format is independent of the configured output format. A late I/O
+    /// error can leave a partial file.
     ///
     /// # Arguments
     ///
@@ -2186,28 +2144,13 @@ impl Toolkit {
     /// # See also
     ///
     /// - [`get_mei`](Self::get_mei) - Get MEI as string
-    /// - [`set_output_to`](Self::set_output_to) - Set output format
     pub fn save_file(&self, path: &Path, options: Option<&str>) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-        let c_options = CString::new(options.unwrap_or("{}"))?;
-
-        // SAFETY: ptr is valid, c_path and c_options are valid null-terminated strings
-        let success = unsafe {
-            verovioxide_sys::vrvToolkit_saveFile(self.ptr, c_path.as_ptr(), c_options.as_ptr())
-        };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save to file: {}",
-                path.display()
-            )))
-        }
+        validate_output_path(path)?;
+        let options = options.unwrap_or("{}");
+        CString::new(options)?;
+        // Toolkit::SaveFile currently writes GetMEI(options).
+        let mei = self.get_mei_with_options(options)?;
+        write_output(path, mei.as_bytes())
     }
 
     /// Saves the Humdrum representation to a file.
@@ -2239,24 +2182,12 @@ impl Toolkit {
     ///
     /// - [`get_humdrum`](Self::get_humdrum) - Get Humdrum as string
     pub fn save_humdrum_to_file(&self, path: &Path) -> Result<()> {
-        let path_str = path
-            .to_str()
-            .ok_or_else(|| Error::RenderError("file path contains invalid UTF-8".into()))?;
-
-        let c_path = CString::new(path_str)?;
-
-        // SAFETY: ptr is valid, c_path is a valid null-terminated string
-        let success =
-            unsafe { verovioxide_sys::vrvToolkit_getHumdrumFile(self.ptr, c_path.as_ptr()) };
-
-        if success {
-            Ok(())
-        } else {
-            Err(Error::RenderError(format!(
-                "failed to save Humdrum to file: {}",
-                path.display()
-            )))
+        validate_output_path(path)?;
+        let humdrum = self.get_humdrum()?;
+        if humdrum == "[empty]" {
+            return Err(Error::RenderError("no Humdrum output available".into()));
         }
+        write_output(path, humdrum.as_bytes())
     }
 
     /// Gets the current rendering scale as a percentage.
@@ -4856,5 +4787,42 @@ CDEF|"#;
         fn accepts_load_source(_source: &dyn std::any::Any) {}
         let source: &str = "test";
         accepts_load_source(&source);
+    }
+}
+
+#[cfg(test)]
+mod checked_length_tests {
+    use super::*;
+
+    #[test]
+    fn test_zip_length_checks_native_boundaries() {
+        assert!(zip_length(0).is_err());
+        assert_eq!(zip_length(1).unwrap(), 1);
+        assert_eq!(zip_length(i32::MAX as usize).unwrap(), i32::MAX);
+        assert!(zip_length(i32::MAX as usize + 1).is_err());
+        assert!(zip_length(usize::MAX).is_err());
+    }
+}
+
+#[cfg(test)]
+mod checked_output_tests {
+    use super::*;
+
+    #[test]
+    fn test_write_output_rejects_empty_before_touching_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("output");
+        std::fs::write(&path, b"original").unwrap();
+        assert!(write_output(&path, &[]).is_err());
+        assert_eq!(std::fs::read(path).unwrap(), b"original");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_validate_output_path_rejects_invalid_utf8_and_nul() {
+        use std::os::unix::ffi::OsStrExt;
+        assert!(validate_output_path(Path::new(std::ffi::OsStr::from_bytes(b"bad\xff"))).is_err());
+        assert!(validate_output_path(Path::new(std::ffi::OsStr::from_bytes(b"bad\0"))).is_err());
+        assert!(validate_output_path(Path::new("valid")).is_ok());
     }
 }

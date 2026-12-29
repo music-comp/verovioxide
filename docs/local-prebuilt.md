@@ -51,8 +51,12 @@ archive length and SHA256 separately from the portable identity. The
 identity binds the crate version, Verovio pin and consumed-input/header
 hash, raw ABI and shim/recipe hashes, target, profile, deployment target,
 compiler versions and effective flags, and C++ runtime ABI macros.
-Producer diagnostics are separate from compatibility fields. Absolute
-build paths are excluded from portable identity.
+The manifest retains the producer build hash. Cargo's original
+`verovio-build-identity.json` in the producer OUT_DIR holds the full build inputs
+and unnormalized compiler arguments. Use `--diagnostics <new-local-file>` with
+the exporter to retain a separate copy before removing the Cargo target.
+This local diagnostic can contain absolute paths. Keep it out of distributed
+assets. Absolute build paths are excluded from portable identity.
 
 The supported contract is deliberately limited to host-native macOS and
 GNU/Linux with default toolchain selection, C++ exceptions and RTTI,
@@ -70,6 +74,7 @@ digest is SHA256 of the portable object serialized as UTF-8 JSON with sorted
 keys and compact separators. This distinguishes runtime, toolchain and
 configuration variants. The future download path is
 `https://github.com/music-comp/verovioxide/releases/download/0.4.0/<asset-name>`.
-Each asset would contain the schema-1 manifest and archive and require
+Each asset would contain the schema-1 manifest and archive. Keep the optional
+local diagnostic file outside the asset. Assets require
 independent policy-dependent verification and trusted digest distribution.
 No such asset is assumed or downloaded by the build.

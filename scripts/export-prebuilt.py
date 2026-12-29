@@ -8,7 +8,7 @@ from pathlib import Path
 LIMIT = 2 * 1024**3
 
 
-def export(cargo_json, target, output):
+def export(cargo_json, target, output, diagnostics=None):
     records = []
     library_ids = set()
     finished = []
@@ -42,6 +42,8 @@ def export(cargo_json, target, output):
     size = archive.stat().st_size
     if not 0 < size <= LIMIT:
         raise ValueError("archive size outside contract")
+    if diagnostics is not None and diagnostics.resolve().is_relative_to(output.resolve()):
+        raise ValueError("local diagnostics must be outside the bundle")
     output.mkdir(parents=False, exist_ok=False)
     try:
         digest = hashlib.sha256()
@@ -64,6 +66,16 @@ def export(cargo_json, target, output):
         if len(data) > 65536:
             raise ValueError("manifest exceeds contract")
         (output / "manifest.json").write_bytes(data)
+        # Optional local-only record. It can contain absolute build paths.
+        # Exclusive creation protects any existing caller-owned file.
+        if diagnostics is not None:
+            dest = diagnostics.open("xb")
+            try:
+                with dest:
+                    dest.write((json.dumps(identity, indent=2, sort_keys=True) + "\n").encode())
+            except BaseException:
+                diagnostics.unlink(missing_ok=True)
+                raise
     except BaseException:
         for name in ("manifest.json", "libverovio.a"):
             (output / name).unlink(missing_ok=True)
@@ -77,8 +89,10 @@ if __name__ == "__main__":
     parser.add_argument("--cargo-json", type=Path, required=True)
     parser.add_argument("--target", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--diagnostics", type=Path,
+                        help="new local-only file for unredacted Cargo build identity")
     args = parser.parse_args()
     try:
-        export(args.cargo_json, args.target, args.output)
+        export(args.cargo_json, args.target, args.output, args.diagnostics)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"export failed: {error}\n")

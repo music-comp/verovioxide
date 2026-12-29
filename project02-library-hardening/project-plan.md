@@ -264,3 +264,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   96.19% included lines. All69+3/16 and25+P02-D01 accounted. No native-policy
   or release acceptance. S6 has no distinct caller residual; feature/package/
   quality follow-through moves to independent S8a, prebuilt contract to S8b.
+
+- 2026-12-29 · [Slice08 S8a](arc02-library-remediation/slice08-consumer-delivery/slice-plan.md)
+  opened for actual remaining independent feature/package/MSRV/CI/docs work at
+  accepted2264938. S6 caller obligations are explicitly reconciled in Arc02.
+  S7 native policy and S8b local prebuilt/final asset obligations remain separate.
+  No new release/publication authority or version bump.

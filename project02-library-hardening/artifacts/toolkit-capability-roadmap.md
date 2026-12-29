@@ -663,3 +663,9 @@ For 6.5, the following are particularly important source traces.
   R11 follows `src/resources.cpp:65–118` and the font registration methods
   in `src/toolkit.cpp`. Inspect effective output and filesystem effects
   independently of Rust serialization and native success flags.
+
+Current delivery handoff:
+[Slice08 S8a](../arc02-library-remediation/slice08-consumer-delivery/slice-plan.md)
+owns remaining feature/package/MSRV/CI/docs and practical upgrade freshness.
+S8b local prebuilt contract follows separately; S7 native/global/rawIO/default
+timing policy remains held. Broader engine stages remain roadmap proposals.

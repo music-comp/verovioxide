@@ -52,6 +52,27 @@ support, catch-all or isolation proof follows from those links. The direct
 proof references Toolkit C++ symbols without `vrvToolkit_` calls. External
 C++ runtime libraries remain relevant even with static Verovio.
 
+## Current implementation increment
+
+S4 accepted 8de13a6 on exact stock 6.5, raw 72+editInfo 73, exact 15 resources,
+all six raw font routes and own/third-party notice boundaries. Current 498
+tests and 96.90% included lines do not certify native safety. The detailed
+inventory below retains its historical baseline until the S5 route map lands.
+
+[Assigned S5](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/slice-plan.md)
+moves safe calls to direct Toolkit CXX+narrow adapters, preserving receivers,
+Send/!Sync only with TLS/transfer proof, owned resources and raw independence.
+Binding-wide serialization includes constructor/drop/logging, but raw/foreign
+clients cannot be assumed to cooperate. Legacy infallible fallbacks remain
+observable through sticky error/try_* access; no new getter panic or custom
+cache is assigned. Native policy remains a separate unresolved obligation.
+
+**P02-D01 is an additional open release blocker**: default Times can return 0/0
+while scalar Time is 500; explicit expandNever gives 500/1000. The positive
+explicit-mode test is not a correct-default proof. Preserve defaults and both
+witnesses; native policy/Operator must resolve repair. This is beyond the 25
+original roots and must remain in upgrade/composition accounting.
+
 ## Public declaration inventory
 
 Clang AST and source count 85 explicit public declarations. The 69 main
@@ -464,7 +485,7 @@ this document.
 | S4 · Stock 6.5 producer/raw/resources | Migrate exact stock engine/data and target-aware producer, all 72 C exports+editInfo alias, truthful font bundle/flags, raw registration and dual first-party/exact third-party notices. Keep existing safe C routes working. | Exact source/resource hashes, full raw ABI linkage/runtime probes, six registration forms, preserved S3/Paul witnesses, Make/MSRV/package/input-tracking controls. Separate S5 CXX; no engine patch. |
 | S5 · Direct CXX and safe Toolkit | Direct Toolkit transport with narrow adapters preserving receiver/raw/public behavior, new ordinary safe 6.5 APIs and ergonomic runtime fonts, supported option mappings/removals and migration. | Real owned results, category/response/status/outputs/fonts, error/cleanup/aliasing proof and preserved existing behavior; native global policy remains distinct. |
 | S6 · Behavior follow-through | Remaining typed-option/sentinel/feature/resource/PNG composition after actual S4/S5 results. | Reuse caller contracts and close only actual remaining roots with independent witnesses; no redundant stage is required. |
-| S7 · Native state | Resolve remaining raw IO, log, locale, exception and Humdrum ownership policy. Scope and implementation require Duncan’s native decision through Sofie. | Two handles, host state, concurrent and sequential tests, native subprocess failures and cleanup. Any approved native change needs exact provenance and matching binaries. |
+| S7 · Native state | Resolve P02-D01 timing and remaining raw IO, log, locale, exception and Humdrum ownership policy. Scope and implementation require Duncan’s native decision through Sofie. | Two handles, host state, concurrent and sequential tests, native subprocess failures and cleanup. Any approved native change needs exact provenance and matching binaries. |
 | S8 · Consumer composition | Validate release-shaped packages, features, target artifacts, docs and coverage. | Unpack outside workspace, test source/prebuilt and MSRV, run supported target checks, examples and Make gates. No publication without separate authority. |
 
 ### Next slice proposal

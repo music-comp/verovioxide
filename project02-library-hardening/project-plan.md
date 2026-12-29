@@ -240,3 +240,11 @@ ready; the holds above apply to their named work, not every unrelated fix.
   use 6.5.0. The native timing discrepancy P02-D01 remains open for policy
   review. S5 safe CXX, S7 native policy and S8 release composition remain
   separate. No publication authority was exercised.
+
+- 2026-12-28 · v1.11 · S4 accepted at producer/raw/resource scope, 498 tests,
+ 96.90% included coverage. P02-D01 adds a default timing defect beyond the
+ original 25 roots; native owner/Operator resolution is required before release,
+ not silently supplied through expansion options. S5 migrates safe CXX with
+ all supported behavior, owned lifetimes, serialized entry points and proven
+ Send/!Sync. Legacy getters keep documented fallbacks with accessible native
+ errors and try_* alternatives, no new panic. Native repairs remain held.

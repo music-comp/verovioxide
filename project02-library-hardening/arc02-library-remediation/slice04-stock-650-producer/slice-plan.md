@@ -1,6 +1,6 @@
 # Slice04 · stock 6.5 producer, raw compatibility and resources
 
-Status: closed; CDC accepted8de13a6. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: closed; CDC accepted 8de13a6. Plan v1.0, 2026-12-28. Current assignment cc-prompt.md.
 S3 independently accepted at ca6faa1f3373fdfd2873d3cc209fd053151e0516,
 native 7135340, current 515 tests and 96.61% included coverage. This increment
 moves the working library to **stock 6.5.0 only** while preserving existing

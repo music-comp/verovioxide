@@ -9,22 +9,33 @@ This slice blocks library integration for 0.4.0. No assignment issued yet.
 [Engineering evidence](../../../project04-verovio-rs-comparison/artifacts/midi.md) ·
 [Acceptance](ledger.md) · [Arc](../arc-plan.md)
 
-## Design to verify at handoff
+## Confirmed division of responsibility
+
+Duncan chose “Keep native export available. Use midly for all Rust-side MIDI
+interpretation.” This covers the library, the CLI and tests.
+
+* Verovio generates the file. Every build keeps the native outputs including
+  base64, file export, MIDI JSON and element queries. Rust handles base64
+  decoding, ordinary byte buffers and checked writes. Keep path validation,
+  native render failures, decoding errors and write errors. Remove the
+  hand-written MThd check at ae19c51 toolkit.rs:2119. Document that opaque
+  export carries no file-validation guarantee. Never parse and re-encode a
+  native export just because the feature is enabled.
+* Use midly directly for all Rust MIDI file or event interpretation. No local
+  signature checks, chunk parser, event model, codec, editor or wrapper type.
+  Replace signature-only integration checks with byte equality for transport
+  and midly checks for musical content. Preserve negative cases.
+
+## Proposed API and checks
 
 * Put the default-off `midly` feature on the safe crate. Use `midly = ["dep:midly"]`
   with an optional 0.5 dependency, default features disabled and std enabled.
-  Check the resolved version and Rust 1.85. Document any exposed dependency
-  types and their version compatibility. These names are the proposed API.
-* Verovio generates the music. Preserve existing base64, file, query and
-  MIDI JSON behaviour with either feature selection. Decode once through
-  a shared checked route. Expose owned file bytes with no parser required.
-  Keep path validation before writing and surface output failures.
-* With the feature enabled, allow inspection via a parsed midly Smf borrowing
-  the caller's rendered bytes. One possible shape is a small owned byte
-  result with `as_bytes()`, `into_bytes()` and gated `parse(&self)`.
-  Evaluate against existing RenderOutput conventions before choosing names.
-  Keep the borrow independent of Toolkit. Preserve metadata. Avoid a parallel
-  parser or event model, permanent allocations and lossy lifetime conversion.
+  Check the resolved version and Rust 1.85. Document public version coupling.
+* Expose owned bytes as a standard `Vec<u8>` through a shared decode route.
+  Prefer a feature-gated re-export of midly and a tested example using
+  `midly::Smf::parse(&bytes)` and its event types and errors directly.
+  The caller owns the bytes. Borrow from those bytes independently of Toolkit.
+  Preserve metadata without permanent allocations or lossy lifetime conversion.
 * Document parse errors separately from rendering, decoding and I/O errors.
   Test strict parsing in an isolated consumer. Feature unification can change
   midly's strictness, so verify the ordinary consumer separately and avoid

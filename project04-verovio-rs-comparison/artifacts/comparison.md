@@ -45,14 +45,14 @@ midir remains outside this change.
   Check where verovio-rs depends on midly and what its own policy adds.
 * At ae19c51, verovioxide/src/render.rs returns a base64 String for Midi.
   verovioxide/src/toolkit.rs:2113 decodes and checks the MThd prefix on the
-  file route. Four bytes cannot establish a playable score. Evaluate exposing
-  owned bytes and sharing one conversion across file, writer and CLI paths.
+  file route. Four bytes cannot establish a playable score. Remove that bespoke check.
+  Share the base64 decode route across byte, file and CLI paths.
   Preserve ordinary native exports, timing queries and MIDI JSON by default.
 * Check ordinary consumers and separate strict midly tests. Parse real rendered bytes,
   assert expected pitches and note durations, account for velocity-zero note
   endings, and compare file and memory results. Include a truncated header
   as a negative control. Keep transport errors separate from invalid SMF data.
-* Evaluate the approved opt-in API. A parsed Smf borrows the source buffer. Keep ownership
+* Use midly APIs and types directly for any MIDI interpretation. A parsed Smf borrows the source buffer. Keep ownership
   explicit, avoid a second event model and account for public dependency versions.
   Verify dependency graphs without defaults and with the feature enabled.
   Live MIDI ports and audio synthesis are separate decisions.

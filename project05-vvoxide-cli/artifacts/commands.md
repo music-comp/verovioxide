@@ -5,6 +5,11 @@ a MusicXML score to an editor, who wants the first page, playback and a way to
 look up a note without writing Rust. A book author can generate all assets from
 the same input. Each operation uses the safe Verovioxide interface.
 
+For MIDI follow [Project 02 Slice 14](../../project02-library-hardening/arc02-library-remediation/slice14-optional-midly/slice-plan.md).
+Conversion and bundles write native MIDI bytes through the safe crate with
+midly disabled by default. Use midly directly whenever Rust interprets those
+bytes, including in tests. Keep the CLI free of custom MIDI checks and types.
+
 ## Build and install
 
 - Add a workspace member at `crates/verovioxide-cli` with an explicit

@@ -52,3 +52,9 @@ MEI writes, with named validation intact. See appended validation for gates.
 | 06 | Unchanged ordered JSON evidence. |
 | 07 | All gates rechecked, 96.61% included coverage. |
 | 08 | Only scoped correction and regression tests changed. CDC review remains pending. |
+
+## Independent acceptance
+
+CDC accepted corrected ca6faa1, all eight rows: [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). Exact final Make population515,
+coverage4013/4154=96.61%; original CC attempts above remain preserved.

@@ -1,6 +1,6 @@
 # Slice03 · caller-contract hardening
 
-Status: open; CDC correction01 required. Plan v1.0, 2026-12-28. Current assignment `cc-prompt-iteration01.md`.
+Status: closed; CDC accepted ca6faa1 after correction01. Plan v1.0, 2026-12-28. Current assignment `cc-prompt-iteration01.md`.
 Sofie sequences this coherent independent caller increment under Duncan's
 existing full Project 02 authority, before bridge/engine migration. No new
 Operator sequencing decision or bridge/overlay approval is inferred.
@@ -70,3 +70,9 @@ narrow correction; original prompt/CC proposal remain intact.
 | 2026-12-28 | `cc-prompt-iteration01.md` | `cc-prompt.md` | S03-F01: restore generic MEI path bytes without empty-output success | Ready for Sofie dispatch |
 
 Correction 1 proposes `ca6faa1` for CDC review. See the appended validation and close.
+
+## Final independent close
+
+All eight rows accepted at ca6faa1 in [CDC verification](cdc-verification.md);
+[retrospective](cdc-retrospective.md) records the path-contract lesson. S4
+stock producer/raw/resources precedes separate S5 safe CXX; native policy stays held.

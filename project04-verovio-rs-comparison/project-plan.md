@@ -1,9 +1,8 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Arc01 accepted; Arc02 slice accepted; project composition/acceptance pending.**
-[Project closing assembly](closing-report.md) and [retrospective](cdc-retrospective.md)
-are ready for Sofie and Duncan. Only planning closure is active. P02/P05 remain
-paused; no implementation follows from the records alone.
+**Both arcs verified · Duncan’s acceptance pending.**
+[Engineering verdict and transfer](closing-report.md) · [Retrospective](cdc-retrospective.md).
+The library and CLI implementation remain paused.
 
 **Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
 at bdb2176 on local `release/0.4.x`. This comparison blocks

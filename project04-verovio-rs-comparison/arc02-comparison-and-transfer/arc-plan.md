@@ -3,9 +3,8 @@
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
 The sole comparison/transfer slice is independently accepted against ace1636.
-[Closing assembly](closing-report.md) and [retrospective](cdc-retrospective.md)
-await Sofie’s independent composition. Use [the comparison design](../artifacts/comparison.md).
-Deliver the matrix here and route accepted changes into the actual release plans.
+[Independent composition](closing-report.md) passed against 1237588.
+[Retrospective](cdc-retrospective.md) · [Comparison design](../artifacts/comparison.md).
 
 ## Order of work
 

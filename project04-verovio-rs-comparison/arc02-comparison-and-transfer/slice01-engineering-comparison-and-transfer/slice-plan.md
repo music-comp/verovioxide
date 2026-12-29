@@ -1,7 +1,7 @@
 **Current · independently accepted at slice scale, 2026-12-29.**
 [CDC verification](cdc-verification.md) · [Retrospective](cdc-retrospective.md).
-The CC proposal below is retained as history. Higher-scale composition and
-Operator acceptance remain pending; P02/P05 implementation stays paused.
+The CC proposal below is retained as history. Higher-scale composition passed.
+Operator acceptance remains pending. P02/P05 implementation stays paused.
 
 # Slice01 · engineering comparison and plan transfer
 

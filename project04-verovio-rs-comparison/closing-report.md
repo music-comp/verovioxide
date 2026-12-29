@@ -1,78 +1,88 @@
-# Project04 closing assembly · 2026-12-29
+# What can Verovioxide learn from verovio-rs?
 
-**Ready for Sofie's independent composition and Duncan's acceptance. Neither
-is self-issued here.** The project was asked to deliver a full comparative
-audit, then judge capabilities, API design, code organisation and engineering
-quality and transfer useful affordable lessons into the actual P02/P05 plans.
-The diagnosis and comparison slices are independently accepted. Implementation
-remains paused and Project04 has not been accepted by the Operator.
+**Project 04 · 2026-12-29 · Engineering review complete, awaiting Duncan’s acceptance.**
 
-## Engineering result
+[Full audit](arc01-comparative-audit/slice01-full-audit/artifacts/workbench/2026.12.29-audit-index.md) ·
+[Capability and API comparison](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/artifacts/comparison-and-transfer.md) ·
+[MIDI decision](artifacts/midi.md) · [Ledger](ledger.md)
 
-Keep Verovioxide's direct Toolkit design and native export. The comparator's
-owned results, typed time and pure lookup are useful; shared native state and
-lifecycle/timing contracts need broader boundary ownership, while MIDI policy
-leaks/order/routing flaws are local. Most transfer reinforces S12 and S14,
-resource/quality/release checks and existing CLI orchestration. Native supplies
-base64; Rust decodes SMF bytes. Public Humdrum helpers are absent from the
-comparator even though input modes reach native state. PDF observations are
-bounded; greater API breadth alone is not quality.
+## My judgement
 
-Duncan's approved P02-P07/S14 remains mandatory: native exports stay available
-without midly, and Rust-side MIDI interpretation uses midly directly behind an
-optional feature. Synthesis output is firmly excluded from library and CLI,
-not deferred to another release. PDF/extra typed playback/metadata remain future
-proposals with decision triggers; live MIDI ports are separately unapproved.
-No code reuse, new codec/editor or synthesis feature is authorised.
+**The library has good ideas and deep flaws at the Rust/C++ boundary.**
+I would keep our direct CXX approach and narrow adapters. The strongest idea
+to borrow is the way their Rust code works on an owned timeline. It can
+answer repeated queries without calling back into a mutable C++ object.
+The weakest assumption is that owning a Toolkit also isolates its state.
 
-## Arc and definition-of-done walk
+* **One ordinary safe call terminated the process.** Asking for the notated
+  ID before loading a score hit a native assertion in an isolated process.
+  Our corresponding wrapper at ae19c51 checks for a loaded document first.
+* **Independent handles can still share state.** I traced the log threshold,
+  log buffer and Humdrum storage. Locking the setter leaves readers and even
+  ordinary loads outside the lock. These three concurrency findings come
+  from source inspection. We did not observe three runtime crashes.
+* **Typed results can faithfully represent the wrong answer.** Four quarter
+  notes at 120 BPM produced onsets of 0, 500, 1000 and 1500 ms in the timemap.
+  The detailed query returned zeros. With expansion disabled the two routes
+  agreed. The 6.2.1 source looks up the note in one document and can compute
+  the times in another. Suppressing expansion would change musical semantics.
+* **The MIDI editing problems are local.** The optional call to rewrite
+  tracks leaks text allocations and can leave supposedly muted tracks audible.
+  A Format 1 check put a program change on channel 0 while the notes stayed
+  on channel 5. Ordinary byte export bypasses this code. Their midly
+  dependency is unconditional.
 
-| Item | Delivered result | Gate |
-| --- | --- | --- |
-| Arc01, first of two planned arcs | Full 69-entry product and consumed6.2.1 audit, 27 active roots and five withdrawn/narrowed IDs, source/concept/concern maps and bounded controls. | Sofie independently accepted ee1a973; [composition](arc01-comparative-audit/closing-report.md). |
-| Arc02, second of two planned arcs | Six-row comparison/transfer slice accepted against ace1636 with CDC source/trace corrections; seven affordable decisions linked into P02/P05 plans. | [Assembly](arc02-comparison-and-transfer/closing-report.md) awaits Sofie composition. |
-| P04-01 | Complete independently checked diagnosis. | Done at recorded Arc01 scope. |
-| P04-02 | Both-side capability/provider/contract/change-flow/quality comparison and direct engineering verdict. | Open pending independent project/Arc02 composition. |
-| P04-03 | Every recommendation has destination or explicit avoid/defer/exclude disposition; actual plan backlinks installed. | Open pending independent project composition and acceptance/handoff. |
+I checked the [source map](arc01-comparative-audit/slice01-full-audit/artifacts/workbench/2026.12.29-source-map.md)
+against all 69 tracked entries. The 27 active findings comprise 4 Blocker,
+16 High, 5 Medium and 2 Low. Five additional IDs retain withdrawn or narrowed
+claims. On ARM macOS, 252 default tests passed and six were ignored. With PNG,
+PDF and audio enabled, 268 passed and seven were ignored. The music and
+lifecycle checks explain why those results alone cannot establish correctness.
+The acknowledgement of Verovioxide supports credit for prior work. Neither
+authorship nor that acknowledgement determines the engineering judgement.
 
-For project composition, trace native safety/timing T01 into S12, mandatory
-midly/native-export T02 into P02-P07/S14 and P05, T03/T05 option/resource checks,
-T04 actual final-candidate delivery gates, T06 distinct exclusions/deferrals and
-T07 all CLI examples/installation. Inspect the actual destination ledgers, not
-only a list of links. All32 comparator IDs are dispositioned once; they do not
-become32 new product tasks. Confirm original25+P02-D01 and all existing release
-obligations survive. Review the permanent synthesis exclusion in current
-artifacts/comparison.md, midi.md and P02/P05 scope.
+## What changes for 0.4.0
 
-## Exact state and remaining evidence limits
+| Decision | Owner and evidence to require |
+| --- | --- |
+| Retain direct CXX and check the native contract across handles | [Library Slice 12](../project02-library-hardening/arc02-library-remediation/slice12-fork-and-ffi-integration/slice-plan.md) · T01, T03, T05. Verify empty and reloaded scores, default and repeated timing, actual layout effects, resources, host state and exception handling. |
+| Keep native MIDI export available in every build | [Library Slice 14](../project02-library-hardening/arc02-library-remediation/slice14-optional-midly/slice-plan.md) · T02. Return owned bytes, remove the hand-written signature check and use optional midly APIs and types directly whenever Rust interprets MIDI. Test notes and releases as well as file equality. |
+| Recheck the actual delivered packages | [Release preparation](../project02-library-hardening/arc03-local-release-preparation/ledger.md) · T04. Verify header invalidation, target and feature combinations, Rust 1.85, package consumption and release ancestry. |
+| Keep the CLI a caller of the library | [vvoxide commands](../project05-vvoxide-cli/artifacts/commands.md) · T07. Exercise the six example workflows, output errors, minimal features and bundles. |
+| Exclude synthesis output from Verovioxide and vvoxide | [Roadmap](../project02-library-hardening/artifacts/toolkit-capability-roadmap.md) · T06. Live MIDI ports are a separate unapproved capability. PDF and typed timeline or metadata APIs are possible future work. |
 
-Comparator eaa3c2512c44b323441edf86882cb99073eec3f1 uses native
-8d42439dc9231f6c87779287b542febcb3d609b3 (6.2.1). Verovioxide hardening
- ae19c51c44283a820a60c7e64378eb087e71624e tracks stock6.5
-7b6b58d8201a1f42245a09f20c024806bd9ae6ec; support86695068bf53dd6f4335b9f8020a0011c14b593a
-is detached and unstaged, not integrated. CI/release remains
-bdb2176b7dd11317de024bc142845fb9e37c0008 with Paul preserved. No source,
-ref/config, build/native state, publication or external action changed here.
+For a future timeline API I would start with an owned snapshot of a score
+and a cursor borrowing it. Before promising equivalence with Toolkit, check a
+repeat, two occurrences of one notated ID, a backward seek and a score reload.
+The snapshot must remain identifiable as belonging to the original score.
 
-Evidence retains original source/runtime/link-only/attested distinctions.
-Two denied native-backed checks were not retried or replaced. Complete native
-macro/ABI proof, non-host runtime, sanitizers, positive SF2/live hardware and
-registry-only installation limits stay visible; no new comparative execution
-or timing study was used. The README acknowledgement supports attribution,
-not copying, relative quality or licence adjudication.
+## Independent composition
 
-## Scope diff, handoff and retrospective
+I accepted the [audit](arc01-comparative-audit/closing-report.md) against
+ee1a973 and the [comparison](arc02-comparison-and-transfer/closing-report.md)
+against 1237588 after Sol’s independent slice reviews. I reconciled all eight
+audit and six comparison rows, the 32 dispositions and seven recommendations.
+I checked the actual receiving plans and ledgers, including the P02-P07
+feature decision, the synthesis exclusion and the original 25 remediation
+items plus P02-D01. The [retrospective](cdc-retrospective.md) records the
+review corrections. P04-01 through P04-03 are satisfied for planning.
 
-Both planned arcs' deliverables are present; Arc02/project composition and
-Operator acceptance remain pending. No audit repetition, third-party fix or
-unrequested implementation was substituted for transfer. Current P02/P05 plans
-received the recommendations and policy clarification, not completed features.
-[Project retrospective](cdc-retrospective.md) follows both child analyses.
+The comparator was eaa3c25 with Verovio 6.2.1 at 8d42439. Hardening ae19c51
+still tracks stock 6.5.0 at 7b6b58d. Its isolated checkout is detached at
+86695068 and unstaged. I verified the separate CI integration at bdb2176
+descends from Paul Schuegraf’s contribution at edadb30.
 
-After required independent composition and Duncan's Project04 acceptance,
-Sofie supplies a distinct P02 resumption handoff. That later work reconciles CI
-without trampling the detached native pin, implements/verifies S12 and S14,
-then independently accepts library Arc02 before local merge to release/0.4.x.
-P05 follows the accepted library. P02 Arc03 waits for all projects/blockers and
-four crates on the final integrated pin. Version/assets/tag/publication remain
-under their separate authority. This assembly activates none of those steps.
+**Limits.** Automatic approval review rejected a standalone C++ musical
+timing check and a separate command including a fresh native two-staff check.
+Neither was retried. The first was classified as a timing study. The completed
+Rust controls and native source trace stand separately. The old two-staff
+suite remains historical evidence. Sanitizers, full native ABI verification,
+other platform runtimes, positive SoundFont playback, hardware and a
+registry-only consumer remain unverified.
+
+**Handoff.** Project 02 remains paused for Duncan’s acceptance of Project 04.
+Then reconcile the CI changes with hardening, integrate the fork in Slice 12,
+deliver Slice 14 and complete the library gates before merging locally into
+`release/0.4.x`. Project 05 follows. Four-crate release preparation comes
+last. No implementation, tag, publication or remote change follows from
+this planning record alone.

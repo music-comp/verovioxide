@@ -98,3 +98,19 @@ tests. The first MEI oracle incorrectly assumed page-based output lacks
 `score`; inspecting the actual XML corrected the test to distinguish
 `section` and `pages`. No test was ignored. No other platform, 6.5 runtime,
 native failure barrier or packaged consumer was verified in this slice.
+
+## Correction 1 · native path bytes
+
+Source `ca6faa1f3373fdfd2873d3cc209fd053151e0516`, native unchanged
+`7135340`. Generic MEI routes now use the shared generation and checked-write
+helper directly. Named save_file retains UTF-8, NUL path and option checks.
+Unix tests compare actual non-UTF8 filesystem writes with typed and inferred
+MEI, SVG and PNG outputs, parse MEI options, and verify no-document sentinel
+preservation and named unloaded NUL validation. Filesystem rejection must
+surface as an I/O error. Both native-path tests passed on Darwin arm64.
+
+Make format/diff, lint, test and coverage passed. Coverage measured
+4,013/4,154 included lines (96.61%), excluding sys and native code.
+Rust 1.85 locked workspace tests and no-default and no-default+PNG library
+checks passed. Logs are /private/tmp/s3-c1-{lint,test,cov,msrv,nodefault,png}.log.
+Other platforms and 6.5 remain unverified.

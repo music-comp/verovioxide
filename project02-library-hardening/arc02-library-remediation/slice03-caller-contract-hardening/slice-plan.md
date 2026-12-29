@@ -68,3 +68,5 @@ and preserved [iteration01](cc-prompt-iteration01.md). Sofie dispatches the
 narrow correction; original prompt/CC proposal remain intact.
 
 | 2026-12-28 | `cc-prompt-iteration01.md` | `cc-prompt.md` | S03-F01: restore generic MEI path bytes without empty-output success | Ready for Sofie dispatch |
+
+Correction 1 proposes `ca6faa1` for CDC review. See the appended validation and close.

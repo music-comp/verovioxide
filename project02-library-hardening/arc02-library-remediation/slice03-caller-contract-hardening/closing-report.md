@@ -35,3 +35,20 @@ obligations stay with their assigned stages. This increment does not certify
 
 No remote operation, tag, merge or publication occurred. CDC owns independent
 verification and retrospective before a subsequent implementation dispatch.
+
+## Correction 1 proposed close
+
+Source `ca6faa1f3373fdfd2873d3cc209fd053151e0516` retains native
+`7135340`. S03-F01 is addressed by preserving native path bytes for generic
+MEI writes, with named validation intact. See appended validation for gates.
+
+| Row | Proposed disposition after correction |
+| --- | --- |
+| 01 | Unchanged checked ZIP and fixture evidence. |
+| 02 | Unchanged range validation. |
+| 03 | Generic MEI path-byte regression corrected; real I/O and empty output checked. |
+| 04 | PNG native-path control added. |
+| 05 | MEI option output parsed through non-UTF8 paths. |
+| 06 | Unchanged ordered JSON evidence. |
+| 07 | All gates rechecked, 96.61% included coverage. |
+| 08 | Only scoped correction and regression tests changed. CDC review remains pending. |

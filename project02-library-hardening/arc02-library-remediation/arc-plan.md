@@ -24,14 +24,15 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | Slice | Useful increment and actual dependencies | State |
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
-| 02 · Toolkit capability roadmap (planning only) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Next planning assignment; no code migration authorised by this packet |
-| 03 · Reliable loading and output | R01/R03/C03/R08, checked ZIP/font input lengths, page ranges, safe outputs and documented sentinels at 6.5. Raw native failure half retains its actual native-policy dependency. | Independent portions after actual 6.5 inputs |
-| 04 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
-| 05 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
-| 06 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
-| 07 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | No release-ready claim while material obligations remain |
+| [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Open for Sofie dispatch; no code migration authorised by this packet |
+| 03 · 6.5 substrate migration | Source/build/FFI/resources and selected bridge migration after accepted S2; focused full boundary delta and meaningful regressions, then all 25-root revalidation. Detailed implementation scope follows accepted roadmap. | Not yet assigned |
+| 04 · Reliable loading and output | R01/R03/C03/R08, checked ZIP/font input lengths, page ranges, safe outputs and documented sentinels at 6.5. Raw native failure half retains its actual native-policy dependency. | Independent portions after actual 6.5 inputs |
+| 05 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
+| 06 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
+| 07 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
+| 08 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | No release-ready claim while material obligations remain |
 
-Every repair owns its affected tests/docs as it lands; S7 is for remaining
+Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
 visible when portions land separately. Source branch commits are candidates,
 not merged or published results. Keep raw/safe C03 failure checks, supported builder/JSON forms, documented
@@ -72,3 +73,8 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   living roadmap, following Duncan's direct-Toolkit direction. The implementation
   migration/delta remains a subsequent explicit assignment, not implicit code
   scope. Planning must preserve all 25 roots and propose source-grounded staging.
+
+- 2026-12-28 · v1.3 · Opened planning-only S2 at integrated source
+  `dc50036` (Sofie-attested unchanged S1 patch replay and Paul ancestry), pinned
+  stock 6.5 archive and specified one shared living roadmap. Subsequent numbered
+  migration/repair increments remain proposals pending this exact roadmap.

@@ -161,7 +161,11 @@ Compare CXX, a hand-written direct C++ adapter and upstream C against concrete
 use cases, failure semantics, ownership/build/MSRV/package/upgrade costs and a
 proof plan; this is distinct from the still-unapproved private native overlay.
 Sofie first preserves the accepted S1 tip and integrates Paul's exact upstream
-commit. CDC retains planning ownership for the next planning-only dispatch.
+commit. CDC retains planning ownership for the [next planning-only dispatch](arc02-library-remediation/slice02-toolkit-capability-roadmap/slice-plan.md).
+Sofie completed contributor integration at `dc50036ee974cc348f47eebb617b58900e6bddeb`: Paul
+remains a direct ancestor, both S1 patches range-diff equal, native still 5.7.
+The living roadmap will be created at the explicit shared home
+`artifacts/toolkit-capability-roadmap.md` and linked here after delivery.
 No migration/code execution or later medium/long-term implementation is
 assigned by this roadmap; subsequent executable scope follows accepted design.
 

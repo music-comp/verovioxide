@@ -163,8 +163,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output=$(mktemp "${RUNNER_TEMP}/explicit.XXXXXX")
-          trap 'rm -f "$output"' EXIT
+          work=$(mktemp -d "${RUNNER_TEMP}/explicit.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          output="$work/output.svg"
           cargo run --locked -p verovioxide --no-default-features --example explicit_resources -- verovio/data test-fixtures/mei/simple.mei "$output"
           grep -q '<svg' "$output"
 

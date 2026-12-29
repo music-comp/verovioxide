@@ -1,6 +1,6 @@
 # Slice09 · verified local prebuilt contract (S8b follow-through)
 
-Status: open, ready for Sofie dispatch. S8a accepted at planning3f6f543.
+Status: proposed for independent CDC review. S8a accepted at planning3f6f543.
 Plan v1.0,2026-12-29. Source intakea58eb784078c7a4c08771202dcea07569d61fbf7,
 stock native7b6b58d8201a1f42245a09f20c024806bd9ae6ec.
 Luna CC implements; Sol CDC independently reviews; Sofie dispatches/composes.
@@ -33,3 +33,5 @@ version bump. Receive planning/index/source/build ownership from Sofie.
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 |2026-12-29|cc-prompt.md|none|Independent S8a consumer work enables verified local prebuilt/workflow/Make follow-through|Ready for Sofie dispatch|
+
+- 2026-12-29 · CC proposed source `ae19c51c44283a820a60c7e64378eb087e71624e`. [Validation](artifacts/validation.md) records the local contract and remaining holds.

@@ -284,3 +284,11 @@ ready; the holds above apply to their named work, not every unrelated fix.
   identity/raw+CXX consumers and workflow/Make repair. Future0.4.0 asset naming
   retains unprefixed tags; no remote availability, upload or final production
   is authorized. Native policy/default timing and final bump/assets remain held.
+
+- 2026-12-29 · [S9 proposed](arc02-library-remediation/slice09-local-prebuilt-contract/closing-report.md)
+  at `ae19c51c44283a820a60c7e64378eb087e71624e` with stock `7b6b58d`.
+  Local trusted prebuilt production, raw/CXX consumption and workflow/Make
+  follow-through have measured evidence. 521 unique workspace tests and
+  4994/5192 included lines pass. Independent CDC review remains pending.
+  S7 native policy and P02-D01, final revalidation and 0.4.0 assets/version
+  remain held.

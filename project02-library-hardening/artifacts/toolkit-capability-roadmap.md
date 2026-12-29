@@ -682,3 +682,10 @@ no native policy or final release readiness follows from S8a acceptance.
 is the S8b local prebuilt/workflow/Make follow-through after S8a acceptance.
 It must preserve actual raw and CXX reach with matching native/header/runtime
 identity; stock native policy and final0.4.0 assets/version remain held.
+
+S9 proposes verified caller-selected local prebuilt production and raw/CXX
+consumption with matching headers, runtime and profile. Its
+[validation](../arc02-library-remediation/slice09-local-prebuilt-contract/artifacts/validation.md)
+records local artifact identities and limits. S7 native policy and P02-D01
+remain open. Final policy-dependent revalidation and 0.4.0 release assets
+remain held for independent review and authorization.

@@ -11,6 +11,14 @@ the same input. Each operation uses the safe Verovioxide interface.
   `[[bin]]` named `vvoxide`. Use the workspace edition, Rust 1.85, dual licence
   and version. Use a compatible argument parser with generated help and typed
   subcommands. Keep orchestration testable in the crate, with a minimal main.
+- Declare the safe dependency with `default-features = false`. Give the CLI
+  default features `bundled-data` and `png` forwarding to the matching
+  `verovioxide` features. Build the minimal binary separately with
+  `cargo build --locked -p verovioxide-cli --no-default-features --target-dir target/cli-minimal`.
+  Test `target/cli-minimal/debug/vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o explicit.svg`
+  on the native debug profile. Verify no bundled data or PNG dependency is
+  enabled in that build, and test the diagnostic for a missing resource path.
+  A workspace-wide build can unify library features, so it cannot prove this case.
 - Preserve the workspace build. Have `make build` copy the executable emitted
   by the successful Cargo invocation into `./bin/vvoxide` (platform suffix as
   applicable). Select the CLI binary using Cargo JSON compiler-artifact messages
@@ -50,7 +58,11 @@ Reserve stdout for the requested bytes or structured result. Send warnings,
 progress and errors to stderr. Support `--resources DIR`, `--options FILE`,
 `--scale`, `--page-width`, `--page-height`, `--adjust-page-height` and runtime font
 paths on relevant commands. Apply library defaults, then JSON, then explicit
-flags. Reject conflicting formats, unsupported options, page zero, a missing
+flags. Preserve native JSON keys and apply them with
+`Toolkit::set_options_json`. Avoid round-tripping through the smaller typed
+Options struct. Test `{"breaksSmartSb":0.5,"scale":75}` with `--scale 60`
+and verify both effective settings after the merge. Keep safe-option and locale
+guards in effect. Reject conflicting formats, unsupported options, page zero, a missing
 page, accidental overwrite and multiple results on stdout. Provide an explicit
 `--force` for replacing requested single files. Never clobber the input.
 Plan exit 0 for success, 2 for usage, 1 for input, engine or I/O failure.

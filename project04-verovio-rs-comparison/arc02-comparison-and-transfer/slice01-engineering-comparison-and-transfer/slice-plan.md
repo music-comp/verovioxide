@@ -1,7 +1,6 @@
 # Slice01 · engineering comparison and plan transfer
 
-**Prepared, not dispatched.** Sofie's independent Arc01 composition and ownership
-handoff precede execution. Plan v1.0 · 2026-12-29. This combines the existing
+**Issued after independent Arc 01 acceptance.** Plan v1.0 · 2026-12-29. This combines the existing
 Arc02 engineering-judgement and transfer deliverables into one planning-only
 increment. [Prompt](cc-prompt.md) · [Six rows](ledger.md) · [Arc](../arc-plan.md).
 
@@ -44,4 +43,4 @@ Duncan retains project acceptance and material product decisions.
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-29 | cc-prompt.md | none | Accepted audit needs engineering verdict plus actual affordable transfer, not another audit | Prepared for Sofie's composition and dispatch |
+| 2026-12-29 | cc-prompt.md | none | Accepted audit needs engineering verdict plus actual affordable transfer, not another audit | Issued after Arc 01 composition at ee1a973 |

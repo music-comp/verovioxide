@@ -1,9 +1,8 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Arc01 diagnosis accepted at slice scale; composition pending.**
-[Closing assembly](arc01-comparative-audit/closing-report.md) is ready for Sofie.
-[Arc02's single comparison/transfer slice](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/slice-plan.md)
-is prepared, not dispatched. No implementation or higher-scale acceptance follows.
+**Arc 01 accepted.** [Independent composition](arc01-comparative-audit/closing-report.md)
+supports [Arc 02 comparison and transfer](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/slice-plan.md).
+Only planning work is active.
 
 **Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
 at bdb2176 on local `release/0.4.x`. This comparison blocks

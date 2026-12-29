@@ -2,8 +2,7 @@
 
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
-Prepared after accepted Arc01 Slice01; dispatch waits for Sofie’s independent
-Arc01 composition and ownership handoff. Use [the comparison design](../artifacts/comparison.md).
+Active following independent acceptance of Arc 01. Use [the comparison design](../artifacts/comparison.md).
 Deliver the matrix here and route accepted changes into the actual release plans.
 
 ## Order of work

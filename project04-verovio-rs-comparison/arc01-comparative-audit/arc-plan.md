@@ -3,9 +3,8 @@
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
 The sole child is [independently accepted](slice01-full-audit/cdc-verification.md)
-at correction02 a676a72. [Closing assembly](closing-report.md) and
-[retrospective](cdc-retrospective.md) are ready; Sofie's independent composition
-of both arc rows remains pending. [Resume record](slice01-full-audit/artifacts/resume.md).
+at correction02 a676a72. [Independent composition](closing-report.md) accepted at ee1a973.
+[Resume record](slice01-full-audit/artifacts/resume.md).
 Apply the [engineering comparison design](../artifacts/comparison.md) to the diagnosis.
 Deliver checked findings, useful negative evidence and named gaps in this arc. Preserve
 the immutable 0.3.6 comparison baseline and its Verovio 6.2.1 gitlink.

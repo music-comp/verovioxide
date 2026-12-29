@@ -45,7 +45,8 @@ fn file_hash(path: &Path, limit: u64) -> Result<String, String> {
     copy_hashed(file, io::sink(), limit).map_err(|e| e.to_string())
 }
 
-fn source_dir(out: &Path) -> Result<PathBuf, String> {
+// The flag distinguishes external inputs from files generated under OUT_DIR.
+fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
     if let Some(value) = env::var_os("VEROVIO_SOURCE_DIR") {
         let path = PathBuf::from(value);
         if !path.join("src").is_dir() {
@@ -54,11 +55,20 @@ fn source_dir(out: &Path) -> Result<PathBuf, String> {
                 path.display()
             ));
         }
-        return dunce::canonicalize(path).map_err(|e| e.to_string());
+        return dunce::canonicalize(path)
+            .map(|path| (path, true))
+            .map_err(|e| e.to_string());
     }
     let local = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../verovio");
     if local.join("src").is_dir() {
-        return dunce::canonicalize(local).map_err(|e| e.to_string());
+        return dunce::canonicalize(local)
+            .map(|path| (path, true))
+            .map_err(|e| e.to_string());
+    }
+    // An uninitialized submodule directory can later acquire the source.
+    // Do not watch a nonexistent path, which would dirty every Cargo build.
+    if local.is_dir() {
+        println!("cargo:rerun-if-changed={}", local.display());
     }
     let tarball = out.join("verovio-source.tar.gz");
     let valid = file_hash(&tarball, SOURCE_LIMIT)
@@ -83,7 +93,7 @@ fn source_dir(out: &Path) -> Result<PathBuf, String> {
     if !root.join("src").is_dir() {
         return Err(format!("source archive lacks {}", root.display()));
     }
-    Ok(root)
+    Ok((root, false))
 }
 
 fn collect_inputs(root: &Path, dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), String> {
@@ -104,12 +114,16 @@ fn collect_inputs(root: &Path, dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(
     Ok(())
 }
 
-fn source_identity(root: &Path) -> Result<String, String> {
+fn source_identity(root: &Path, track_inputs: bool) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut paths = Vec::new();
     for dir in ["src", "include", "libmei/dist", "libmei/addons", "tools"] {
         let path = root.join(dir);
-        println!("cargo:rerun-if-changed={}", path.display());
+        // Cargo treats outputs newer than the build start as dirty inputs.
+        // Extracted sources are pinned by this script and owned by OUT_DIR.
+        if track_inputs {
+            println!("cargo:rerun-if-changed={}", path.display());
+        }
         collect_inputs(root, &path, &mut paths)?;
     }
     paths.sort();
@@ -215,8 +229,8 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
 }
 
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
-    let verovio_dir = source_dir(out)?;
-    let source = source_identity(&verovio_dir)?;
+    let (verovio_dir, track_inputs) = source_dir(out)?;
+    let source = source_identity(&verovio_dir, track_inputs)?;
     let generated = out.join("verovio-include");
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
     fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")

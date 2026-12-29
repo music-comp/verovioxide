@@ -3,8 +3,8 @@
 .PHONY: help info build build-release check check-all test lint format coverage coverage-html package publish-dry-run check-tools tracked-files verovio
 
 help:
-	@printf '%s\n' 'Verovioxide library workspace' \
-	  'build / build-release  Compile the locked workspace' \
+	@printf '%s\n' 'Verovioxide workspace' \
+	  'build / build-release  Build workspace and install bin/vvoxide' \
 	  'check                  Build, lint and test' \
 	  'check-all              Build, lint and coverage' \
 	  'test / lint / format   Workspace tests, lint or formatting' \
@@ -18,13 +18,14 @@ info:
 	@git status --short --branch
 
 build:
-	cargo build --workspace --locked
+	python3 scripts/install-cli.py
 
 build-release:
-	cargo build --workspace --release --locked
+	python3 scripts/install-cli.py --release
 
 test:
 	RUST_TEST_THREADS=1 cargo test --workspace --locked
+	python3 -m unittest discover -s scripts/tests
 
 lint:
 	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings

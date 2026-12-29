@@ -1,0 +1,29 @@
+[package]
+name = "verovioxide-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "Command-line tools for Verovioxide music notation engraving"
+readme = "README.md"
+
+[[bin]]
+name = "vvoxide"
+path = "src/main.rs"
+
+[features]
+default = ["bundled-data", "png"]
+bundled-data = ["verovioxide/bundled-data"]
+png = ["verovioxide/png"]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+same-file = "1"
+tempfile = "3"
+verovioxide = { version = "0.3.0", path = "../verovioxide", default-features = false }
+
+[dev-dependencies]
+roxmltree = "0.20"

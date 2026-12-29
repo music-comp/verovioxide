@@ -31,3 +31,7 @@ target
 .DS_Store
 examples/drafts
 /.worktrees/
+
+/bin/
+
+__pycache__/

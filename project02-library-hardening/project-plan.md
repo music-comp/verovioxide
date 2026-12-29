@@ -270,3 +270,5 @@ ready; the holds above apply to their named work, not every unrelated fix.
   accepted2264938. S6 caller obligations are explicitly reconciled in Arc02.
   S7 native policy and S8b local prebuilt/final asset obligations remain separate.
   No new release/publication authority or version bump.
+
+- 2026-12-29 · S8a consumer-delivery candidate `a58eb784078c7a4c08771202dcea07569d61fbf7` proposed for independent review. Native policy, prebuilt contract and release preparation remain open.

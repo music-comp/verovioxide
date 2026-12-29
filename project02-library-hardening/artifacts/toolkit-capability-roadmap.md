@@ -669,3 +669,5 @@ Current delivery handoff:
 owns remaining feature/package/MSRV/CI/docs and practical upgrade freshness.
 S8b local prebuilt contract follows separately; S7 native/global/rawIO/default
 timing policy remains held. Broader engine stages remain roadmap proposals.
+
+S8a proposes the independent consumer-delivery increment at `a58eb784078c7a4c08771202dcea07569d61fbf7`. Its [validation](../arc02-library-remediation/slice08-consumer-delivery/artifacts/validation.md) records the verified feature and package scope. Native policy and the local prebuilt contract remain open.

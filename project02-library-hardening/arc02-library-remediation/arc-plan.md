@@ -30,7 +30,7 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | [05 · Direct CXX safe bindings](slice05-direct-toolkit-safe-bindings/slice-plan.md) | Direct Toolkit+narrow adapters, all supported receivers/owned lifetimes, Send/!Sync transfer proof, serialized safe entry points, observable fallback/error policy and ordinary new 6.5 capabilities/options. Raw C stays independent. | Closed; CDC accepted2264938 after correction01; no native-safety claim |
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | No separate increment; completed caller work retained, remaining feature/package/quality obligations explicitly transfer to S8a |
 | 07 · Native ownership and failure | C01/C02/C04/C05, P02-D01 timing and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
-| [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | S8a independent package/feature/MSRV/CI/docs open; S8b local prebuilt follows separately. No release-ready claim |
+| [08 · Consumer and delivery composition](slice08-consumer-delivery/slice-plan.md) | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | S8a independent package/feature/MSRV/CI/docs proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; S8b local prebuilt follows separately. No release-ready claim |
 
 Every repair owns its affected tests/docs as it lands; S8 is for remaining
 composition, not a place to postpone every quality check. Root obligations stay
@@ -155,3 +155,5 @@ native or delivery obligations. S7 native roots remain open.
   full-consumer/CI13.3; reject incompatible lower overrides with guidance.
   S8b verified local prebuilt contract remains a subsequent scoped assignment,
   with final native-policy-dependent assets held. No version/publication action.
+
+- 2026-12-29 · S8a proposed at `a58eb784078c7a4c08771202dcea07569d61fbf7`; independent CDC review remains pending. S7 native policy and S8b prebuilt/release workflow contract remain open.

@@ -128,3 +128,5 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   typed JSON/legacy forwarding regressions require preserved correction01.
   Stock7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
   effective-route locale containment awaits Operator policy review.
+
+- 2026-12-29 · v1.11 · S5 correction01 proposed at `2264938` / stock `7b6b58d`. Restores typed JSON and forwarding compatibility. 518 tests, 96.19% included coverage. CDC recheck pending.

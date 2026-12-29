@@ -251,3 +251,56 @@ reported, with inputFrom tested by load. Removed fields and migration are
 documented. Raw CXX transport is explicitly unsafe; safe code owns copies
 and checks UTF-8. Ordinary unknown-ID sentinels remain distinct from
 exceptions and unloaded-score guards.
+
+## Correction01 · candidate `2264938c56de2781fbbb7fc5a1a56b5f9f471706`
+
+The original proposal and CDC findings remain above. Correction01 changes
+only `MIGRATION-0.4.md`, safe `options.rs` and `toolkit.rs`. Native stock,
+bridge, manifests, lock, build inputs and resources remain at the original
+candidate. The prior cross links and stock comparisons establish unchanged
+native/bridge inputs, with the earlier safe candidate as their actual pin.
+They were not repeated at this corrected SHA.
+
+**S05-F01.** Direct Deserialize and from_json again ignore unknown fields.
+Legacy minMeasureWidth and expansion read into the supported fields and
+serialize as measureMinWidth and expand. The existing mdivXPathQuery spelling
+is unchanged. Tests cover both readers, canonical serialization and native
+state. Removed unsupported fields stay absent. Strict set_options_json remains
+a separate checked interface.
+
+**S05-F02.** render_data forwards native coercions, unknown keys and diagnostics.
+Tests render scale 80.0 and 8e1, an unknown key, numeric bool and fractional
+integer forms. The forwarding guard checks native int metadata plus scale and
+xmlIdSeed before SetOptions, including exponent syntax. Finite representability
+uses truncation toward zero and the i32 range. Pure boundary tests avoid
+executing out-of-range native casts. Rejection tests verify unchanged options.
+The provisional locale restriction applies to routes reaching SetOptions,
+under Sofie's engineering direction pending Duncan's policy review. C02 stays open.
+
+redo_layout forwards its native payload, including empty, resetCache false,
+ignored keys and malformed JSON. The loaded-score test verifies unchanged
+general options and valid rendering; NUL still rejects. Stock toolkit.cpp:1711–1740
+reads only resetCache and passes it to the document layout path. The
+pagination fixture with changed spacingLinear and spacingNonLinear
+shows different SVG geometry for reset true/false. A dedicated test
+compares geometric attributes. Other probed changes to spacingStaff,
+font and pageWidth did not show a reset-dependent geometry difference.
+The native cache branch is at castofffunctor.cpp:603.
+
+### Correction gates
+
+| Check | Result |
+| --- | --- |
+| make format, scoped diff check, make lint | Pass |
+| RUST_TEST_THREADS=1 make test | 518 passed, 433 runtime and 85 doctests. The isolated child repeats one test. |
+| RUST_TEST_THREADS=1 make coverage | 4,994/5,192 lines, 96.19%. Sys/native excluded. Toolkit 95.97%. |
+| Rust 1.85 locked workspace check and test | Pass |
+| Safe no-default and no-default + PNG library checks | Pass |
+| Local package consumer | Rust 1.85 ran the corrected safe package against unchanged locally patched siblings and explicit stock source, rendering 33,552 SVG bytes. |
+
+The package was created with `cargo package --workspace --no-verify
+--locked --offline` after the source commit. Packaged
+options.rs and toolkit.rs SHA256 match the committed files. The consumer
+reused native build outputs with the explicit stock source. Registry
+resolution without local patches and the yanked pin-project-lite lock
+remain S8 work. The earlier native compiler warning remains.

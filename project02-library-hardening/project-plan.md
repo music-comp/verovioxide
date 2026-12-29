@@ -256,3 +256,5 @@ ready; the holds above apply to their named work, not every unrelated fix.
   typed JSON/legacy forwarding regressions require preserved correction01.
   Stock7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
   effective-route locale containment awaits Operator policy review.
+
+- 2026-12-29 · v1.13 · [S5 correction01](arc02-library-remediation/slice05-direct-toolkit-safe-bindings/closing-report.md) proposed at `2264938`, stock `7b6b58d`. 518 tests and 96.19% included coverage. Native policy and release work remain open.

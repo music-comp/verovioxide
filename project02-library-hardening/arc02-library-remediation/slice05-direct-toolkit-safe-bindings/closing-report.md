@@ -15,3 +15,11 @@ Native C01/C02/C04/C05, raw C03 and P02-D01 remain open. S6 assesses
 remaining behavior and feature composition. S7 owns native policy decisions.
 S8 owns release and package composition. No native edits, version bump,
 tag, push, merge or publication occurred. CDC acceptance is pending.
+
+## Correction01 proposal
+
+CC proposes source `2264938c56de2781fbbb7fc5a1a56b5f9f471706` with unchanged stock `7b6b58d`.
+The [validation](artifacts/validation.md) records F01/F02 corrections,
+518 tests and 96.19% included coverage. The eight rows remain proposed
+for Sol's recheck. Native policy and P02-D01 remain open. No publication
+or native changes occurred.

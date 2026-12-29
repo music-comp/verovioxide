@@ -53,3 +53,5 @@ CC proposes `a6969c4aef457c50250883c7aea216f7c7801c37` with stock `7b6b58d`. See
   [iteration01](cc-prompt-iteration01.md). Original proposal preserved.
   Effective-route locale containment is Sofie's provisional engineering
   direction pending Duncan's policy review, not new Operator policy approval.
+
+Correction01 proposed at `2264938` / stock `7b6b58d`. CDC recheck pending.

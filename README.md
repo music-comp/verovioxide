@@ -421,7 +421,7 @@ Note: Bravura baseline data is always included as it is required for Verovio's g
 |---------|---------|-------------|
 | `bundled` | Yes | Compile Verovio C++ library from source |
 | `prebuilt` | No | Download pre-built library from GitHub releases (faster) |
-| `force-rebuild` | No | Force fresh compilation, bypassing cache |
+| `force-rebuild` | No | Select a bundled build instead of a prebuilt archive |
 
 The `prebuilt` and `bundled` features can be used together - if prebuilt download fails, it falls back to compilation.
 
@@ -463,9 +463,13 @@ cargo test
 
 ### Build Caching
 
-The Verovio C++ library is compiled once and cached at `target/verovio-cache/`. Subsequent builds link to the cached library and complete in seconds.
+Cargo stores native build outputs in the sys crate's OUT_DIR and reuses them
+when inputs are unchanged. The output includes a build identity record with
+the target, source and archive hashes. Source and header changes trigger a
+rebuild. The workspace requires Rust 1.85 or newer.
 
-To force a fresh recompilation:
+To select a bundled build even when prebuilt is enabled, use the feature below.
+Cargo still reuses unchanged outputs. A new CARGO_TARGET_DIR requests a fresh build.
 
 ```bash
 cargo build --features force-rebuild

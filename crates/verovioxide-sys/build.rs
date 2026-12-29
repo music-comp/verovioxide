@@ -1,685 +1,229 @@
-//! Build script for verovioxide-sys.
-//!
-//! This script compiles the Verovio C++ library from source using the `cc` crate,
-//! or downloads a pre-built library when the `prebuilt` feature is enabled.
-//!
-//! # Build Modes
-//!
-//! - **`bundled` feature (default)**: Compiles Verovio from source. Slower first build
-//!   but works on any platform with a C++ compiler.
-//! - **`prebuilt` feature**: Downloads a pre-built static library from GitHub releases.
-//!   Much faster, but only available for supported platforms.
-//!
-//! # Source Discovery (bundled mode)
-//!
-//! The build script looks for Verovio source code in the following order:
-//!
-//! 1. `VEROVIO_SOURCE_DIR` environment variable - for corporate/restricted networks
-//! 2. Local submodule at `../../verovio` - for development workflows
-//! 3. Cached download at `target/verovio-cache/verovio-source/` - for repeat builds
-//! 4. Download from GitHub release - for first-time crates.io users
-//!
-//! # Smart Caching
-//!
-//! To avoid recompiling Verovio (~6 minutes) on every Rust code change, this script
-//! implements smart caching:
-//!
-//! - The compiled library is cached at `target/verovio-cache/libverovio.a`
-//! - Subsequent builds link to the cached library instead of recompiling
-//! - Use `cargo build --features force-rebuild` to force a fresh compilation
-//!
-//! # Cache Location
-//!
-//! The cache is stored in the workspace's `target/verovio-cache/` directory to persist
-//! across clean builds of individual crates while still being cleaned by `cargo clean`.
+//! Build Verovio in Cargo's OUT_DIR or use the legacy prebuilt feature.
+mod build_support;
 
-use sha2::{Digest, Sha256};
-use std::io::Write;
-use std::path::PathBuf;
+use build_support::{copy_hashed, library_name, verify_hash};
+use serde_json::json;
+use std::env;
+use std::fs::{self, File};
+use std::io;
+use std::path::{Path, PathBuf};
 
-/// Verovio version to download from GitHub.
-/// This must match the version in the project Makefile (VEROVIO_VERSION).
 const VEROVIO_VERSION: &str = "5.7.0";
+const SOURCE_SHA256: &str = "bf7483504ddbf2d7ff59ae53b547e6347f89f82583559bf264d97b3624279d5e";
+const SOURCE_LIMIT: u64 = 64 * 1024 * 1024;
+const PREBUILT_LIMIT: u64 = 512 * 1024 * 1024;
+const MANIFEST_LIMIT: u64 = 1024 * 1024;
+// The later prebuilt-contract slice replaces this legacy release identity.
+const LEGACY_RELEASE: &str = "0.1.0";
 
-/// Expected SHA256 hash of the release tarball.
-/// This ensures integrity of downloaded sources and guards against supply chain attacks.
-///
-/// To compute/verify this hash, run:
-/// ```sh
-/// curl -sL https://github.com/rism-digital/verovio/archive/refs/tags/version-5.7.0.tar.gz | shasum -a 256
-/// ```
-const VEROVIO_TARBALL_SHA256: &str =
-    "bf7483504ddbf2d7ff59ae53b547e6347f89f82583559bf264d97b3624279d5e";
-
-/// GitHub release tarball URL for source code.
-fn get_download_url() -> String {
-    format!(
-        "https://github.com/rism-digital/verovio/archive/refs/tags/version-{}.tar.gz",
-        VEROVIO_VERSION
-    )
-}
-
-/// verovioxide release version for prebuilt binaries.
-/// This should match the crate version when prebuilt binaries are available.
-const VEROVIOXIDE_VERSION: &str = "0.1.0";
-
-/// Base URL for GitHub releases.
-fn get_release_base_url() -> String {
-    format!(
-        "https://github.com/oxur/verovioxide/releases/download/v{}",
-        VEROVIOXIDE_VERSION
-    )
-}
-
-/// GitHub release URL for prebuilt static libraries.
-fn get_prebuilt_url(target: &str) -> String {
-    let lib_name = get_prebuilt_lib_name(target);
-    format!("{}/{}", get_release_base_url(), lib_name)
-}
-
-/// URL for the hash manifest file.
-fn get_hashes_url() -> String {
-    format!("{}/hashes.json", get_release_base_url())
-}
-
-/// Returns the library filename for a given target.
-fn get_prebuilt_lib_name(target: &str) -> String {
-    if target.contains("windows") && target.contains("msvc") {
-        format!("verovio-{}-{}.lib", VEROVIO_VERSION, target)
-    } else {
-        format!("libverovio-{}-{}.a", VEROVIO_VERSION, target)
-    }
-}
-
-/// Supported targets for prebuilt binaries.
-const SUPPORTED_TARGETS: &[&str] = &[
-    "x86_64-apple-darwin",
-    "aarch64-apple-darwin",
-    "x86_64-unknown-linux-gnu",
-    "aarch64-unknown-linux-gnu",
-    "x86_64-pc-windows-msvc",
-];
-
-/// Downloads the hash manifest and returns the expected hash for a target.
-fn fetch_prebuilt_sha256(target: &str) -> Result<String, String> {
-    let url = get_hashes_url();
-
-    let cache_dir = get_cache_dir();
-    std::fs::create_dir_all(&cache_dir)
-        .map_err(|e| format!("Failed to create cache directory: {}", e))?;
-
-    // Cache the hashes file to avoid re-downloading
-    let hashes_cache_path = cache_dir.join(format!("hashes-v{}.json", VEROVIOXIDE_VERSION));
-
-    let hashes_json = if hashes_cache_path.exists() {
-        std::fs::read_to_string(&hashes_cache_path)
-            .map_err(|e| format!("Failed to read cached hashes: {}", e))?
-    } else {
-        println!("cargo:warning=Downloading hash manifest from: {}", url);
-
-        let response = ureq::get(&url).call().map_err(|e| {
-            format!(
-                "Failed to download hash manifest: {}\n\n\
-                 This likely means prebuilt binaries haven't been released yet for v{}.\n\
-                 Use the 'bundled' feature to compile from source:\n\
-                 cargo build --no-default-features --features bundled",
-                e, VEROVIOXIDE_VERSION
-            )
-        })?;
-
-        if response.status() != 200 {
-            return Err(format!(
-                "HTTP error downloading hash manifest: status {}\n\n\
-                 Prebuilt binaries may not be available for v{}.\n\
-                 Use the 'bundled' feature to compile from source.",
-                response.status(),
-                VEROVIOXIDE_VERSION
-            ));
-        }
-
-        let json = response
-            .into_body()
-            .read_to_string()
-            .map_err(|e| format!("Failed to read hash manifest: {}", e))?;
-
-        // Cache for future builds
-        let _ = std::fs::write(&hashes_cache_path, &json);
-
-        json
-    };
-
-    // Parse the JSON to find our target's hash
-    // Format: {"x86_64-apple-darwin": "abc123...", ...}
-    // Using simple string parsing to avoid adding serde_json as build dependency
-    let search_key = format!("\"{}\"", target);
-    if let Some(key_pos) = hashes_json.find(&search_key) {
-        // Find the colon after the key
-        let after_key = &hashes_json[key_pos + search_key.len()..];
-        if let Some(colon_pos) = after_key.find(':') {
-            let after_colon = &after_key[colon_pos + 1..];
-            // Find the opening quote of the value
-            if let Some(quote_start) = after_colon.find('"') {
-                let value_start = &after_colon[quote_start + 1..];
-                // Find the closing quote
-                if let Some(quote_end) = value_start.find('"') {
-                    let hash = &value_start[..quote_end];
-                    return Ok(hash.to_string());
-                }
-            }
-        }
-    }
-
-    Err(format!(
-        "No prebuilt library available for target '{}'. \n\
-         Supported targets: {}.\n\n\
-         Use the 'bundled' feature instead to compile from source:\n\
-         cargo build --no-default-features --features bundled",
-        target,
-        SUPPORTED_TARGETS.join(", ")
-    ))
-}
-
-/// Downloads and verifies a prebuilt library.
-///
-/// Returns the path to the downloaded library, or an error message.
-fn download_prebuilt() -> Result<PathBuf, String> {
-    let target = std::env::var("TARGET").map_err(|_| "TARGET environment variable not set")?;
-
-    // Check if target is in the supported list
-    if !SUPPORTED_TARGETS.contains(&target.as_str()) {
-        return Err(format!(
-            "Target '{}' is not supported for prebuilt binaries.\n\
-             Supported targets: {}.\n\n\
-             Use the 'bundled' feature instead to compile from source:\n\
-             cargo build --no-default-features --features bundled",
-            target,
-            SUPPORTED_TARGETS.join(", ")
-        ));
-    }
-
-    let cache_dir = get_cache_dir();
-    std::fs::create_dir_all(&cache_dir)
-        .map_err(|e| format!("Failed to create cache directory: {}", e))?;
-
-    let lib_name = get_prebuilt_lib_name(&target);
-    let lib_path = cache_dir.join(&lib_name);
-
-    // Fetch the expected hash from the manifest
-    let expected_hash = fetch_prebuilt_sha256(&target)?;
-
-    // Check if we already have a valid cached prebuilt
-    if lib_path.exists() {
-        match verify_sha256(&lib_path, &expected_hash) {
-            Ok(HashVerification::Match) => {
-                println!(
-                    "cargo:warning=Using cached prebuilt library: {}",
-                    lib_path.display()
-                );
-                return Ok(lib_path);
-            }
-            _ => {
-                // Hash mismatch or error, re-download
-                let _ = std::fs::remove_file(&lib_path);
-            }
-        }
-    }
-
-    // Download the prebuilt library
-    let url = get_prebuilt_url(&target);
-    println!(
-        "cargo:warning=Downloading prebuilt Verovio library from: {}",
-        url
-    );
-
-    download_file(&url, &lib_path)?;
-
-    // Verify the hash
-    match verify_sha256(&lib_path, &expected_hash) {
-        Ok(HashVerification::Match) => {
-            println!("cargo:warning=Prebuilt library verified successfully");
-            Ok(lib_path)
-        }
-        Ok(HashVerification::Mismatch { actual }) => {
-            let _ = std::fs::remove_file(&lib_path);
-            Err(format!(
-                "SHA256 hash mismatch for prebuilt library.\n\
-                 Expected: {}\n\
-                 Actual:   {}\n\n\
-                 The prebuilt binary may be corrupted or tampered with.\n\
-                 Try again or use --features bundled to compile from source.",
-                expected_hash, actual
-            ))
-        }
-        Err(e) => {
-            let _ = std::fs::remove_file(&lib_path);
-            Err(format!("Failed to verify prebuilt library: {}", e))
-        }
-    }
-}
-
-/// Returns the path to the Verovio cache directory.
-///
-/// The cache is located at `<workspace_root>/target/verovio-cache/` to ensure it:
-/// - Persists across incremental builds
-/// - Is cleaned by `cargo clean`
-/// - Is shared across all build configurations (debug/release)
-fn get_cache_dir() -> PathBuf {
-    // Use CARGO_MANIFEST_DIR to find the workspace root reliably.
-    // This works regardless of the target directory structure (normal, llvm-cov, etc.)
-    let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-
-    // Navigate up from crates/verovioxide-sys to workspace root
-    let workspace_root = manifest_dir
-        .parent() // verovioxide-sys -> crates
-        .and_then(|p| p.parent()) // crates -> workspace root
-        .expect("Failed to find workspace root from CARGO_MANIFEST_DIR");
-
-    workspace_root.join("target").join("verovio-cache")
-}
-
-/// Returns the path to the cached static library.
-fn get_cached_library_path() -> PathBuf {
-    let cache_dir = get_cache_dir();
-    if cfg!(target_os = "windows") && cfg!(target_env = "msvc") {
-        cache_dir.join("verovio.lib")
-    } else {
-        cache_dir.join("libverovio.a")
-    }
-}
-
-/// Returns the path to the cached Verovio source directory.
-fn get_cached_source_dir() -> PathBuf {
-    get_cache_dir().join("verovio-source")
-}
-
-/// Checks if a cached Verovio library exists and should be used.
-///
-/// Returns `false` if:
-/// - The `force-rebuild` feature is enabled
-/// - The cached library file doesn't exist
-fn should_use_cache() -> bool {
-    // Check for force-rebuild feature via environment variable
-    // (cfg! is compile-time, but we need runtime check in build scripts)
-    if std::env::var("CARGO_FEATURE_FORCE_REBUILD").is_ok() {
-        println!("cargo:warning=force-rebuild feature enabled, recompiling Verovio");
-        return false;
-    }
-
-    let cached_lib = get_cached_library_path();
-    if cached_lib.exists() {
-        println!(
-            "cargo:warning=Using cached Verovio library from {}",
-            cached_lib.display()
-        );
-        true
-    } else {
-        println!(
-            "cargo:warning=No cached Verovio library found at {}, compiling from source",
-            cached_lib.display()
-        );
-        false
-    }
-}
-
-/// Emits the linker directives to link against the Verovio library.
-fn emit_link_directives(search_path: &std::path::Path) {
-    println!("cargo:rustc-link-search=native={}", search_path.display());
-    println!("cargo:rustc-link-lib=static=verovio");
-
-    // Link the C++ standard library
-    if cfg!(target_os = "macos") {
-        println!("cargo:rustc-link-lib=c++");
-    } else if cfg!(target_os = "linux") {
-        println!("cargo:rustc-link-lib=stdc++");
-    } else if cfg!(target_os = "windows") {
-        // MSVC links the C++ runtime automatically
-        if cfg!(target_env = "gnu") {
-            println!("cargo:rustc-link-lib=stdc++");
-        }
-    }
-}
-
-/// Copies the compiled library to the cache directory.
-fn cache_compiled_library(out_dir: &std::path::Path) {
-    let cache_dir = get_cache_dir();
-
-    // Create cache directory if it doesn't exist
-    if let Err(e) = std::fs::create_dir_all(&cache_dir) {
-        println!(
-            "cargo:warning=Failed to create cache directory: {}. Caching disabled.",
-            e
-        );
-        return;
-    }
-
-    // Determine the library filename based on platform
-    let lib_name = if cfg!(target_os = "windows") && cfg!(target_env = "msvc") {
-        "verovio.lib"
-    } else {
-        "libverovio.a"
-    };
-
-    let source = out_dir.join(lib_name);
-    let dest = cache_dir.join(lib_name);
-
-    if source.exists() {
-        match std::fs::copy(&source, &dest) {
-            Ok(_) => println!("cargo:warning=Cached Verovio library to {}", dest.display()),
-            Err(e) => println!(
-                "cargo:warning=Failed to cache library: {}. Future builds may recompile.",
-                e
-            ),
-        }
-    } else {
-        println!(
-            "cargo:warning=Compiled library not found at {}, caching skipped",
-            source.display()
-        );
-    }
-}
-
-/// Result of SHA256 verification.
-enum HashVerification {
-    /// Hash matches expected value.
-    Match,
-    /// Hash does not match; includes the actual hash for error reporting.
-    Mismatch { actual: String },
-}
-
-/// Verifies the SHA256 hash of a file matches the expected value.
-///
-/// Returns `HashVerification::Match` if the hash matches, or `HashVerification::Mismatch`
-/// with the actual hash if it doesn't (useful for error messages).
-fn verify_sha256(path: &std::path::Path, expected_hash: &str) -> Result<HashVerification, String> {
-    let data =
-        std::fs::read(path).map_err(|e| format!("Failed to read file for hashing: {}", e))?;
-
-    let mut hasher = Sha256::new();
-    hasher.update(&data);
-    let result = hasher.finalize();
-    let actual_hash = format!("{:x}", result);
-
-    if actual_hash == expected_hash {
-        Ok(HashVerification::Match)
-    } else {
-        Ok(HashVerification::Mismatch {
-            actual: actual_hash,
-        })
-    }
-}
-
-/// Downloads a file from a URL to a destination path.
-fn download_file(url: &str, dest: &std::path::Path) -> Result<(), String> {
-    println!("cargo:warning=Downloading Verovio source from: {}", url);
-    println!("cargo:warning=This may take a moment on first build...");
-
+fn download(url: &str, dest: &Path, limit: u64, expected: Option<&str>) -> Result<(), String> {
     let response = ureq::get(url)
         .call()
-        .map_err(|e| format!("Failed to download Verovio source: {}", e))?;
-
-    if response.status() != 200 {
-        return Err(format!(
-            "HTTP error downloading Verovio source: status {}",
-            response.status()
-        ));
+        .map_err(|e| format!("download {url}: {e}"))?;
+    let partial = dest.with_extension("partial");
+    let result = (|| {
+        let file = File::create(&partial).map_err(|e| e.to_string())?;
+        let digest = copy_hashed(response.into_body().into_reader(), file, limit)
+            .map_err(|e| format!("download {url}: {e}"))?;
+        if let Some(expected) = expected {
+            verify_hash(&digest, expected)?;
+        }
+        // The destination is owned by this build script inside OUT_DIR.
+        if dest.exists() {
+            fs::remove_file(dest).map_err(|e| e.to_string())?;
+        }
+        fs::rename(&partial, dest).map_err(|e| e.to_string())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(partial);
     }
-
-    let data = response
-        .into_body()
-        .read_to_vec()
-        .map_err(|e| format!("Failed to read download response: {}", e))?;
-
-    std::fs::write(dest, &data).map_err(|e| format!("Failed to write downloaded file: {}", e))?;
-
-    Ok(())
+    result
 }
 
-/// Extracts a gzipped tarball to a destination directory.
-fn extract_tarball(
-    tarball_path: &std::path::Path,
-    dest_dir: &std::path::Path,
-) -> Result<(), String> {
-    let file =
-        std::fs::File::open(tarball_path).map_err(|e| format!("Failed to open tarball: {}", e))?;
-
-    let gz_decoder = flate2::read::GzDecoder::new(file);
-    let mut archive = tar::Archive::new(gz_decoder);
-
-    archive
-        .unpack(dest_dir)
-        .map_err(|e| format!("Failed to extract tarball: {}", e))?;
-
-    Ok(())
+fn file_hash(path: &Path, limit: u64) -> Result<String, String> {
+    let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    copy_hashed(file, io::sink(), limit).map_err(|e| e.to_string())
 }
 
-/// Discovers the Verovio source directory using the priority order.
-///
-/// Returns the path to the Verovio source directory, or an error message.
-fn discover_verovio_source() -> Result<PathBuf, String> {
-    // Priority 1: VEROVIO_SOURCE_DIR environment variable
-    if let Ok(env_path) = std::env::var("VEROVIO_SOURCE_DIR") {
-        let path = PathBuf::from(&env_path);
-        if path.exists() && path.join("src").exists() {
-            println!(
-                "cargo:warning=Using Verovio source from VEROVIO_SOURCE_DIR: {}",
+fn source_dir(out: &Path) -> Result<PathBuf, String> {
+    if let Some(value) = env::var_os("VEROVIO_SOURCE_DIR") {
+        let path = PathBuf::from(value);
+        if !path.join("src").is_dir() {
+            return Err(format!(
+                "VEROVIO_SOURCE_DIR={} must contain src/",
                 path.display()
-            );
-            return Ok(path);
-        } else {
-            return Err(format!(
-                "VEROVIO_SOURCE_DIR is set to '{}' but it doesn't appear to be a valid Verovio source directory. \
-                 Expected to find a 'src' subdirectory.",
-                env_path
             ));
         }
+        return dunce::canonicalize(path).map_err(|e| e.to_string());
     }
+    let local = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../verovio");
+    if local.join("src").is_dir() {
+        return dunce::canonicalize(local).map_err(|e| e.to_string());
+    }
+    let tarball = out.join("verovio-source.tar.gz");
+    let valid = file_hash(&tarball, SOURCE_LIMIT)
+        .is_ok_and(|hash| verify_hash(&hash, SOURCE_SHA256).is_ok());
+    if !valid {
+        let url = format!(
+            "https://github.com/rism-digital/verovio/archive/refs/tags/version-{VEROVIO_VERSION}.tar.gz"
+        );
+        download(&url, &tarball, SOURCE_LIMIT, Some(SOURCE_SHA256))?;
+    }
+    // Recreate from the verified archive, never trust an existing extracted tree.
+    let extracted = out.join("verovio-source");
+    if extracted.exists() {
+        fs::remove_dir_all(&extracted).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(&extracted).map_err(|e| e.to_string())?;
+    let file = File::open(&tarball).map_err(|e| e.to_string())?;
+    tar::Archive::new(flate2::read::GzDecoder::new(file))
+        .unpack(&extracted)
+        .map_err(|e| format!("extract source: {e}"))?;
+    let root = extracted.join(format!("verovio-version-{VEROVIO_VERSION}"));
+    if !root.join("src").is_dir() {
+        return Err(format!("source archive lacks {}", root.display()));
+    }
+    Ok(root)
+}
 
-    // Priority 2: Local submodule path
-    let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    let submodule_path = manifest_dir.join("../../verovio");
-    // Use dunce::canonicalize to avoid Windows \\?\ prefix that breaks MSVC
-    if let Ok(canonical) = dunce::canonicalize(&submodule_path) {
-        if canonical.join("src").exists() {
-            println!(
-                "cargo:warning=Using Verovio source from local submodule: {}",
-                canonical.display()
+fn collect_inputs(root: &Path, dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), String> {
+    for entry in fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+        let ty = entry.file_type().map_err(|e| e.to_string())?;
+        if ty.is_dir() {
+            collect_inputs(root, &path, paths)?;
+        } else if ty.is_file() && path.file_name().is_some_and(|n| n != "git_commit.h") {
+            paths.push(
+                path.strip_prefix(root)
+                    .map_err(|e| e.to_string())?
+                    .to_owned(),
             );
-            return Ok(canonical);
         }
     }
+    Ok(())
+}
 
-    // Priority 3: Cached download
-    let cache_dir = get_cache_dir();
-    let source_cache_dir = get_cached_source_dir();
-    let extracted_dir = source_cache_dir.join(format!("verovio-version-{}", VEROVIO_VERSION));
-
-    if extracted_dir.exists() && extracted_dir.join("src").exists() {
-        println!(
-            "cargo:warning=Using cached Verovio source from: {}",
-            extracted_dir.display()
-        );
-        return Ok(extracted_dir);
+fn source_identity(root: &Path) -> Result<String, String> {
+    use sha2::{Digest, Sha256};
+    let mut paths = Vec::new();
+    for dir in ["src", "include", "libmei/dist", "libmei/addons", "tools"] {
+        let path = root.join(dir);
+        println!("cargo:rerun-if-changed={}", path.display());
+        collect_inputs(root, &path, &mut paths)?;
     }
-
-    // Priority 4: Download from GitHub
-    println!("cargo:warning=Verovio source not found locally, downloading from GitHub...");
-
-    // Create cache directories
-    std::fs::create_dir_all(&cache_dir)
-        .map_err(|e| format!("Failed to create cache directory: {}", e))?;
-    std::fs::create_dir_all(&source_cache_dir)
-        .map_err(|e| format!("Failed to create source cache directory: {}", e))?;
-
-    let tarball_path = source_cache_dir.join(format!("verovio-{}.tar.gz", VEROVIO_VERSION));
-    let url = get_download_url();
-
-    // Download the tarball
-    download_file(&url, &tarball_path)?;
-
-    // Verify the SHA256 hash
-    println!("cargo:warning=Verifying download integrity...");
-    match verify_sha256(&tarball_path, VEROVIO_TARBALL_SHA256) {
-        Ok(HashVerification::Match) => {
-            println!("cargo:warning=SHA256 hash verified successfully");
+    paths.sort();
+    let mut hash = Sha256::new();
+    for relative in paths {
+        for component in relative.components() {
+            hash.update(component.as_os_str().to_string_lossy().as_bytes());
+            hash.update(b"/");
         }
-        Ok(HashVerification::Mismatch { actual }) => {
-            // Remove the file that failed verification
-            let _ = std::fs::remove_file(&tarball_path);
-            return Err(format!(
-                "SHA256 hash mismatch for downloaded Verovio source.\n\n\
-                 Expected: {}\n\
-                 Actual:   {}\n\n\
-                 This could indicate:\n\
-                 1. A corrupted download - try again\n\
-                 2. The VEROVIO_TARBALL_SHA256 constant needs updating for version {}\n\
-                 3. A supply chain attack (unlikely but verify manually)\n\n\
-                 To update the hash, run:\n\
-                 curl -sL {} | shasum -a 256\n\n\
-                 Or set VEROVIO_SOURCE_DIR to use a local copy.",
-                VEROVIO_TARBALL_SHA256,
-                actual,
-                VEROVIO_VERSION,
-                get_download_url()
-            ));
-        }
-        Err(e) => {
-            let _ = std::fs::remove_file(&tarball_path);
-            return Err(format!("Failed to verify download hash: {}", e));
-        }
+        hash.update([0]);
+        let file = File::open(root.join(relative)).map_err(|e| e.to_string())?;
+        io::copy(&mut io::BufReader::new(file), &mut HashWriter(&mut hash))
+            .map_err(|e| e.to_string())?;
+        hash.update([0]);
     }
+    Ok(format!("{:x}", hash.finalize()))
+}
 
-    // Extract the tarball
-    println!("cargo:warning=Extracting Verovio source...");
-    extract_tarball(&tarball_path, &source_cache_dir)?;
-
-    // Verify extraction succeeded
-    if extracted_dir.exists() && extracted_dir.join("src").exists() {
-        println!(
-            "cargo:warning=Verovio source extracted to: {}",
-            extracted_dir.display()
-        );
-        // Clean up the tarball to save space
-        let _ = std::fs::remove_file(&tarball_path);
-        Ok(extracted_dir)
-    } else {
-        Err(format!(
-            "Extraction completed but expected directory not found: {}\n\
-             Please report this issue or set VEROVIO_SOURCE_DIR to use a local copy.",
-            extracted_dir.display()
-        ))
+struct HashWriter<'a>(&'a mut sha2::Sha256);
+impl std::io::Write for HashWriter<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        use sha2::Digest;
+        self.0.update(bytes);
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 
-fn main() {
-    // Set up rerun-if-changed directives
-    println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-env-changed=VEROVIO_SOURCE_DIR");
+fn identity(
+    out: &Path,
+    archive: &Path,
+    target: &str,
+    source: &str,
+    mode: &str,
+    config: serde_json::Value,
+) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    let digest = file_hash(archive, u64::MAX)?;
+    let build_inputs = json!({"target": target, "source_sha256": source,
+        "abi": "unguarded", "configuration": config});
+    let build_digest = format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&build_inputs).unwrap())
+    );
+    let record = json!({
+        "target": target, "verovio_version": VEROVIO_VERSION,
+        "source_sha256": source, "abi": "unguarded", "mode": mode,
+        "archive": archive, "archive_sha256": digest,
+        "build_sha256": build_digest, "build_inputs": build_inputs
+    });
+    fs::write(
+        out.join("verovio-build-identity.json"),
+        serde_json::to_vec_pretty(&record).unwrap(),
+    )
+    .map_err(|e| e.to_string())
+}
 
-    let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-
-    // Check which feature is enabled (use env var since cfg! is compile-time)
-    let prebuilt_enabled = std::env::var("CARGO_FEATURE_PREBUILT").is_ok();
-    let bundled_enabled = std::env::var("CARGO_FEATURE_BUNDLED").is_ok();
-
-    // Handle prebuilt feature - download pre-compiled library
-    if prebuilt_enabled {
-        match download_prebuilt() {
-            Ok(lib_path) => {
-                let lib_dir = lib_path.parent().expect("library path has no parent");
-                emit_link_directives(lib_dir);
-                return;
-            }
-            Err(e) => {
-                if bundled_enabled {
-                    // Fall back to bundled compilation
-                    println!(
-                        "cargo:warning=Prebuilt download failed, falling back to bundled compilation: {}",
-                        e
-                    );
-                } else {
-                    panic!(
-                        "\n\nFailed to download prebuilt Verovio library:\n\n{}\n\n\
-                         To resolve this, you can:\n\
-                         1. Use --features bundled to compile from source instead\n\
-                         2. Check your network connection\n\
-                         3. Verify the target platform is supported\n\n",
-                        e
-                    );
-                }
-            }
-        }
-    }
-
-    // Only compile when the bundled feature is enabled
-    if !bundled_enabled {
-        return;
-    }
-
-    // Check if we can use the cached library
-    if should_use_cache() {
-        let cache_dir = get_cache_dir();
-        emit_link_directives(&cache_dir);
-        return;
-    }
-
-    // --- Full compilation path ---
-
-    // Discover Verovio source directory
-    let verovio_dir = match discover_verovio_source() {
-        Ok(path) => path,
-        Err(e) => {
-            panic!(
-                "\n\nFailed to locate Verovio source:\n\n{}\n\n\
-                 To resolve this, you can:\n\
-                 1. Set VEROVIO_SOURCE_DIR environment variable to your local Verovio source\n\
-                 2. Initialize the git submodule: git submodule update --init\n\
-                 3. Ensure you have network access to download from GitHub\n\n",
-                e
-            );
-        }
+fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
+    let base = format!("https://github.com/oxur/verovioxide/releases/download/v{LEGACY_RELEASE}");
+    let manifest = out.join("legacy-hashes.json");
+    download(
+        &format!("{base}/hashes.json"),
+        &manifest,
+        MANIFEST_LIMIT,
+        None,
+    )?;
+    let bytes = fs::read(&manifest).map_err(|e| e.to_string())?;
+    let hashes: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    let hash = hashes
+        .get(target)
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| format!("no prebuilt for {target}"))?;
+    let name = if os == "windows" && target_env == "msvc" {
+        format!("verovio-{VEROVIO_VERSION}-{target}.lib")
+    } else {
+        format!("libverovio-{VEROVIO_VERSION}-{target}.a")
     };
-
-    // Set up rerun-if-changed for source files now that we have the path
-    println!(
-        "cargo:rerun-if-changed={}",
-        verovio_dir.join("tools/c_wrapper.cpp").display()
-    );
-    println!(
-        "cargo:rerun-if-changed={}",
-        verovio_dir.join("tools/c_wrapper.h").display()
-    );
-
-    // Generate git_commit.h if it doesn't exist
-    let git_commit_h = verovio_dir.join("include/vrv/git_commit.h");
-    if !git_commit_h.exists() {
-        let mut file = std::fs::File::create(&git_commit_h).expect("Failed to create git_commit.h");
-        writeln!(
-            file,
-            "////////////////////////////////////////////////////////"
-        )
-        .unwrap();
-        writeln!(
-            file,
-            "/// Git commit version file generated at compilation ///"
-        )
-        .unwrap();
-        writeln!(
-            file,
-            "////////////////////////////////////////////////////////"
-        )
-        .unwrap();
-        writeln!(file).unwrap();
-        writeln!(file, "#define GIT_COMMIT \"\"").unwrap();
-        writeln!(file).unwrap();
+    let archive = out.join(library_name(os, target_env));
+    download(
+        &format!("{base}/{name}"),
+        &archive,
+        PREBUILT_LIMIT,
+        Some(hash),
+    )?;
+    identity(
+        out,
+        &archive,
+        target,
+        "legacy-prebuilt",
+        "prebuilt",
+        json!({"release": LEGACY_RELEASE}),
+    )?;
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-lib=static=verovio");
+    match (os, target_env) {
+        ("macos" | "ios", _) => println!("cargo:rustc-link-lib=c++"),
+        ("windows", "msvc") => (),
+        _ => println!("cargo:rustc-link-lib=stdc++"),
     }
+    Ok(())
+}
 
+fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
+    let verovio_dir = source_dir(out)?;
+    let source = source_identity(&verovio_dir)?;
+    let generated = out.join("verovio-include");
+    fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
+    fs::write(generated.join("git_commit.h"), "#define GIT_COMMIT \"\"\n")
+        .map_err(|e| e.to_string())?;
     let mut build = cc::Build::new();
-
-    // Configure C++20 standard
-    build.cpp(true).std("c++20");
-
-    // Add include directories
-    let include_dirs = [
+    build.cpp(true).std("c++20").include(&generated);
+    for dir in [
         "include",
         "include/vrv",
         "include/crc",
@@ -690,49 +234,44 @@ fn main() {
         "include/zip",
         "libmei/dist",
         "libmei/addons",
-    ];
-
-    for dir in &include_dirs {
+    ] {
         build.include(verovio_dir.join(dir));
     }
-
-    // Platform-specific include for Windows
-    if cfg!(target_os = "windows") {
+    if os == "windows" {
         build.include(verovio_dir.join("include/win32"));
     }
-
-    // Add compiler definitions (matching CMakeLists.txt defaults)
-    build.define("NO_DARMS_SUPPORT", None);
-    build.define("NO_RUNTIME", None);
-
-    // Set resource directory to a reasonable default
-    build.define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
-
-    // Compiler flags (matching CMakeLists.txt for non-MSVC builds)
-    if !cfg!(target_env = "msvc") {
+    build
+        .define("NO_DARMS_SUPPORT", None)
+        .define("NO_RUNTIME", None)
+        .define("RESOURCE_DIR", "\"/usr/local/share/verovio\"");
+    if target_env == "msvc" {
         build
-            .flag("-Wall")
-            .flag("-W")
-            .flag("-pedantic")
-            .flag("-Wno-unused-parameter")
-            .flag("-Wno-dollar-in-identifier-extension")
-            .flag("-Wno-conversion")
-            .flag("-Wno-float-conversion")
-            .flag("-Wno-missing-braces")
-            .flag("-Wno-missing-field-initializers")
-            .flag("-Wno-overloaded-virtual")
-            .flag("-Wno-shadow")
-            .flag("-Wno-sign-conversion")
-            .flag("-Wno-trigraphs")
-            .flag("-Wno-unknown-pragmas")
-            .flag("-Wno-unused-label");
+            .flag("/bigobj")
+            .flag("/W2")
+            .flag("/wd4244")
+            .define("NO_PAE_SUPPORT", None)
+            .define("USE_PAE_OLD_PARSER", None);
     } else {
-        // MSVC-specific settings
-        build.flag("/bigobj").flag("/W2").flag("/wd4244");
-        build.define("NO_PAE_SUPPORT", None);
-        build.define("USE_PAE_OLD_PARSER", None);
+        for flag in [
+            "-Wall",
+            "-W",
+            "-pedantic",
+            "-Wno-unused-parameter",
+            "-Wno-dollar-in-identifier-extension",
+            "-Wno-conversion",
+            "-Wno-float-conversion",
+            "-Wno-missing-braces",
+            "-Wno-missing-field-initializers",
+            "-Wno-overloaded-virtual",
+            "-Wno-shadow",
+            "-Wno-sign-conversion",
+            "-Wno-trigraphs",
+            "-Wno-unknown-pragmas",
+            "-Wno-unused-label",
+        ] {
+            build.flag(flag);
+        }
     }
-
     // Collect source files
     let mut sources: Vec<PathBuf> = Vec::new();
 
@@ -803,18 +342,54 @@ fn main() {
     // C wrapper
     sources.push(verovio_dir.join("tools/c_wrapper.cpp"));
 
-    // Add all source files to the build
-    for source in &sources {
-        build.file(source);
+    sources.sort();
+    for file in &sources {
+        build.file(file);
     }
-
-    // Compile the library
+    let compiler = build.get_compiler();
+    let config = json!({
+        "compiler": compiler.path(),
+        "arguments": compiler.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>(),
+        "profile": env::var("PROFILE").ok(),
+        "opt_level": env::var("OPT_LEVEL").ok(),
+        "debug": env::var("DEBUG").ok(),
+        "target_features": env::var("CARGO_CFG_TARGET_FEATURE").ok(),
+        "build_script_sha256": file_hash(&PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("build.rs"), u64::MAX)?,
+        "build_support_sha256": file_hash(&PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("build_support.rs"), u64::MAX)?
+    });
     build.compile("verovio");
+    identity(
+        out,
+        &out.join(library_name(os, target_env)),
+        target,
+        &source,
+        "bundled",
+        config,
+    )
+}
 
-    // Cache the compiled library for future builds
-    cache_compiled_library(&out_dir);
-
-    // Emit link directives (cc::Build::compile already sets up linking,
-    // but we emit them explicitly for consistency)
-    emit_link_directives(&out_dir);
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=build_support.rs");
+    println!("cargo:rerun-if-env-changed=VEROVIO_SOURCE_DIR");
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
+    let target = env::var("TARGET").expect("TARGET");
+    let os = env::var("CARGO_CFG_TARGET_OS").expect("target OS");
+    let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
+    let bundled_enabled = env::var_os("CARGO_FEATURE_BUNDLED").is_some();
+    if env::var_os("CARGO_FEATURE_PREBUILT").is_some()
+        && env::var_os("CARGO_FEATURE_FORCE_REBUILD").is_none()
+    {
+        match prebuilt(&out, &target, &os, &target_env) {
+            Ok(()) => return,
+            Err(e) if bundled_enabled => {
+                println!("cargo:warning=Prebuilt unavailable, compiling source: {e}")
+            }
+            Err(e) => panic!("Prebuilt unavailable: {e}"),
+        }
+    }
+    if bundled_enabled {
+        bundled(&out, &target, &os, &target_env)
+            .unwrap_or_else(|e| panic!("Verovio build failed: {e}"));
+    }
 }

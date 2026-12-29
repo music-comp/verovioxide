@@ -21,7 +21,7 @@ cargo add verovioxide-sys
 |---------|---------|-------------|
 | `bundled` | Yes | Compile Verovio C++ library from source |
 | `prebuilt` | No | Download pre-built library from GitHub releases (faster) |
-| `force-rebuild` | No | Force fresh compilation, bypassing cache |
+| `force-rebuild` | No | Select bundled compilation instead of prebuilt; Cargo reuses unchanged outputs |
 
 ### Faster Builds with Prebuilt Binaries
 
@@ -42,9 +42,14 @@ If prebuilt binaries aren't available for your platform, it automatically falls 
 
 ## Build Caching
 
-The Verovio C++ library is compiled once and cached at `target/verovio-cache/`. Subsequent builds link to the cached library and complete in seconds.
+Cargo owns the native build outputs in the sys crate's OUT_DIR. Unchanged
+inputs reuse Cargo's build-script output. Source and header changes trigger
+a rebuild. The output includes `verovio-build-identity.json` with target,
+source, compiler configuration and archive hashes. The identity currently
+marks the native ABI as unguarded.
 
-To force a fresh recompilation:
+To select a bundled build even when prebuilt is enabled, use the feature below.
+Cargo still reuses unchanged outputs. A new CARGO_TARGET_DIR requests a fresh build.
 
 ```bash
 cargo build --features force-rebuild

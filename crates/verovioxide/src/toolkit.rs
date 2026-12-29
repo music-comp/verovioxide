@@ -2788,7 +2788,7 @@ impl Toolkit {
     /// Converts a C string pointer to an owned Rust string.
     ///
     /// Returns `None` if the pointer is null or contains invalid UTF-8.
-    fn ptr_to_string(&self, ptr: *const i8) -> Option<String> {
+    fn ptr_to_string(&self, ptr: *const std::ffi::c_char) -> Option<String> {
         if ptr.is_null() {
             return None;
         }

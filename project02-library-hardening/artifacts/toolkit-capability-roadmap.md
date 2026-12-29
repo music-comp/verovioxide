@@ -1,41 +1,248 @@
 # Toolkit capability roadmap
 
-Planning baseline 2026-12-28. This is the living design and inventory for
-Rust access to `vrv::Toolkit`. The target is ordinary public Toolkit use in
-0.4.0, with staged access to the wider engine over time. This document grants
-no implementation or publication authority. Proposed APIs and checks below
-remain proposals until the owning slice executes and independent review accepts
-them.
+**Local implementation · `hardening/0.4.0` at `ae19c51` · 2026-12-29**
 
-Start with [user outcomes and stages](#proposed-stages-and-user-outcomes),
-[the upgrade check](#freshness-and-published-claims), or
-[the bridge comparison](#bridge-choice). The detailed declaration inventory
-is a reference; it is not a claim of working Rust parity.
+The safe Rust API uses **direct CXX with narrow adapters** and the stock
+Verovio 6.5.0 engine. The workspace version is still 0.3.0. This branch
+has not been merged or released.
 
-CDC review accepted the planning result with the
-[governing verification qualifications](../arc02-library-remediation/slice02-toolkit-capability-roadmap/cdc-verification.md).
-Sofie's sequencing under Duncan's existing authority puts an independent caller-contract increment
-before bridge/engine migration. All existing supported public functionality
-must remain available through migration; a small bridge proof is not permission
-to ship a temporary subset. Only expressly approved unsupported controls and
-obsolete font flags have removal authority.
+| Status | What it means for a Rust caller |
+| --- | --- |
+| **Implemented** | [Direct Toolkit calls](#bridge-choice), owned results, category help, MusicXML export, MIDI JSON, runtime font registration, checked options and the existing raw C API. [Delivered capabilities and tests](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map) |
+| **Verified locally** | [Packages and features](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilt libraries](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md). The current test counts are 521 workspace and 513 prebuilt. Rust line coverage is 96.19% with sys and native code excluded. |
+| **Decision pending** | [How to handle six remaining native concerns](#s7-native-policy-decision-point). No engine patches have been applied. [Examples and upstream reports](#stock-650-behaviour-and-upstream-reports) |
+| **Waiting for native fixes** | Repeat the affected checks, complete the library review, bump all three crates to 0.4.0 and prepare release artifacts, notes and tag instructions. Publication requires Duncan’s separate go-ahead. |
+| **Future proposals** | [Score traversal, structured edits, drawing devices, callbacks and wider engine access](#medium-and-longer-term), more typed options and [weekly upstream monitoring](#freshness-and-published-claims). |
 
-## Current handoff · 2026-12-29
+The [stage table](#proposed-stages-and-user-outcomes) tracks implementation.
+The [original inventory](#public-declaration-inventory) compares the **old**
+Rust wrapper with the 6.5 header. Its missing methods describe the starting point.
 
-S9 is [independently accepted](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md)
-at ae19c51 on unchanged stock 6.5 commit7b6b58d. S1–S5/S8a/S9 have accepted
-bounded results; S6's caller/consumer residuals are delivered. All25 roots and
-extra P02-D01 remain tracked; the unresolved native subset is below.
-Current 521 workspace/513 local-prebuilt tests and96.19% included Rust lines
-do not close native safety or higher-scale composition.
+## Bridge choice
 
-**No implementation assignment is open. Duncan's S7 choice is next.**
-The [decision point](#s7-native-policy-decision-point) gives options/limits.
-Final native-dependent revalidation,0.4.0 bump, assets and Arc02/Arc03 acceptance
-remain open. The declaration table farther down is the historical S2 baseline;
-use the linked current route map and accepted slice evidence for delivery claims.
+**Chosen, implemented and reviewed in [Slice 05](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md) at `2264938`.**
+The direct bridge remains in the current candidate. There is no pending bridge decision.
+
+```text
+Safe Rust Toolkit → cxx::bridge → narrow C++ adapters → vrv::Toolkit
+Raw Rust sys API → upstream C exports + editInfo compatibility alias
+```
+
+For example, `Toolkit::option_usage("midi")` calls C++ `PrintOptionUsage`.
+The adapter supplies the output stream and copies the text into Rust-owned
+storage. The upstream C interface only offers the complete help string.
+For SVG the adapter calls `RenderToSVG` directly. Neither operation requires
+editing Verovio. See `crates/verovioxide-sys/bridge.cpp` and
+`crates/verovioxide/src/native.rs` at the implementation revision above.
+
+| Alternative considered | Disposition |
+| --- | --- |
+| Direct CXX with narrow adapters | **In use.** CXX checks the binding signatures. Small adapters handle construction, streams, byte slices and result conversion. |
+| A separate hand-written C ABI for the safe crate | **Declined.** It would add a second ABI to maintain for ownership, destruction and error conversion. |
+| Upstream C as the safe crate’s foundation | **Replaced.** Its narrower coverage motivated the change. Raw consumers keep all 72 stock exports plus the legacy alias. |
+
+The current map accounts for 69 documented declarations including construction
+and destruction, three environment functions and [16 separately classified undocumented members](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#non-documentation-declarations).
+Some operations use Rust equivalents, such as checked file writes.
+This count measures routes through Toolkit. It gives no completeness guarantee
+for the entire C++ engine.
+
+The Rust handle owns a `cxx::UniquePtr<Native>`. Its private implementation
+owns the C++ Toolkit. Safe calls are serialized and the handle remains
+`Send` and `!Sync`. The custom exception handler translates supported C++
+throws into errors. Affected handles become unusable. Legacy getters have
+fallible alternatives and a way to retrieve the first error. The raw C API
+does not inherit these protections. See [the ownership and failure checks](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#readback-and-implementation-boundaries).
+
+## Stock 6.5.0 behaviour and upstream reports
+
+**The bridge works with unmodified 6.5.0.** The possible patch concerns
+behaviour inside the engine and the raw C interface. Its scope depends on
+the guarantees we want to make when applications host multiple scores.
+
+On 2026-12-29 I repeated the first two examples in a standalone C++ program
+linked to stock 6.5.0, bypassing both Rust and the C wrapper.
+
+* **Independent scores (C05).** Create Toolkits A and B and load the same
+  score into both. Convert a one-note Humdrum score containing C with A and
+  read it back. Convert D with B. A’s next `GetHumdrum()` returns B’s D.
+  This happens sequentially. A lock cannot separate a [single static buffer](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/src/toolkit.cpp#L66-L100).
+  Upstream [PR #2253](https://github.com/rism-digital/verovio/pull/2253)
+  discusses concurrent instances. I found no report of this exact crossover.
+* **Playback timing (P02-D01).** Load `test-fixtures/mei/query-ids.mei` with
+  default options. For the second quarter note, D4 at 120 BPM,
+  `GetTimeForElement("p02-d")` returns 500 ms. The detailed
+  `GetTimesForElement("p02-d")` reports onset and end both at 0 ms.
+  [The first method looks up the note in the playback copy. The second looks it up in the displayed score while calculating timing on the playback copy.](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/src/toolkit.cpp#L2224-L2330)
+  Setting `expandNever` before loading gives 500–1,000 ms for this score.
+  That setting changes repeat handling, so it is a diagnostic control.
+  The 19 matching Rust/C++ outputs used this explicit setting.
+  See the [stock timing evidence](../arc02-library-remediation/slice04-stock-650-producer/artifacts/validation.md#behavior-and-limitations).
+
+The closest upstream timing report is [issue #4551](https://github.com/rism-digital/verovio/issues/4551).
+[Merged PR #4555](https://github.com/rism-digital/verovio/pull/4555/files)
+corrected the timing calculation in `GetMIDIValuesForElement`. Our failure
+is a different lookup in `GetTimesForElement`. [PR #4102](https://github.com/rism-digital/verovio/pull/4102)
+addresses an earlier issue in the latter method. [Issue #4395](https://github.com/rism-digital/verovio/issues/4395)
+concerns page numbers under default expansion. I found no exact ticket for
+the zero-onset and zero-end result.
+
+| Other concern | What we established | Upstream context |
+| --- | --- | --- |
+| C03 · raw file status | Under a one-byte output limit, eight of nine native writers reported success for incomplete files. MusicXML correctly reported failure. Safe Rust writers check the writes themselves. | [Example native SVG writer](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/src/toolkit.cpp#L1896-L1919). No matching short-write report found. |
+| C01 · diagnostics | Verovio shares logging state and temporarily redirects the host’s C++ error stream during conversions. Host code runs outside our Rust lock. | [Issue #3766](https://github.com/rism-digital/verovio/issues/3766) and [PR #3767](https://github.com/rism-digital/verovio/pull/3767) describe intentional capture. Isolation is our additional requirement. |
+| C02 · locale | With `setLocale: true` a host decimal comma changed to a dot until destruction. The default is false. Safe Rust currently blocks enabling it as a provisional precaution. | [PR #3630](https://github.com/rism-digital/verovio/pull/3630) explicitly describes this behaviour. [PR #4456](https://github.com/rism-digital/verovio/pull/4456) addressed formatting. [The global option remains in 6.5.0](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/src/toolkit.cpp#L2535-L2550). |
+| C04 · raw exceptions | [The upstream C wrapper](https://github.com/rism-digital/verovio/blob/7b6b58d8201a1f42245a09f20c024806bd9ae6ec/tools/c_wrapper.cpp) has no general exception barrier. This is a boundary risk identified by inspection. | No exact upstream ticket found. Our safe bridge has its own handler. |
+
+I searched public issues and pull requests, open and closed, on 2026-12-29.
+At that check the [latest release](https://github.com/rism-digital/verovio/releases/tag/version-6.5.0)
+and [develop at 7b81177](https://github.com/rism-digital/verovio/tree/7b81177915645a8fc1e95d16a323e716c81c2d06)
+had identical Toolkit source, Toolkit header and C wrapper implementation.
+Search results cannot rule out a differently worded report. No issue was filed.
+
+## S7 native-policy decision point
+
+**Recommendation awaiting Duncan’s decision.** The upstream submodule
+stays at `7b6b58d`. The [observations above](#stock-650-behaviour-and-upstream-reports)
+explain the remaining concerns. Each proposed change needs its own test.
+A change to the build copy would create a distinct native variant, with
+matching headers and new prebuilt identities.
+
+| Choice | Benefit | Cost |
+| --- | --- | --- |
+| **Recommended if we need all six guarantees for 0.4.0** · patch a checked build copy | Verify exact stock inputs, apply reviewed changes under Cargo’s `OUT_DIR` and compile both the engine and bridge with matching headers. The submodule stays untouched. | We maintain the changes until upstream adopts a fix. Each upgrade must fail if the expected inputs change. The stock binaries cannot be reused. |
+| Stay on stock and wait for upstream | Keep an unmodified engine and avoid a private change set. We can report reproducible failures separately. | The current Rust guards leave some failures observable. The full hardening criteria would keep 0.4.0 on hold. |
+| Maintain a fork | Gives larger changes their own version history. | More long-term maintenance, a different gitlink and a larger divergence from upstream. |
+
+### Proposed repairs if approved
+
+Treat the observable bugs and the host application’s requirements separately.
+The two score examples and short-write failures are candidates for upstream
+reports. Locale, diagnostics and raw exception handling require deliberate
+compatibility choices for Verovioxide.
+
+| Area | Proposed behaviour and acceptance check |
+| --- | --- |
+| C05 · score ownership | Give each Toolkit its own Humdrum buffer. Check creation, conversion, clear and drop in interleaved instances. The private C++ layout changes, so the bridge and core must use matching headers. |
+| P02-D01 · timing | Look up the note in the document holding the calculated timing. Verify 500–1,000 ms under default settings, then check repeats, expansion modes, reload and missing IDs. Keep playback defaults intact. |
+| C03 · raw file writes | Validate before opening and check write, flush and close for all nine formats, including binary MIDI. Repeat the one-byte-limit, missing-parent and existing-file checks. Keep MusicXML’s correct failure result. |
+| C01 · logging | Isolate diagnostic buffers, synchronise controls and avoid replacing the host’s `std::cerr` buffer. Prefer explicit sinks. Some third-party diagnostics could then remain on stderr instead of appearing in `get_log`. Test independent handles and an unrelated host writer. |
+| C02 · locale | Reject requests to change the process locale before any mutation. Preserve false and absent values. Check formatting under different host locales and interleaved destruction. The existing safe guard is provisional. |
+| C04 · exceptions | Preserve the raw signatures and sentinels. Contain exceptions at every C entry point and provide a way to distinguish errors from legitimate empty results. Test standard and non-standard throws, construction failures and cleanup in child processes. Assertions, termination in `noexcept` code and genuine allocation exhaustion can still end the process. |
+
+Any approved changes need notices, migration guidance and a build identity
+covering stock inputs, patches and the resulting headers. Repeat the raw,
+CXX, thread-transfer, resource, package and prebuilt checks before reviewing
+the full library. Keep the existing `Send` and `!Sync` contract under review.
+Only then prepare the three 0.4.0 crates and release materials.
+
+Arc03 must inspect the **actual final** assets for member timestamps/UID/GID,
+build-path/privacy metadata and deterministic-export policy, then bind trusted
+digests to each produced bundle. Two locally built 43,591,224-byte release libraries
+had different hashes (Sofie e8b4f0d7..., CC core replayed by CDC f3a819aa...)
+despite 19 matching outputs. Sofie's observed ar timestamp/UID/GID is a plausible
+contributor, not a complete difference analysis; her no-home/tmp-path scan is
+attributed. Byte reproducibility is unproven. Existing S9 local trust/integrity
+does not authorize remote assets or remove final policy-dependent checks.
+
+## Proposed stages and user outcomes
+
+| Stage | Status | User outcome or remaining work |
+| --- | --- | --- |
+| S1–S2 | Reviewed | Build and ABI groundwork, then a baseline [Toolkit inventory and design assessment](../arc02-library-remediation/slice02-toolkit-capability-roadmap/cdc-verification.md). |
+| S3 | [Implemented](../arc02-library-remediation/slice03-caller-contract-hardening/cdc-verification.md) | Checked ZIP sizes, pages, files, PNG limits, MEI and query JSON. Paul’s pagination control is preserved. |
+| S4 | [Implemented](../arc02-library-remediation/slice04-stock-650-producer/cdc-verification.md) | Stock 6.5.0, raw bindings, 15 resource files, third-party notices and runtime fonts. |
+| S5 | [Implemented](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md) | Direct CXX, category help, owned outputs, edit response and status, safe font registration, MusicXML, MIDI JSON, 34 typed controls and checked JSON. Legacy saved options remain readable. |
+| S6 | Covered by S3–S5 and S8 | No additional caller implementation needed after testing those changes together. |
+| S7 | **Decision pending** | [Native safety, raw failures and default timing](#s7-native-policy-decision-point). No private engine edits have been made. |
+| S8–S9 | [Packages](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md) and [local prebuilts](../arc02-library-remediation/slice09-local-prebuilt-contract/cdc-verification.md) implemented | These checks were independent of S7. They must run again against any changed native build. |
+| Release preparation | Waiting on S7 and integrated review | Prepare 0.4.0 versions, package validation, notes and release instructions. The dry run used the existing 0.3.0 versions. |
+
+## Medium and longer term
+
+**Proposed work beyond 0.4.0.**
+
+After ordinary Toolkit coverage, prioritize owned score inspection and
+validated editing for applications that need structure beyond element
+queries. Then add rendering-device access through a recorded display list or
+carefully scoped callbacks, followed by selected resource and subsystem
+operations. Each expansion needs a concrete Rust user, a versioned native
+boundary, ownership and failure witnesses. Raw C++ escape hatches, if offered,
+must declare their unsafe invariants and cannot substitute for safe ownership.
+Further engine parity is a continuing design goal with explicit omissions.
+
+| Future stage | Concrete user task and witness | Planning / execution ownership |
+| --- | --- | --- |
+| Medium: owned score inspection and edits | Inspect descendants/attributes without native pointers; apply ordered edits and observe changed MEI. Reject stale handles after reload/delete and show partial-batch failure explicitly. | Sofie prioritises user cases, CDC defines ownership/error contracts; a separately assigned CC implements and independent review verifies. |
+| Later: rendering devices | Render a page to an owned display list, then a scoped callback sink. Compare page primitives, fail a sink and contain a callback panic/reentrant request. | Same explicit assignment model; callback/device design must precede implementation. |
+| Later: resources/subsystems | Inspect fonts/resources or expose another real engine task using a versioned boundary. Verify owned results and invalidation/drop against a concrete caller. | Maintainer through Sofie chooses the task; CDC scopes the bounded native surface, future CC executes only after assignment. |
+
+These are staged planning responsibilities, not execution grants or deadlines.
+The maintainer through Sofie owns freshness triage; CDC maintains the capability
+contract and independent verification after each assigned upgrade.
+
+### Option coverage after 0.4.0
+
+The supplied schema contains 227 keys, including 9 marked `cmdOnly` and
+218 others. Neither count alone establishes that every value is usable
+through `SetOptions`. The candidate implements 34 typed controls. Full practical option access is a separate continuing
+goal. A checked JSON interface provides an initial route for native keys
+without a Rust builder, with schema-aware diagnostics and explicit exceptions.
+Classify command-only, read-only, derived and context-dependent keys from
+native callers. Add typed controls or generated types where the schema and
+observed behavior support them. For each new native key, decide its route,
+test acceptance and effect or record the reason for exclusion. Version
+enum values, units and ranges as well as names. Publish the typed projection,
+checked JSON coverage and outstanding exclusions separately.
+
+## Freshness and published claims
+
+**Implemented.** CI checks the local stock pin, reviewed source hashes, raw
+exports, adapter inventory and resource files with `scripts/check-verovio-surface.py`.
+See `docs/upgrading-verovio.md` on the implementation branch.
+
+**Proposed.** Add a weekly read-only CI check of upstream GitHub’s latest stable
+Verovio release/tag against the pinned version, plus the same check before
+each release candidate. Exclude prereleases and verify the tag resolves to
+the recorded upstream commit. A mismatch opens a triage item for the
+maintainer through Sofie. Review within one week, record the decision and
+schedule the delta inventory before the next candidate. Do not auto-update
+the pin or publish. This is a proposed check and response target. The weekly check has not been scheduled.
+
+For each upgrade, record the upstream commit and archive hash, native gitlink,
+bridge version and toolchains. Generate the explicit public-declaration list
+from Clang AST and reconcile Doxygen visibility in `toolkit.h`. Compare
+signatures, overloads, defaults, constness, return and ownership semantics,
+not just names. Review every added, removed and changed member, including
+nodoc and the three namespace functions. Inspect native implementations and
+C/Rust routes for changed behavior. Keep a task-level witness for every
+supported capability and a reason for each exclusion.
+
+Compare `GetAvailableOptions` schema by key, type, default, range, enumeration
+and command-only status. Reconcile typed serialization and checked JSON with
+native special cases, `GetOptions` and actual output. Compare resource
+file paths and hashes, notices, formats and font registration behavior.
+Run focused positive and negative tests for loading, outputs, edit/query,
+options, fonts, handle interleaving and failure cleanup. Recheck native
+state assumptions on every upgrade. Run the declared Make gates, Rust 1.85,
+feature matrix, packaged consumer outside the workspace and matching
+source/prebuilt target checks. Record executed targets separately from
+linked-only targets and unavailable checks.
+
+## Historical reference · Slice 02
+
+**Read the following tables as the original migration assessment.** They
+compare the 5.7-era Rust wrapper at `dc50036` with 6.5.0 declarations.
+Words such as “current”, “retain” and “proposed” in this reference refer to
+that assessment. For the implementation today use the
+[delivered route map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map)
+and the [current audit dispositions](../arc02-library-remediation/slice09-local-prebuilt-contract/artifacts/validation.md#root-reconciliation).
+The original bridge experiments and stage proposals remain in the planning
+history at `148d923`.
 
 ## Evidence and boundaries
+
+**Historical feasibility evidence.**
 
 S2 historical Rust baseline `hardening/0.4.0` at
 `dc50036ee974cc348f47eebb617b58900e6bddeb`, native gitlink
@@ -67,41 +274,9 @@ support, catch-all or isolation proof follows from those links. The direct
 proof references Toolkit C++ symbols without `vrvToolkit_` calls. External
 C++ runtime libraries remain relevant even with static Verovio.
 
-## Current implementation increment
-
-S4 accepted 8de13a6 on exact stock 6.5, raw 72+editInfo 73, exact 15 resources,
-all six raw font routes and own/third-party notice boundaries. Current 498
-tests and 96.90% included lines do not certify native safety. The detailed
-inventory below retains its historical baseline until the S5 route map lands.
-
-[Assigned S5](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/slice-plan.md)
-moves safe calls to direct Toolkit CXX+narrow adapters, preserving receivers,
-Send/!Sync only with TLS/transfer proof, owned resources and raw independence.
-Binding-wide serialization includes constructor/drop/logging, but raw/foreign
-clients cannot be assumed to cooperate. Legacy infallible fallbacks remain
-observable through sticky error/try_* access; no new getter panic or custom
-cache is assigned. Native policy remains a separate unresolved obligation.
-
-**P02-D01 is an additional open release blocker**: default Times can return 0/0
-while scalar Time is 500; explicit expandNever gives 500/1000. The positive
-explicit-mode test is not a correct-default proof. Preserve defaults and both
-witnesses; native policy/Operator must resolve repair. This is beyond the 25
-original roots and must remain in upgrade/composition accounting.
-
-S5 is independently accepted at2264938 on stock 6.5 after correction01.
-The [current route/witness map](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md)
-and [CDC review](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/cdc-verification.md)
-record69+3 documented routes and16 nodoc treatments. Supported typed JSON and
-legacy forwarding forms are preserved; new checked setter is distinct.
-518 stable/1.85 tests and96.19% included lines do not establish native soundness.
-C01/C02/C04/C05/rawC03 and P02-D01 remain open. Safe locale containment is
-Sofie's provisional engineering direction pending Duncan's policy review.
-Feature/package/CI/docs and freshness checks follow in S8a; local prebuilt
-identity/consumer contract follows in S8b. Final assets await actual native policy.
-The declaration table below is explicitly the historical S2 baseline; use the
-linked current map for delivered routes.
-
 ## Public declaration inventory
+
+> Historical S2 assessment. [See the delivered routes](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map).
 
 Clang AST and source count 85 explicit public declarations. The 69 main
 declarations include constructor and destructor, leaving 67 methods. Sixteen
@@ -110,15 +285,15 @@ upstream C counterpart. The missing method is the category/ostream
 `PrintOptionUsage`. The 72 C exports comprise three constructors, destructor,
 66 methods and two environment exports. The third constructor is a C
 convenience. The old Rust raw set has 61 names including legacy `editInfo`.
-Of the main declarations, 56 have current raw name routes and 57 nominal safe
+Of the main declarations, 56 had raw name routes at S2 and 57 nominal safe
 routes including the legacy edit route. Eleven methods are C-only relative
-to the current Rust raw surface. Name routes do not prove equal behavior,
+to the S2 Rust raw surface. Name routes do not prove equal behavior,
 error handling or complete typed access. `EditResponse` and `EditStatus`
 are distinct from the old `editInfo` route. Environment functions and options
 have separate denominators.
 
-The C suffix below omits `vrvToolkit_`. Raw “yes” means the current Rust
-binding declares a corresponding route, and safe names identify the current
+The C suffix below omits `vrvToolkit_`. Raw “yes” means the S2 Rust
+binding declares a corresponding route, and safe names identify the S2
 nominal public route, including convenience methods. A dash marks no direct
 route. Signatures are stock 6.5, so a yes does not imply the 5.7 implementation
 already supports all 6.5 semantics. Exact line anchors refer to toolkit.h.
@@ -213,6 +388,8 @@ Default arguments and reference qualifiers matter.
 
 ### Use cases and behavioral contracts
 
+> Historical S2 assessment. [See the delivered routes](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map).
+
 The line numbers in the inventory key these contracts to the declarations above.
 All returned `std::string` values are owned C++ values. The upstream C wrapper
 instead uses a toolkit-owned C string buffer for string results. Copy before
@@ -246,6 +423,8 @@ native-state root map before promising concurrent use.
 
 ### Operating environment
 
+> Historical S2 assessment. [See the delivered routes](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map).
+
 The three documented namespace functions in `include/vrv/toolkitdef.h:49,55,56`
 are separate from the 85 members. They are `SetDefaultResourcePath`,
 `EnableLog` and `EnableLogToBuffer`. The [upstream environment reference](https://book.verovio.org/toolkit-reference/environment-functions.html)
@@ -263,6 +442,8 @@ remain held policy questions under C01/C02.
 
 ### Public nodoc members
 
+> Historical S2 assessment. [See the delivered routes](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map).
+
 These 16 declarations are publicly callable in C++, but are excluded from the
 69 main declarations above. None has a direct current C/raw route. Classify
 them individually before claiming C++ parity.
@@ -279,6 +460,8 @@ them individually before claiming C++ parity.
 | 858–861 | Clock init/reset/elapsed/log | Native timing may be disabled by `NO_RUNTIME`. Prefer a Rust-owned `Instant` for elapsed time; native logging is global. Defer native-equivalent logging pending C01. |
 
 ### Beyond Toolkit
+
+> Historical S2 assessment. [See the delivered routes](../arc02-library-remediation/slice05-direct-toolkit-safe-bindings/artifacts/validation.md#documented-capability-map).
 
 A bounded source trace identifies extension points without treating every engine
 class as a public Rust API. `Doc` derives from `Object`
@@ -309,17 +492,17 @@ that the entire engine has been inventoried.
 
 ## Options and resource contract
 
-The integrated Rust `Options` has 38 fields, including Paul’s
+**Historical mapping.** The original Rust `Options` had 38 fields, including Paul’s
 `system_max_per_page`. The supplied native schema has 227
 entries in 9 groups. That is a schema count, including command-only entries,
 not 227 independently verified settable Toolkit controls. Thirty-two Rust keys
 match native names directly, two need mapping and four have no equivalent.
-The proposed 0.4.0 projection therefore has 34 supported typed controls.
+The accepted S5 implementation has 34 supported typed controls.
 The table gives native schema types, defaults and numeric ranges. It describes
 the target schema, not proof that today's Rust serialization changes output.
 Rust fields are in `crates/verovioxide/src/options.rs:134–312`.
 
-| Current Rust field | Native key | 6.5 schema type, default and range | 0.4.0 direction |
+| Original Rust field | Native key | 6.5 schema type, default and range | Original migration plan |
 | --- | --- | --- | --- |
 | `scale` | `scale` | `int`, `100`, 1..1000 | Retain, verify effect |
 | `page_width` | `pageWidth` | `int`, `2100`, 100..100000 | Retain, verify effect |
@@ -398,73 +581,9 @@ different geometry. Use bundled Bravura/Tinos aliases in repository tests
 so an external font is unnecessary. Check distinct handles and malformed
 metadata as well as successful rendering.
 
-## Bridge choice
-
-| Approach | Fit and costs |
-| --- | --- |
-| Direct CXX with narrow adapters | Recommended for evaluation in the migration. Opaque `UniquePtr` owns Toolkit with C++ destruction; direct methods preserve the actual C++ contract. Small factory, stream/category, result and byte-slice adapters handle unsupported signatures. CXX validates supported type shapes but is not a general C++ parser. Explicit wrappers are needed for native enums, overloaded streams, custom virtual devices and status conversion. |
-| Hand-written C++ adapter | A narrow C ABI can control status layouts, catch-all translation and allocation-free error reporting, with explicit ownership and toolchain tests. It entails maintaining the ABI, destruction, buffers and duplicated forwarding code. Direct Toolkit calls inside the adapter still avoid the upstream C export gaps. A viable fallback if CXX cannot meet a supported target or failure contract. |
-| Upstream C | Existing path with familiar symbols, but omits category/stream usage, exposes only two environment functions, returns transient C strings, and has no independent exception barrier. The C export surface is not the complete Toolkit. Extending it locally introduces a separate upstream overlay decision. Useful as a comparison baseline during migration. |
-
-Sofie’s supplied static and shared CXX proofs establish direct linking and
-ordinary `std::runtime_error` → `Err` for the tested targets. They do not
-establish all signatures or safe exception containment. The official
-[CXX result documentation](https://cxx.rs/binding/result.html) describes
-exception translation and termination for undeclared exceptions.
-[UniquePtr](https://cxx.rs/binding/uniqueptr.html) uses the default deleter.
-[Cargo integration](https://cxx.rs/build/cargo.html) uses cxx-build for
-generated C++ compilation. Keep fallible calls declared as `Result` and
-audit the generated exception handler for the selected CXX version.
-The supplied generated CXX 1.0.198 `trycatch` is `noexcept` and catches
-`std::exception` only. An uncaught non-standard throw terminates. Even a
-standard exception may fail during error-message allocation. Test
-`std::exception`, non-standard throws, `bad_alloc`, destruction and
-failure while translating an error in isolated subprocesses. Do not assume
-an ordinary CXX `Result` catches every exception. A narrow C++ boundary
-must contain all exceptions without a second allocating failure path; prove
-its behavior and its own no-throw cleanup. Rust panics must not unwind into
-C++; a panic in a CXX callback can terminate the process.
-
-Supplemental independent feasibility evidence supplied during CDC review:
-`upstream650/isolated/{bridge.h,src/main.rs,check.log}` uses a custom
-`rust::behavior::trycatch` with CXX 1.0.198, Rust 1.85 and static stock Verovio.
-Sofie reports standard exception, thrown integer and injected `bad_alloc` all
-return `Err`. This improves the catch-all feasibility evidence; it does not
-prove actual OOM recovery, error-report allocation safety, cleanup or global
-isolation. Defined fail-stop versus recoverable-error behavior still needs a
-precise boundary contract; do not require recoverable actual OOM merely from an
-injected exception result. No native overlay approval follows.
-
-The native category method accepts an `ostream`; a small C++ adapter can
-capture it and return owned text, then Rust can write to a fallible sink.
-Test MIDI and layout category output against the all-category method.
-Keep byte vectors as bytes, check lengths before narrowing, and copy
-transient native strings before reuse. CXX cannot make borrowed engine pointers
-stable or make callbacks reentrant. See the nodoc and DeviceContext plans.
-
-The source producer must use the target C++ compiler and matching standard
-library, honor Rust 1.85 and build from pinned inputs into OUT_DIR. Validate
-all headers, external sources and generated artifacts in Cargo dependencies.
-Check host/target flags, native runtime linkage and debug/release consumers.
-Static Verovio still needs the appropriate C++ runtime unless deliberately
-linked otherwise. A prebuilt must carry the bridge ABI, target, compiler/runtime
-compatibility and source/build identity; test a packaged consumer outside the
-workspace. The supplied CMake object archive proves a link, not a Cargo
-producer or downloadable release. Compare source and matching prebuilt on each
-supported target before asserting parity.
-
-Direct CXX does not isolate native globals. Log level, buffering, stream
-redirection, locale and static Humdrum storage remain shared. A Rust lock
-only protects cooperating binding callers, not another native client in the
-same process. The native overlay decision is held for Duncan through Sofie.
-Evaluate upstream fixes, a separately approved private overlay, or explicit
-restricted behavior with honest safety guarantees. No private patch or blanket
-Send/Sync implementation is approved. Test concurrent and interleaved handles,
-host locale/logging preservation, partial construction and cleanup. A private
-engine overlay would also require maintained source identity, rebuilds,
-distribution notices and target-specific matching prebuilts.
-
 ## Reconciliation of the 25 accepted roots
+
+**Historical S2 assessment.** [See the latest root dispositions](../arc02-library-remediation/slice09-local-prebuilt-contract/artifacts/validation.md#root-reconciliation).
 
 “Retained” means the obligation survives, not that a fix is verified.
 “Changed” identifies a changed target contract or evidence. “Focused proof”
@@ -500,129 +619,6 @@ assignment and Sol independently checking each slice.
 | R10 | Retained. S1 raised meaningful 5.7 coverage, but 6.5 adds outputs, fonts and state boundaries. | S3–S8. Test public outcomes, failures and native probes alongside fixes. Run make format/lint/test/coverage and require at least 95% included lines, excluding sys by filename. Report native and platform limits. |
 | R11 | Changed. Obsolete font selection flags do not describe 6.5’s required 15-file data and runtime registration. | S4 bundle/raw routes, S5 safe routes. Verify byte manifest, notices, missing required resources, actual SVG font selection/embedding and six registration forms; retire flags with migration. |
 | R12 | Retained. Interpolating feature-option keys/values into JSON breaks escaping. Distinct from MEI option inversion. | S3. Use serializer for quotes, backslashes and control characters; independently parse keys/values and verify ordering/duplicates plus real query execution. |
-
-## Proposed stages and user outcomes
-
-These stages propose work. Their sequence reflects dependencies, and independent
-checks can proceed when their inputs are ready. No later stage is assigned by
-this document.
-
-| Stage | User outcome and scope | Independent acceptance evidence |
-| --- | --- | --- |
-| S3 · Caller contracts | On integrated `dc50036` / native 5.7.0, fix checked ZIP lengths, page ranges, honest safe outputs, bounded PNG, MEI options and query JSON; test Paul's real system pagination. Preserve raw/native and public behavior boundaries. | Real fixtures and sentinels, open/write errors, decoded PNG and pure budget boundaries, parsed MEI/JSON, unchanged valid paths and required Make/1.85/coverage checks. Carry these regressions into 6.5. |
-| S4 · Stock 6.5 producer/raw/resources | Migrate exact stock engine/data and target-aware producer, all 72 C exports+editInfo alias, truthful font bundle/flags, raw registration and dual first-party/exact third-party notices. Keep existing safe C routes working. | Exact source/resource hashes, full raw ABI linkage/runtime probes, six registration forms, preserved S3/Paul witnesses, Make/MSRV/package/input-tracking controls. Separate S5 CXX; no engine patch. |
-| S5 · Direct CXX and safe Toolkit | Direct Toolkit transport with narrow adapters preserving receiver/raw/public behavior, new ordinary safe 6.5 APIs and ergonomic runtime fonts, supported option mappings/removals and migration. | Real owned results, category/response/status/outputs/fonts, error/cleanup/aliasing proof and preserved existing behavior; native global policy remains distinct. |
-| S6 · Behavior follow-through | Remaining typed-option/sentinel/feature/resource/PNG composition after actual S4/S5 results. | Reuse caller contracts and close only actual remaining roots with independent witnesses; no redundant stage is required. |
-| S7 · Native state | Resolve P02-D01 timing and remaining raw IO, log, locale, exception and Humdrum ownership policy. Scope and implementation require Duncan’s native decision through Sofie. | Two handles, host state, concurrent and sequential tests, native subprocess failures and cleanup. Any approved native change needs exact provenance and matching binaries. |
-| S8 · Consumer composition | Validate release-shaped packages, features, target artifacts, docs and coverage. | Unpack outside workspace, test source/prebuilt and MSRV, run supported target checks, examples and Make gates. No publication without separate authority. |
-
-### Next slice proposal
-
-Sofie's sequencing decision under Duncan's existing authority is to execute
-**S3 caller contracts first**, at integrated `dc50036` with unchanged 5.7 native.
-ZIP narrowing, range validation, honest safe file writes, PNG bounds, MEI output
-options and escaped query JSON do not require a bridge or engine decision.
-Preserve working legacy public APIs/sentinels and raw IO as a later obligation.
-Test Paul's `systemMaxPerPage` through actual pagination on this engine and
-carry the same witness into 6.5. No bridge/private patch/engine change belongs
-in this increment. The [owning issued slice](../arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md),
-rather than this roadmap, specifies exact paths and checks.
-
-S3 is now accepted at ca6faa1 (515 tests, 96.61% included lines). The
-[next assigned S4](../arc02-library-remediation/slice04-stock-650-producer/slice-plan.md)
-implements stock 6.5 producer/raw/resources/licences first while preserving
-existing safe callers on C. S5 then introduces direct CXX+narrow adapters and
-ordinary new safe capabilities, including ergonomic runtime font registration.
-Raw all-six registration proof is useful in S4 and does not claim the S5 safe
-route exists. No private native source change is approved by either stage.
-
-S5 must preserve current &self ownership conventions with scoped interior
-borrowing, handle old editInfo alongside response/status, avoid new unsound
-Send assertions, and account for every existing supported route. Native policy,
-actual cleanup/global isolation and raw failure obligations remain separately
-held. Runtime/alias and new engine behavior must be revalidated, not inferred
-from the old full-C-coverage claim or a limited bridge prototype.
-
-### Medium and longer term
-
-After ordinary Toolkit coverage, prioritize owned score inspection and
-validated editing for applications that need structure beyond element
-queries. Then add rendering-device access through a recorded display list or
-carefully scoped callbacks, followed by selected resource and subsystem
-operations. Each expansion needs a concrete Rust user, a versioned native
-boundary, ownership and failure witnesses. Raw C++ escape hatches, if offered,
-must declare their unsafe invariants and cannot substitute for safe ownership.
-Further engine parity is a continuing design goal with explicit omissions.
-
-| Future stage | Concrete user task and witness | Planning / execution ownership |
-| --- | --- | --- |
-| Medium: owned score inspection and edits | Inspect descendants/attributes without native pointers; apply ordered edits and observe changed MEI. Reject stale handles after reload/delete and show partial-batch failure explicitly. | Sofie prioritises user cases, CDC defines ownership/error contracts; a separately assigned CC implements and independent review verifies. |
-| Later: rendering devices | Render a page to an owned display list, then a scoped callback sink. Compare page primitives, fail a sink and contain a callback panic/reentrant request. | Same explicit assignment model; callback/device design must precede implementation. |
-| Later: resources/subsystems | Inspect fonts/resources or expose another real engine task using a versioned boundary. Verify owned results and invalidation/drop against a concrete caller. | Maintainer through Sofie chooses the task; CDC scopes the bounded native surface, future CC executes only after assignment. |
-
-These are staged planning responsibilities, not execution grants or deadlines.
-The maintainer through Sofie owns freshness triage; CDC maintains the capability
-contract and independent verification after each assigned upgrade.
-
-### Option coverage after 0.4.0
-
-The supplied schema contains 227 keys, including 9 marked `cmdOnly` and
-218 others. Neither count alone establishes that every value is usable
-through `SetOptions`. The 34 supported current typed controls are the
-0.4.0 repair target. Full practical option access is a separate continuing
-goal. A checked JSON interface provides an initial route for native keys
-without a Rust builder, with schema-aware diagnostics and explicit exceptions.
-Classify command-only, read-only, derived and context-dependent keys from
-native callers. Add typed controls or generated types where the schema and
-observed behavior support them. For each new native key, decide its route,
-test acceptance and effect or record the reason for exclusion. Version
-enum values, units and ranges as well as names. Publish the typed projection,
-checked JSON coverage and outstanding exclusions separately.
-
-## Freshness and published claims
-
-Propose a weekly read-only CI check of upstream GitHub’s latest stable
-Verovio release/tag against the pinned version, plus the same check before
-each release candidate. Exclude prereleases and verify the tag resolves to
-the recorded upstream commit. A mismatch opens a triage item for the
-maintainer through Sofie. Review within one week, record the decision and
-schedule the delta inventory before the next candidate. Do not auto-update
-the pin or publish. This is a proposed check and response target. No
-automation was installed or run in this slice.
-
-For each upgrade, record the upstream commit and archive hash, native gitlink,
-bridge version and toolchains. Generate the explicit public-declaration list
-from Clang AST and reconcile Doxygen visibility in `toolkit.h`. Compare
-signatures, overloads, defaults, constness, return and ownership semantics,
-not just names. Review every added, removed and changed member, including
-nodoc and the three namespace functions. Inspect native implementations and
-C/Rust routes for changed behavior. Keep a task-level witness for every
-supported capability and a reason for each exclusion.
-
-Compare `GetAvailableOptions` schema by key, type, default, range, enumeration
-and command-only status. Reconcile typed serialization and checked JSON with
-native special cases, `GetOptions` and actual output. Compare resource
-file paths and hashes, notices, formats and font registration behavior.
-Run focused positive and negative tests for loading, outputs, edit/query,
-options, fonts, handle interleaving and failure cleanup. Recheck native
-state assumptions on every upgrade. Run the declared Make gates, Rust 1.85,
-feature matrix, packaged consumer outside the workspace and matching
-source/prebuilt target checks. Record executed targets separately from
-linked-only targets and unavailable checks.
-
-At this baseline, 69 main declarations, 16 nodoc declarations and 3
-environment functions are inventoried. The current raw routes cover 56 main
-declarations by name and safe routes 57 including legacy edit information;
-the 38 typed fields have only 34 proposed supported mappings. These are
-inventory figures, not measured behavioral coverage. Report verified
-declarations, per-operation witnesses, excluded and unresolved capabilities
-against those denominators for the exact release. Replace the README’s
-unqualified 100% claim with the verified scope and exclusions. Only claim
-complete documented Toolkit coverage after every main declaration and
-environment requirement has a working, tested route. A published exclusion
-keeps that capability incomplete even when the limitation is documented. The >=95% included Rust line threshold is
-a separate metric, excluding sys by filename. Report native test scope and
-do not infer completeness from that percentage.
 
 ### Boundary design checks
 
@@ -663,7 +659,7 @@ For 6.5, the following are particularly important source traces.
   completed. Test failures in a subprocess so file limits do not alter
   unrelated tests.
 - C04 follows `tools/c_wrapper.cpp` into C++ calls without a catch barrier.
-  The supplied generated CXX 1.0.198 handler catches `std::exception` in
+  The default generated CXX 1.0.198 handler catches `std::exception` in
   a `noexcept` function. A CXX Result declaration alone therefore does
   not contain every throw or allocation failure.
 - C05 follows `include/vrv/toolkit.h:988` and
@@ -678,86 +674,3 @@ For 6.5, the following are particularly important source traces.
   R11 follows `src/resources.cpp:65–118` and the font registration methods
   in `src/toolkit.cpp`. Inspect effective output and filesystem effects
   independently of Rust serialization and native success flags.
-
-Current delivery handoff:
-[Slice08 S8a](../arc02-library-remediation/slice08-consumer-delivery/slice-plan.md)
-owns remaining feature/package/MSRV/CI/docs and practical upgrade freshness.
-S8b local prebuilt contract follows separately; S7 native/global/rawIO/default
-timing policy remains held. Broader engine stages remain roadmap proposals.
-
-S8a proposes the independent consumer-delivery increment at `a58eb784078c7a4c08771202dcea07569d61fbf7`. Its [validation](../arc02-library-remediation/slice08-consumer-delivery/artifacts/validation.md) records the verified feature and package scope. Native policy and the local prebuilt contract remain open.
-
-S8a accepteda58eb78: current feature/package/MSRV/CI/docs and measured native
-mac13.3 profile are recorded in its
-[CDC review](../arc02-library-remediation/slice08-consumer-delivery/cdc-verification.md).
-S9 (S8b follow-through) owns verified local prebuilt/workflow/Make composition;
-no native policy or final release readiness follows from S8a acceptance.
-
-[Assigned S9](../arc02-library-remediation/slice09-local-prebuilt-contract/slice-plan.md)
-is the S8b local prebuilt/workflow/Make follow-through after S8a acceptance.
-It must preserve actual raw and CXX reach with matching native/header/runtime
-identity; stock native policy and final 0.4.0 assets/version remain held.
-
-S9 delivered verified caller-selected local prebuilt production and raw/CXX
-consumption with matching headers, runtime and profile. Its
-[validation](../arc02-library-remediation/slice09-local-prebuilt-contract/artifacts/validation.md)
-records local artifact identities and limits. S7 native policy and P02-D01
-remain open. Final policy-dependent revalidation and 0.4.0 release assets
-remain held for later policy-dependent independent review and authorization.
-
-## S7 native-policy decision point
-
-Status: **Duncan's choice pending; no native execution or CC assignment.**
-This section is a source-grounded engineering recommendation, not Operator
-approval of a private overlay or a new capability commitment. It concerns only
-the remaining 0.4 hardening roots and native default timing, not the later engine
-traversal/device/subsystem roadmap. Stock 6.5 submodule7b6b58d stays unchanged.
-
-| Choice | Benefit | Cost and acceptance implication |
-| --- | --- | --- |
-| **Recommended: narrow checked build copy** | Copy only required upstream inputs into owned OUT_DIR, verify exact baseline hashes, apply versioned reviewed transformations with exact match/failure checks, compile native core and direct bridge against the same resulting headers. Upstream gitlink stays untouched. | We own a small source change set and its upgrade review. Native/header/C-wrapper identity changes; stock S9 manifests/assets must not be reused. Behavior changes below need explicit policy approval and tests. |
-| Keep stock and wait for upstream repairs | Retains exact upstream implementation and avoids a private change set. | Existing Rust guards cannot close raw failures, global interactions or default timing. The present full-hardening0.4/Arc02 criteria remain unsatisfied; shipping would require Duncan to change scope explicitly. No upstream message/PR is authorized here. |
-| Maintained fork/submodule change | Gives a conventional independently versioned native patch history if changes outgrow a small checked set. | Larger maintenance/provenance/update obligation and a changed gitlink; not the recommended narrow approach and not authorized. |
-
-The checked-copy option should be visible in shipped notices/build identity,
-not silently described as an unmodified stock binary. Preserve stock version
-provenance plus a distinct local hardening/ABI identity, both source/header
-hashes and change-set/recipe hashes. Fail closed when an upgrade no longer
-matches; do not edit the vendored checkout or weaken Cargo input tracking.
-Runtime resources/notices remain the exact approved stock set unless separately
-reviewed. Refresh raw73, CXX headers, packages and local prebuilt tests after
-actual native changes. Additional raw diagnostics, if needed, are separate
-extensions rather than pretending the stock denominator changed.
-
-| Remaining root | Bounded intended repair and meaningful witness |
-| --- | --- |
-| C01 global logging/diagnostics | Give buffers/ownership and controls a real native synchronization/isolation contract, including construction, reset, retrieval and raw entries; safe Rust locking cannot enlist foreign callers. Eliminate host-wide std::cerr.rdbuf replacement. Preserve useful diagnostics through explicit sinks/adapters where feasible; third-party stderr may remain stderr instead of being captured in get_log. Verify two handles, logging toggles and an unrelated host stream observer. The diagnostic channel/compatibility choice is explicit, not a hidden loss. |
-| C02 process locale | Recommend no process-global locale mutation/restoration. Reject effective setLocale:true before partial option mutation with a clear raw/safe diagnostic, preserving false/absent and ordinary options. Verify both effective SetOptions routes and destructor interleavings against a host locale observer. redo_layout only reads resetCache and must retain its forwarding behavior. The provisional safe guard was Sofie's containment, not Duncan's final policy. Audit actual parsing/formatting needs before claiming ambient-locale independence. |
-| C03 remaining raw output | Preserve valid file formats and all nine output families; generate/validate before opening and check writes, flush and close. MIDI needs a binary stream with checked final state; builder/write(path) success alone is insufficient. Preserve MusicXML's already-correct limited-write failure. Repeat missing-parent/sentinel/limited-write child tests and compare normal outputs, through raw and safe consumers. |
-| C04 native/raw errors | Preserve existing raw names/signatures and useful sentinel behavior, add an unambiguous checked error channel as needed, and prevent exceptions crossing C ABI entries including partial constructors/global controls. Retain current safe CXX catch-all, poison and try/sticky error contract. A failure must not look like a successful empty result. Review cleanup/ownership, and test controlled standard/nonstandard failures in isolated children. No claim that assertions, noexcept/destructor termination, actual OOM reporting or damaged native invariants become recoverable merely by adding catch blocks. |
-| C05 shared Humdrum | Move static buffer ownership to the actual Toolkit instance, including create/convert/get/clear/drop. Preserve supported conversion APIs and returned-copy behavior. Two handles must retain their own distinct scores through create/load/convert/drop interleavings. This changes private C++ layout, so native core and direct headers/bridge must stay matched. |
-| P02-D01 default timing | Repair consistent timing document/element use without changing production defaults or silently selecting expandNever. GetTimeForElement uses m_midiDoc but GetTimesForElement finds its element in m_doc (stock toolkit.cpp:2224–2331). Verify default fixture scalar500ms and detailed500/1000ms, explicit-mode controls, IDs/sentinels/reload/expansion cases against the chosen native semantics. Existing explicit-mode19-file parity is not a correct-default proof. |
-
-These are goals for an approved design/implementation increment, not a promise
-that a mechanical one-line patch closes every root. No further supported API
-removal is assumed. Specify synchronization/ownership for supported entry points;
-arbitrary foreign mutation of undocumented globals is not made safe by a Rust
-mutex. Changes to captured diagnostics, locale controls, raw error visibility,
-private C++ layout and corrected failure/timing behavior need clear migration
-notes. Retain Send/!Sync transfer/resource witnesses and explicit native limits.
-
-Independent delivery checks have no known separate implementation correction
-at this handoff. Remaining work is the held S7 decision/repair and its affected
-profile/feature/raw/CXX/package/prebuilt revalidation, followed by Sofie's fresh
-Arc02 composition and Arc03's actual 0.4 sibling versions, release notes, tag/
-crates.io readiness and publication pause. No acceptance is granted above the
-child slices.
-
-Arc03 must inspect the **actual final** assets for member timestamps/UID/GID,
-build-path/privacy metadata and deterministic-export policy, then bind trusted
-digests to each produced bundle. Independent 43,591,224-byte release libraries
-had different hashes (Sofie e8b4f0d7..., CC core replayed by CDC f3a819aa...)
-despite19 matching outputs. Sofie's observed ar timestamp/UID/GID is a plausible
-contributor, not a complete difference analysis; her no-home/tmp-path scan is
-attributed. Byte reproducibility is unproven. Existing S9 local trust/integrity
-does not authorize remote assets or remove final policy-dependent checks.

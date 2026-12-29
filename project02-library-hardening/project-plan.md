@@ -65,7 +65,7 @@ Revalidate identities, local changes and mutation ownership after each handoff.
 
 | Arc | Useful result and delivery home | Required input | State |
 | --- | --- | --- | --- |
-| [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Active; slice01 diagnosis accepted, slice02 complete remediation roadmap open |
+| [01 · Audit and remediation plan](arc01-audit-and-remediation-plan/arc-plan.md) | Full v2 dated reports, independently accepted diagnosis and every-finding repair roadmap in canonical planning | Pinned implementation/native source and available native check evidence | Both slices accepted; independent Arc01 composition pending |
 | 02 · Library remediation | Correct safe/native/resource/build contracts with meaningful regressions, documentation and required checks on `hardening/0.4.0` | Accepted Arc01 findings and complete remediation roadmap; split into coherent useful slices by root cause | Planned late after diagnosis; no code repairs in Arc01 |
 | 03 · Local 0.4.0 release preparation | Versioned source, release notes, inspected packages, consumer validation and tag/publication packet on the candidate branch and owning planning evidence | Accepted Arc02 changes, clean candidate and package-native validation | Planned; pause before external action |
 
@@ -114,8 +114,8 @@ Operator acceptance remains separate from technical candidate readiness.
 ## Current next action and version history
 
 Slice01 diagnosis from CC `90194c2` is independently accepted with explicit
-reviewer qualifications; source remains unchanged. Slice02 now prepares the
-complete remediation roadmap. CDC hands planning ownership to Sofie for Luna
+reviewer qualifications; source remains unchanged. Slice02 delivers the
+complete remediation roadmap with governing CDC qualifications. CDC hands planning ownership to Sofie for Luna
 dispatch; CC returns proposed-done planning for independent review. License,
 API and native-policy recommendations remain unsettled pending their actual
 owner decisions; unaffected authorised work does not need another permission
@@ -129,3 +129,9 @@ ritual. Sofie retains independent Arc01 composition.
   opened. All 25 roots and CDC qualifications remain in scope; preserving
   existing forms/metadata is the conservative recommendation, not an invented
   Operator policy approval.
+
+- 2026-12-28 · v1.2 · Arc01 both slices accepted and composition assembled.
+  Repair planning preserves all 25 roots, advances independent fixes on actual
+  prerequisites, moves meaningful coverage tests into S1 and requires full R11
+  selected-byte delivery. Ordinary numeric bounds use documented 256 MiB per
+  RGBA pixmap; unrelated native/API/licensing choices remain pending.

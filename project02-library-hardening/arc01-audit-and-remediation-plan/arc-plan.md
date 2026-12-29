@@ -1,6 +1,6 @@
 # Arc01 · accepted diagnosis and a complete remediation roadmap
 
-Status: active. Plan v1.1, 2026-12-28. This arc is **diagnosis and planning
+Status: composition review pending. Plan v1.2, 2026-12-28. This arc is **diagnosis and planning
 only**. It establishes what is wrong, what is useful and what remains unknown,
 then turns independently accepted findings into a complete actionable plan.
 Implementation repairs belong to Arc02 on `hardening/0.4.0`.
@@ -19,7 +19,7 @@ Unknown platform runs or unavailable tools do not authorise omitted analysis.
 | Slice | Result and dependency | State |
 | --- | --- | --- |
 | [01 · Full library audit](slice01-full-library-audit/slice-plan.md) | Dated v2 source/concept/concern reports, findings, negative evidence and modernization synthesis; needs pinned first-party and native source, available baseline checks | Accepted diagnosis; CC `90194c2`, independent CDC verification and retrospective complete |
-| [02 · Remediation roadmap](slice02-remediation-roadmap/slice-plan.md) | Every accepted root finding mapped to smallest useful repair, compatibility/lifecycle choice, owner, prerequisite, regression oracle and delivery slice; needs independently accepted slice01 diagnosis | Open; current assignment `slice02-remediation-roadmap/cc-prompt.md`; no code changes |
+| [02 · Remediation roadmap](slice02-remediation-roadmap/slice-plan.md) | Every accepted root finding mapped to smallest useful repair, compatibility/lifecycle choice, owner, prerequisite, regression oracle and delivery slice; needs independently accepted slice01 diagnosis | Accepted planning; CC `5661ecf`, independent CDC review and retrospective complete; no code changes |
 
 The diagnosis slice has one coherent small-library population: roughly 13,000
 Rust lines including tests plus small configuration/docs/example surfaces.
@@ -51,3 +51,8 @@ CRC gate is added. Duncan's existing project/publication boundaries continue.
   report qualifications (R09 coverage, R06/R12 accounting, exact test locations,
   public-contract preservation and C01/C04 stream cleanup) feed the now-open
   complete remediation roadmap. No arc re-scope or source repair is implied.
+
+- 2026-12-28 · v1.2 · Slice02 accepted with explicit real-dependency, early
+  R10/95%, full R11 and 256 MiB PNG qualifications. Both child closes and arc
+  retrospective assembled; Sofie independently reviews composition before Arc02
+  issue. No source repair or policy approval inferred.

@@ -51,3 +51,11 @@ accepted diagnosis, then records review and retrospective in the normal
 planning workflow. Sofie composes Arc01 afterward. Release, tag, push,
 merge and publication remain paused. Planning mutation and index
 ownership return through Sofie on this scoped commit.
+
+## CDC follow-through · 2026-12-28
+
+[Independent review](cdc-verification.md) accepts all six planning rows with
+explicit governing qualifications on early coverage, actual dependencies, full
+R11, numeric policy and compatibility/native identity. The original roadmap
+above is preserved. [Retrospective](cdc-retrospective.md) complete. Arc01
+composition belongs to Sofie; no source build, repair or release is implied.

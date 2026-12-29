@@ -1,6 +1,6 @@
 # Slice02 · an executable remediation roadmap
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment: `cc-prompt.md`.
+Status: accepted planning. Plan v1.1, 2026-12-28. Accepted assignment: `cc-prompt.md`.
 CC Luna (requested Luna 6 High) drafts the complete source-grounded roadmap;
 CDC Sol (requested Sol 6.1 High) independently reviews it. Sofie dispatches and
 later verifies independent arc composition. Same authorised Autonomous Mode,
@@ -82,8 +82,14 @@ source-selected passages, preserving planning/recovery headroom.
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-28 | `cc-prompt.md` | none | Complete repair roadmap after independently accepted diagnosis | Issued for Sofie dispatch |
+| 2026-12-28 | `cc-prompt.md` | none | Complete repair roadmap after independently accepted diagnosis | Accepted: CC `5661ecf`, independent CDC verification and qualifications |
 
 Retain each issued prompt unchanged; no close, review or retrospective is
 pre-created. CC returns proposed-done work and releases planning mutation/index
 ownership through Sofie to CDC. No implementation or next slice starts here.
+
+## Version history
+
+- 2026-12-28 · v1.1 · Accepted complete roadmap; CDC review qualifies real
+  dependencies, early R10/95% work, full R11 delivery, 256 MiB PNG policy and
+  native/compatibility precision without changing root scope.

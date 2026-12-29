@@ -1,3 +1,107 @@
+# Current CDC verdict · correction02 · 2026-12-29
+
+**ACCEPTED at bounded diagnosis scope.** Sol independently reviewed CC's
+planning a676a7256876509343246909872b42230ea24501 against correction02,
+continuation01 and the original assignment. Candidate remains
+ eaa3c2512c44b323441edf86882cb99073eec3f1 and consumed native
+8d42439dc9231f6c87779287b542febcb3d609b3. The limited editorial changes described
+below are CDC-authored; material CC findings were not silently repaired.
+
+## Independent evidence and the six returned concerns
+
+R01: all 27 active heading IDs/severities equal the index register; V24 is the
+only duplicated report heading and is an explicit cross-reference. Counts are
+4 Blocker/16 High/5 Medium/2 Low. V12/V15/V21/V26/V31 have explicit withdrawn or
+narrowed dispositions. Native concurrency risks remain source-grounded, not
+sanitizer results. Report root anchors and owned per-report counts were added
+editorially for navigation.
+
+R02: actual manifests and public exports show unconditional midly/midi with
+API-optional rewriting; PNG/PDF/audio are Cargo gates. Default fallback 1.85
+success, optional raster 1.87 rejection and modern-lock cxx 1.88 rejection have
+different stated scopes. Missing platform evidence is no longer a broken-target
+finding. I compared recorded dependency versions/digests and existing logs;
+no dependency resolution or build was run in this review.
+
+R03: inspected corrected parallel_smf, extra and timing source completely.
+The active helper uses midly Header/Format::Parallel/Timing/TrackEvent/write_std,
+with a real meta track and two or 33 note tracks; no MThd/MTrk constructor
+remains. Independent expected channel5/pitch60/velocity100 differs from observed
+program40/channel0. Meta-track terminator@480 precedes inserted lyric@480/@960.
+The assertions intentionally capture the defect, not expected repaired behavior.
+The repeated-ID control returns the correct first (0,100); V12 withdrawal and
+intentional channel wrap/approximate geometry qualifications are appropriate.
+Corrected output is CC-attested, checked independently against source and data,
+not freshly executed by CDC. Earlier CDC binary executions remain only the
+original scope recorded below; Format0 observations do not prove Format1 claims.
+
+R04: four-note MEI has a complete 4/4 bar, explicit n1..n4 IDs, pitches
+60/62/64/65 and 120BPM. Source asserts timemap onset0/500/1000/1500 and 500ms
+durations; four recorded fresh-handle combinations distinguish default from
+expandNever. Completed Rust receipts show default zero element times even after
+priming. Native SetMidiDoc aliases m_doc only for defined conditions, otherwise
+imports a separate doc; GetTimesForElement resolves the element in m_doc while
+calculating on m_midiDoc. Source corroborates the identity explanation without
+claiming a standalone native execution. ResetLogBuffer unconditionally clears
+global vector state from ordinary calls, independently of logging enabled.
+No native-backed execution, standalone timing check, fresh extra two-staff
+command, retry or substitute occurred in this CDC pass. Sofie's handoff says
+both proposed checks were rejected; the receipt now records both accurately.
+
+R05: concept/synthesis now distinguish dependency from runtime flow and trace
+metadata, serialization and native-state changes through owners and tests.
+Local policy defects are separated from process-state/lifecycle boundary risks,
+intentional scope choices, useful lookup/styling/export behavior and unverified
+platforms. No whole-engine or comparative inferiority verdict is accepted.
+The completed comparative matrix and adoption decisions remain Arc02 work.
+
+R06: eight-row CC walk, artifact inventory, pins, scope and handoff are present.
+Source/concern maps account for the full product and consumed boundary, with
+native macro/ABI/runtime limits disclosed. Guidance receipts remain attestation,
+not evidence of comprehension. Source map has exactly the 69 unique tracked
+paths (67 regular, one symlink, one gitlink), no missing/extra/duplicate rows.
+Original candidate remains clean. All three resolution digests match receipts.
+I independently read the retained sys/data crate archives: 3,484/2,664 members,
+3,475/2,656 pinned native/data files matched byte-for-byte, no missing/different
+files, and no root LICENSE/NOTICE in either. README255–257 blame/log-S identifies
+0b693eb; present build scripts use vendored native source, not tarball download.
+These facts support precise attribution/packaging observations, no legal or
+copying inference. Prior package consumers and full suite results remain
+CC-attested at their original pins, not new CDC executions.
+
+## Final eight-row walk
+
+| Row | Disposition and independent evidence |
+| --- | --- |
+| P04-A01-S01-01 | Done · reproduced population/pins/map set equality and source boundaries, R06. |
+| P04-A01-S01-02 | Done · independently inspected corrected contracts, helpers and source/data counterchecks, R02–R05; runtime receipt strength qualified. |
+| P04-A01-S01-03 | Done · source-side bridge/native state/timing trace, R01/R04/R06; no complete macro/runtime ABI or native-only timing claim. |
+| P04-A01-S01-04 | Done · actual manifests/build tracking/target routes and package bytes, R02/R06; original build/MSRV receipt limits retained. |
+| P04-A01-S01-05 | Done · workflow triggers/version/ancestry/feature paths inspected as code, R02/R06; no hosted action proof. |
+| P04-A01-S01-06 | Done · source/data control audit and original evidence retention above; unavailable checks expressly bounded, not substituted. |
+| P04-A01-S01-07 | Done · reproduced local blame/history and package facts; no attribution-to-quality/licence inference. |
+| P04-A01-S01-08 | Done · 27-root reconciliation, dated reports/maps/synthesis and explicit close scope; links/row sets checked. |
+
+## Bubble-up, limits and retrospective
+
+Scope is the full 69-entry product plus consumed 6.2.1 native boundary. It is
+an accepted engineering diagnosis, not proof of all platforms, full native
+engine safety or successful registry installation. Sanitizers, positive SF2,
+live hardware, standalone native timing, fresh two-staff control and complete
+compiler macros remain unverified. The source-only completion route follows
+Sofie's correction-review handoff and correction02 R04's explicit uncertainty
+path. No automatic-review rejection was retried or bypassed.
+
+[Slice retrospective](cdc-retrospective.md) and
+[Arc01 assembly](../closing-report.md) retain independent higher-scale review.
+Arc01/project composition is Sofie's, not self-accepted here. Arc02's single
+comparison/transfer packet is prepared for that review and later dispatch.
+P02/P05 implementation and all external/release actions remain paused.
+
+---
+
+## Historical continuation01 review · preserved
+
 # CDC verification · continuation01 · 2026-12-29
 
 **Verdict: returned for correction02; slice and Arc01 remain open.** Sol is the

@@ -53,3 +53,13 @@ fork, other project, remote or release state changed. No new timing programme
 or implementation was undertaken. Arc02 can use the proposed directions after
 independent review. Adoption, transfer and higher-scale composition remain
 separate decisions. P02/S12 and P05 remain paused.
+
+## CDC acceptance · 2026-12-29
+
+Sol independently accepted all eight rows against a676a72 with source/data
+verification and completed receipts; see [CDC verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). Both rejected checks remain unexecuted
+and unretried. CDC corrected only stale abort wording, rejected-check attribution
+and root navigation/count presentation. The historical proposal above remains
+CC's record. [Arc01 assembly](../closing-report.md) awaits Sofie's composition;
+this slice acceptance does not activate implementation.

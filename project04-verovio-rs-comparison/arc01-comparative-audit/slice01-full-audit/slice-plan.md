@@ -1,3 +1,8 @@
+**Current · independently accepted correction02, 2026-12-29.**
+[CDC record](cdc-verification.md) · [Retrospective](cdc-retrospective.md).
+The earlier proposal/return text below is history; all eight rows are done at
+bounded diagnosis scope. Arc/project composition and later dispatch remain separate.
+
 # Slice 01 · independent comparative audit of verovio-rs
 
 **Returned for correction02.** See [CDC review](cdc-verification.md) and

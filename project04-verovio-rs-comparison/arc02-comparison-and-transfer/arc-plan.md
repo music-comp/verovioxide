@@ -2,13 +2,13 @@
 
 [Project](../project-plan.md) · [Composition ledger](ledger.md)
 
-Planned after Arc 01. Use [the comparison design](../artifacts/comparison.md).
+Prepared after accepted Arc01 Slice01; dispatch waits for Sofie’s independent
+Arc01 composition and ownership handoff. Use [the comparison design](../artifacts/comparison.md).
 Deliver the matrix here and route accepted changes into the actual release plans.
 
 ## Order of work
 
-1. **Engineering judgement.** Map capability providers, API contracts and implementation dependencies for both pins. Trace state, errors and changes across modules. Verify MIDI transport and ownership separately from event policy. Give a short verdict with the strongest examples for and against structural flaws.
-2. **Transfer decisions.** Rank options by correctness, architectural reach, confidence and migration cost. Trace decisions into Project 02 and any affected CLI plan. Require focused review of behaviour or scope changes.
+1. **[Engineering comparison and transfer](slice01-engineering-comparison-and-transfer/slice-plan.md).** One coherent planning-only slice supplies the capability/API/organisation matrix, short verdict, affordable recommendation register and actual bidirectional P02/P05 plan transfer. Both original deliverables are preserved; no audit repetition or implementation is activated.
 
 Open or refresh the assignment against the actual input revision before dispatch.
 Luna proposes closure, Sol verifies each slice and records its retrospective.
@@ -20,3 +20,7 @@ limitations. Preserve named evidence and decisions in planning.
 2026-12-29 · v1.0 · Ordered work and dependencies for the 0.4.0 release.
 
 2026-12-29 · v1.1 · Prioritise engineering judgement and the ownership of MIDI processing.
+
+2026-12-29 · v1.2 · Arc01 Slice01 accepted; combine the two existing deliverables
+in one executable comparison/transfer slice. Native execution remains excluded;
+P02-P07/S14 and higher-scale composition/Operator gates preserved.

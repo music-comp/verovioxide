@@ -1,8 +1,9 @@
 # Project 04 · What can Verovioxide learn from verovio-rs?
 
-**Active · Arc 01, correction02.** [Independent review](arc01-comparative-audit/slice01-full-audit/cdc-verification.md)
-returned the first audit packet; [current assignment](arc01-comparative-audit/slice01-full-audit/cc-prompt-iteration02.md)
-completes the same diagnosis before any comparison/transfer activation.
+**Arc01 diagnosis accepted at slice scale; composition pending.**
+[Closing assembly](arc01-comparative-audit/closing-report.md) is ready for Sofie.
+[Arc02's single comparison/transfer slice](arc02-comparison-and-transfer/slice01-engineering-comparison-and-transfer/slice-plan.md)
+is prepared, not dispatched. No implementation or higher-scale acceptance follows.
 
 **Dependency.** Duncan accepted [Project 03](../project03-ci-reuse/project-plan.md)
 at bdb2176 on local `release/0.4.x`. This comparison blocks
@@ -45,3 +46,7 @@ records progress, evidence and the original identifiers.
 2026-12-29 · v1.2 · CDC returned continuation01 for evidence/severity, supported
 witness, timing/global-state and structural/closure reconciliation. Scope unchanged;
 Arc02 and implementation remain paused.
+
+2026-12-29 · v1.3 · Arc01 Slice01 correction02 accepted at bounded source/data
+scope with two rejected checks unretried. Closure assembled; prepare one combined
+Arc02 comparison/plan-transfer slice, preserving existing policy and independent gates.

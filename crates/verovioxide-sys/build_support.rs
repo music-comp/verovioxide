@@ -108,3 +108,63 @@ pub fn normalize_compiler_args(mut arguments: Vec<String>) -> Vec<String> {
     arguments.retain(|arg| arg != "-mno-omit-leaf-frame-pointer");
     arguments
 }
+
+/// Collect the regular files consumed from a pinned source tree. The caller
+/// may canonicalize the selected root, but no component below it may be a link.
+pub fn collect_inputs(
+    root: &std::path::Path,
+    dir: &std::path::Path,
+    paths: &mut Vec<std::path::PathBuf>,
+) -> Result<(), String> {
+    use std::fs;
+    use std::path::Path;
+    let relative = dir.strip_prefix(root).map_err(|e| e.to_string())?;
+    let invalid = |path: &Path, kind: &str| {
+        let name = path.strip_prefix(root).unwrap_or(path);
+        format!(
+            "{}: {kind}; use a clean pinned Verovio source",
+            name.display()
+        )
+    };
+    // Check intermediate components too, e.g. libmei before libmei/dist.
+    let mut current = root.to_owned();
+    for component in relative.components() {
+        current.push(component);
+        let ty = fs::symlink_metadata(&current)
+            .map_err(|e| invalid(&current, &e.to_string()))?
+            .file_type();
+        if ty.is_symlink() {
+            return Err(invalid(&current, "symlink"));
+        }
+        if !ty.is_dir() {
+            return Err(invalid(&current, "expected directory"));
+        }
+    }
+    for entry in fs::read_dir(dir).map_err(|e| invalid(dir, &e.to_string()))? {
+        let entry = entry.map_err(|e| invalid(dir, &e.to_string()))?;
+        let path = entry.path();
+        let ty = entry
+            .file_type()
+            .map_err(|e| invalid(&path, &e.to_string()))?;
+        if ty.is_symlink() {
+            return Err(invalid(&path, "symlink"));
+        }
+        if !ty.is_dir() && !ty.is_file() {
+            return Err(invalid(&path, "non-regular file"));
+        }
+        let relative = path.strip_prefix(root).map_err(|e| e.to_string())?;
+        if path.file_name().is_some_and(|name| name == "git_commit.h") {
+            if ty.is_file() && relative == Path::new("include/vrv/git_commit.h") {
+                // This ignored checkout-generated header is shadowed by OUT_DIR.
+                continue;
+            }
+            return Err(invalid(&path, "unexpected generated header"));
+        }
+        if ty.is_dir() {
+            collect_inputs(root, &path, paths)?;
+        } else {
+            paths.push(relative.to_owned());
+        }
+    }
+    Ok(())
+}

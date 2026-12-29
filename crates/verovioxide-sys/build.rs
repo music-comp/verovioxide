@@ -45,7 +45,7 @@ fn file_hash(path: &Path, limit: u64) -> Result<String, String> {
 fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
     if let Some(value) = env::var_os("VEROVIO_SOURCE_DIR") {
         let path = PathBuf::from(value);
-        if !path.join("src").is_dir() {
+        if fs::symlink_metadata(path.join("src")).is_err() {
             return Err(format!(
                 "VEROVIO_SOURCE_DIR={} must contain src/",
                 path.display()
@@ -56,10 +56,18 @@ fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
             .map_err(|e| e.to_string());
     }
     let local = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../verovio");
-    if local.join("src").is_dir() {
-        return dunce::canonicalize(local)
-            .map(|path| (path, true))
-            .map_err(|e| e.to_string());
+    match fs::symlink_metadata(&local) {
+        Ok(_) => {
+            let mut entries =
+                fs::read_dir(&local).map_err(|e| format!("{}: {e}", local.display()))?;
+            if entries.next().is_some() {
+                return dunce::canonicalize(local)
+                    .map(|path| (path, true))
+                    .map_err(|e| e.to_string());
+            }
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => return Err(format!("{}: {e}", local.display())),
     }
     // An uninitialized submodule directory can later acquire the source.
     // Do not watch a nonexistent path, which would dirty every Cargo build.
@@ -90,24 +98,6 @@ fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
     Ok((root, false))
 }
 
-fn collect_inputs(root: &Path, dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), String> {
-    for entry in fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        let path = entry.path();
-        let ty = entry.file_type().map_err(|e| e.to_string())?;
-        if ty.is_dir() {
-            collect_inputs(root, &path, paths)?;
-        } else if ty.is_file() && path.file_name().is_some_and(|n| n != "git_commit.h") {
-            paths.push(
-                path.strip_prefix(root)
-                    .map_err(|e| e.to_string())?
-                    .to_owned(),
-            );
-        }
-    }
-    Ok(())
-}
-
 fn source_identity(root: &Path, track_inputs: bool) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut paths = Vec::new();
@@ -125,7 +115,7 @@ fn source_identity(root: &Path, track_inputs: bool) -> Result<String, String> {
         if track_inputs {
             println!("cargo:rerun-if-changed={}", path.display());
         }
-        collect_inputs(root, &path, &mut paths)?;
+        build_support::collect_inputs(root, &path, &mut paths)?;
     }
     paths.sort();
     let mut hash = Sha256::new();
@@ -615,6 +605,8 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
     let deployment = macos_deployment_target(os)?;
     let (verovio_dir, track_inputs) = source_dir(out)?;
+    let source = source_identity(&verovio_dir, track_inputs)?;
+    verify_hash(&source, FORK_INPUT_SHA256)?;
     let version_file = verovio_dir.join("include/vrv/vrvdef.h");
     let version = fs::read_to_string(&version_file).map_err(|e| e.to_string())?;
     for (name, expected) in [("MAJOR", "6"), ("MINOR", "5"), ("REVISION", "0")] {
@@ -629,8 +621,6 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
             ));
         }
     }
-    let source = source_identity(&verovio_dir, track_inputs)?;
-    verify_hash(&source, FORK_INPUT_SHA256)?;
     let generated = out.join("verovio-include");
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
     fs::write(

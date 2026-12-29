@@ -105,3 +105,64 @@ fn compiler_identity_normalizes_only_leaf_frame_pointer() {
         ["-O0", "-fno-exceptions", "-stdlib=libc++"]
     );
 }
+
+#[test]
+fn source_inputs_allow_only_the_regular_generated_header() {
+    use build_support::collect_inputs;
+    let root = tempfile::tempdir().unwrap();
+    let root = root.path();
+    std::fs::create_dir_all(root.join("include/vrv")).unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("include/vrv/git_commit.h"), "ignored marker").unwrap();
+    std::fs::write(root.join("src/score.cpp"), "source").unwrap();
+    let mut files = Vec::new();
+    collect_inputs(root, &root.join("include"), &mut files).unwrap();
+    collect_inputs(root, &root.join("src"), &mut files).unwrap();
+    assert_eq!(files, [std::path::PathBuf::from("src/score.cpp")]);
+    std::fs::write(root.join("src/git_commit.h"), "shadow").unwrap();
+    let error = collect_inputs(root, &root.join("src"), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("src/git_commit.h") && error.contains("clean pinned"));
+}
+
+#[cfg(unix)]
+#[test]
+fn source_inputs_reject_links_and_special_files() {
+    use build_support::collect_inputs;
+    use std::os::unix::{fs::symlink, net::UnixListener};
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    std::fs::create_dir_all(root.join("include/vrv")).unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::create_dir_all(root.join("actual")).unwrap();
+    std::fs::write(root.join("actual/file"), "content").unwrap();
+    for name in [
+        "src/extra.cpp",
+        "include/vrv/git_commit.h",
+        "include/extra.h",
+    ] {
+        let path = root.join(name);
+        symlink(root.join("actual/file"), &path).unwrap();
+        let dir = if name.starts_with("src/") {
+            "src"
+        } else {
+            "include"
+        };
+        let error = collect_inputs(root, &root.join(dir), &mut Vec::new()).unwrap_err();
+        assert!(error.contains(name) && error.contains("symlink"), "{error}");
+        std::fs::remove_file(path).unwrap();
+    }
+    symlink(root.join("actual"), root.join("src/linked")).unwrap();
+    let error = collect_inputs(root, &root.join("src"), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("src/linked") && error.contains("symlink"));
+    std::fs::remove_file(root.join("src/linked")).unwrap();
+    std::fs::remove_dir(root.join("src")).unwrap();
+    symlink(root.join("actual"), root.join("src")).unwrap();
+    let error = collect_inputs(root, &root.join("src"), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("src") && error.contains("symlink"));
+    symlink(root.join("actual"), root.join("libmei")).unwrap();
+    let error = collect_inputs(root, &root.join("libmei/dist"), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("libmei") && error.contains("symlink"));
+    let _socket = UnixListener::bind(root.join("include/socket")).unwrap();
+    let error = collect_inputs(root, &root.join("include"), &mut Vec::new()).unwrap_err();
+    assert!(error.contains("include/socket") && error.contains("non-regular"));
+}

@@ -1,29 +1,23 @@
 # verovioxide-data
 
-Bundled Verovio 6.5.0 runtime resources for verovioxide.
+Bundled stock Verovio 6.5.0 resources for
+[verovioxide](https://crates.io/crates/verovioxide). The default safe
+crate embeds these resources through its `bundled-data` feature.
 
-Leipzig and Bravura are always included, alongside Tinos text fonts.
-The exact stock resource tree includes full and subset WOFF2 fonts,
-SMuFL metadata, footer and tuning data. Additional fonts can be registered
-with the native toolkit using the raw sys API.
+Leipzig and Bravura music fonts and Tinos text resources are included
+together. The former per-font feature flags have been removed. Other
+fonts can be registered through the safe Toolkit's runtime registration
+methods with the matching SMuFL metadata for music fonts.
 
 ```rust
-use verovioxide_data::{available_fonts, extract_resources, resource_dir};
-assert_eq!(available_fonts(), ["Leipzig", "Bravura"]);
-assert!(resource_dir().get_file("fonts/Bravura_metadata.json").is_some());
-let resources = extract_resources().unwrap();
-assert!(resources.path().join("fonts/Leipzig.woff2").exists());
+let resources = verovioxide_data::extract_resources()?;
+let mut toolkit = verovioxide::Toolkit::with_resource_path(resources.path())?;
+// Keep resources alive while using toolkit.
 ```
 
-The temporary directory lives until its returned owner is dropped.
+The example requires dependencies on both crates. The extracted directory
+is removed when its owner is dropped. For in-memory access use
+`resource_dir()`.
 
-## Migration
-
-Remove the former font-leipzig, font-bravura, font-gootville,
-font-leland, font-petaluma and all-fonts features. The bundled fonts are
-always present. Supply other fonts through native runtime registration.
-
-## License
-
-First-party code is MIT OR Apache-2.0. Fonts retain their SIL OFL terms.
-See NOTICE, data/fonts/README.md and third-party/Tinos-OFL.txt.
+First-party code is MIT OR Apache-2.0. The font and resource notices are
+included in `third-party/` and the resource tree.

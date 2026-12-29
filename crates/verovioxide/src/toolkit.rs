@@ -359,6 +359,18 @@ impl Toolkit {
         Self::create(Some(&path), Some(temp_dir))
     }
 
+    /// Creates a toolkit with bundled resources.
+    ///
+    /// Without the `bundled-data` feature this returns an initialization
+    /// error. Use [`with_resource_path`](Self::with_resource_path) with an
+    /// explicit Verovio resource directory in that configuration.
+    #[cfg(not(feature = "bundled-data"))]
+    pub fn new() -> Result<Self> {
+        Err(Error::InitializationError(
+            "bundled-data is disabled; use Toolkit::with_resource_path".into(),
+        ))
+    }
+
     /// Creates a new toolkit with an explicit resource path.
     ///
     /// Use this when you have your own Verovio resources directory and don't want
@@ -3386,7 +3398,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_new_with_bundled_data() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
         assert!(!toolkit.version().is_empty());
         assert!(!toolkit.get_resource_path().is_empty());
     }
@@ -3394,7 +3406,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_load_simple_mei() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3429,7 +3441,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_simple_mei() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3467,7 +3479,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_all_pages() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3507,7 +3519,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_get_mei() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3544,7 +3556,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_with_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let options = Options::builder()
             .scale(50)
@@ -3905,7 +3917,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_svg_with_declaration() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3945,7 +3957,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_midi() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -3986,7 +3998,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_get_mei_with_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4025,7 +4037,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_timemap() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4065,7 +4077,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_expansion_map() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4102,7 +4114,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_redo_layout_after_load() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4146,7 +4158,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_set_and_get_resource_path() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
         let path = toolkit.get_resource_path();
         // With bundled data, resource path should not be empty
         assert!(!path.is_empty());
@@ -4155,7 +4167,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_get_elements_at_time_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4223,7 +4235,7 @@ mod tests {
     fn test_toolkit_load_file_with_valid_mei() {
         use std::io::Write;
 
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4306,7 +4318,7 @@ mod tests {
     fn test_toolkit_logging_with_data() {
         Toolkit::enable_log_to_buffer(true);
 
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         // Load some data to generate log messages
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -4365,7 +4377,7 @@ mod tests {
     }
 
     // =========================================================================
-    // Tests for new API methods (26 functions for 100% coverage)
+    // Tests for toolkit operations and their error paths.
     // =========================================================================
 
     // Format Control Functions
@@ -4695,7 +4707,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_svg_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4717,7 +4729,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_midi_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4738,7 +4750,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_pae_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4760,7 +4772,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_expansion_map_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4781,7 +4793,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_timemap_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4802,7 +4814,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_save_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4824,7 +4836,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_save_humdrum_to_file_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4846,7 +4858,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_select_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4864,7 +4876,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_get_descriptive_features_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4882,7 +4894,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_data_with_mei() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4900,7 +4912,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_data_with_mei_and_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4917,7 +4929,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_get_descriptive_features_with_custom_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4935,7 +4947,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_timemap_with_options_loaded_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -4953,7 +4965,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_convert_humdrum_to_humdrum_with_data() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let humdrum = r#"**kern
 *clefG2
@@ -4973,7 +4985,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_convert_humdrum_to_midi_with_data() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let humdrum = r#"**kern
 *clefG2
@@ -4992,7 +5004,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_convert_mei_to_humdrum_with_data() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5009,7 +5021,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_set_input_output_format_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         // Set input format before loading
         let _ = toolkit.set_input_from("mei");
@@ -5030,7 +5042,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_redo_page_pitch_pos_layout_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5048,7 +5060,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_reset_xml_id_seed_with_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5066,7 +5078,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_render_to_timemap_file_with_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5088,7 +5100,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_save_file_with_options() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5110,7 +5122,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_validate_pae_with_valid_code() {
-        let toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
         // Valid PAE code
         let result = toolkit.validate_pae("@clef:G-2\n@keysig:bBE\n@timesig:4/4\n'4C/8DE");
         // Should return validation result
@@ -5120,7 +5132,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_toolkit_element_queries_with_loaded_data() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5219,7 +5231,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_load_source_str_valid_mei() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5237,7 +5249,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_load_source_str_valid_abc() {
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let abc = r#"X:1
 T:Test
@@ -5253,7 +5265,7 @@ CDEF|"#;
     #[test]
     fn test_load_dispatches_correctly_str() {
         // Verify that load(&str) dispatches to load_data
-        let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit = crate::test_support::toolkit().expect("Failed to create toolkit");
 
         let mei = r#"<?xml version="1.0" encoding="UTF-8"?>
 <mei xmlns="http://www.music-encoding.org/ns/mei">
@@ -5268,7 +5280,7 @@ CDEF|"#;
         let page_count_load = toolkit.page_count();
 
         // Load using direct method
-        let mut toolkit2 = Toolkit::new().expect("Failed to create toolkit");
+        let mut toolkit2 = crate::test_support::toolkit().expect("Failed to create toolkit");
         toolkit2
             .load_data(mei)
             .expect("Failed to load via load_data()");
@@ -5387,7 +5399,12 @@ mod direct_tests {
     fn test_loaded_toolkit_thread_transfer_and_resource_lifetime() {
         fn assert_send<T: Send>() {}
         assert_send::<Toolkit>();
+        #[cfg(feature = "bundled-data")]
         let mut toolkit = Toolkit::new().unwrap();
+        #[cfg(not(feature = "bundled-data"))]
+        let resources = verovioxide_data::extract_resources().unwrap();
+        #[cfg(not(feature = "bundled-data"))]
+        let mut toolkit = Toolkit::with_resource_path(resources.path()).unwrap();
         let path = std::path::PathBuf::from(toolkit.try_get_resource_path().unwrap());
         toolkit.set_options_json(r#"{"expandNever":true}"#).unwrap();
         toolkit.load_data(SCORE).unwrap();
@@ -5408,6 +5425,11 @@ mod direct_tests {
         assert!(toolkit.get_mei().unwrap().contains("p02-d"));
         assert!(path.exists());
         drop(toolkit);
+        #[cfg(not(feature = "bundled-data"))]
+        {
+            assert!(path.exists());
+            drop(resources);
+        }
         assert!(!path.exists());
     }
 
@@ -5416,7 +5438,7 @@ mod direct_tests {
         let threads: Vec<_> = (0..3)
             .map(|_| {
                 std::thread::spawn(|| {
-                    let mut toolkit = Toolkit::new().unwrap();
+                    let mut toolkit = crate::test_support::toolkit().unwrap();
                     toolkit.load_data(SCORE).unwrap();
                     for _ in 0..3 {
                         Toolkit::try_enable_log_to_buffer(false).unwrap();
@@ -5433,7 +5455,7 @@ mod direct_tests {
 
     #[test]
     fn test_native_returned_strings_are_owned() {
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         toolkit.load_data(SCORE).unwrap();
         let mei = toolkit.get_mei().unwrap();
         let version = toolkit.try_version().unwrap();
@@ -5472,7 +5494,7 @@ mod direct_tests {
                 Ok(())
             }
         }
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         assert!(toolkit.export_to_musicxml().is_err());
         assert!(toolkit.render_to_midi_json().is_err());
         let midi = toolkit.option_usage("midi").unwrap();
@@ -5604,7 +5626,7 @@ mod direct_tests {
             spacing_linear: Some(0.3),
             spacing_non_linear: Some(0.7),
         };
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         let expected: serde_json::Value =
             serde_json::from_str(&options.to_json().unwrap()).unwrap();
         toolkit.set_options(&options).unwrap();
@@ -5665,7 +5687,7 @@ mod direct_tests {
                 80,
             ),
         ] {
-            let mut toolkit = Toolkit::new().unwrap();
+            let mut toolkit = crate::test_support::toolkit().unwrap();
             let svg = toolkit.render_data(SCORE, Some(options)).unwrap();
             assert!(svg.contains("<svg"));
             assert_eq!(toolkit.try_get_scale().unwrap(), scale);
@@ -5713,7 +5735,7 @@ mod direct_tests {
 
     #[test]
     fn test_redo_layout_forwards_only_native_layout_options() {
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         toolkit.load_data(SCORE).unwrap();
         let before = toolkit.try_get_options().unwrap();
         for options in [
@@ -5734,7 +5756,7 @@ mod direct_tests {
     #[test]
     fn test_redo_layout_reset_cache_changes_horizontal_geometry() {
         fn render(reset_cache: bool) -> String {
-            let mut toolkit = Toolkit::new().unwrap();
+            let mut toolkit = crate::test_support::toolkit().unwrap();
             toolkit.try_reset_xml_id_seed(123).unwrap();
             toolkit
                 .load_data(include_str!("../tests/fixtures/mei/pagination.mei"))
@@ -5775,7 +5797,7 @@ mod direct_tests {
 
     #[test]
     fn test_checked_json_native_object_and_format_options() {
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         for options in [
             r#"{"inputFrom":"mei","outputTo":"svg"}"#,
             r#"{"outputTo":"midi"}"#,
@@ -5800,7 +5822,7 @@ mod direct_tests {
     }
     #[test]
     fn test_edit_response_status_and_selection() {
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = crate::test_support::toolkit().unwrap();
         toolkit.load_data(SCORE).unwrap();
         let action =
             r#"{"action":"set","param":{"elementId":"p02-d","attribute":"pname","value":"e"}}"#;

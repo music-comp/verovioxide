@@ -198,10 +198,7 @@ mod tests {
     #[cfg(feature = "bundled-data")]
     #[test]
     fn test_error_from_data_error() {
-        let data_err = verovioxide_data::DataError::TempDirCreation(std::io::Error::new(
-            std::io::ErrorKind::Other,
-            "test",
-        ));
+        let data_err = verovioxide_data::DataError::TempDirCreation(std::io::Error::other("test"));
         let err: Error = data_err.into();
         assert!(err.to_string().contains("resource error"));
     }

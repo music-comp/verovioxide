@@ -196,7 +196,28 @@ fn compiler_config(tool: &cc::Tool) -> serde_json::Value {
     json!({"path": tool.path(), "arguments": tool.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>()})
 }
 
+// Verovio 6.5 uses floating-point to_chars, available in our verified
+// macOS profile from 13.3. Select it explicitly for native compilation.
+fn macos_deployment_target(os: &str) -> Result<Option<String>, String> {
+    if os != "macos" {
+        return Ok(None);
+    }
+    let target = env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "13.3".into());
+    let parts = target
+        .split('.')
+        .map(str::parse::<u32>)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| format!("invalid MACOSX_DEPLOYMENT_TARGET={target}; use 13.3 or newer"))?;
+    if !(2..=3).contains(&parts.len()) || (parts[0], parts[1]) < (13, 3) {
+        return Err(format!(
+            "MACOSX_DEPLOYMENT_TARGET={target} is unsupported; export MACOSX_DEPLOYMENT_TARGET=13.3 or newer"
+        ));
+    }
+    Ok(Some(target))
+}
+
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
+    let deployment = macos_deployment_target(os)?;
     let (verovio_dir, track_inputs) = source_dir(out)?;
     let version_file = verovio_dir.join("include/vrv/vrvdef.h");
     let version = fs::read_to_string(&version_file).map_err(|e| e.to_string())?;
@@ -222,6 +243,9 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     println!("cargo:rerun-if-changed={}", shim.display());
     let configure = |cpp: bool, mut build: cc::Build| {
         build.cpp(cpp).include(&generated);
+        if let Some(target) = &deployment {
+            build.flag(format!("-mmacosx-version-min={target}"));
+        }
         if cpp {
             build.std("c++20");
         }
@@ -359,6 +383,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
             compiler_config(&woff_compiler), compiler_config(&brotli_compiler)],
         "compiler": compiler.path(),
         "arguments": compiler.args().iter().map(|s| s.to_string_lossy()).collect::<Vec<_>>(),
+        "macos_deployment_target": deployment,
         "profile": env::var("PROFILE").ok(), "opt_level": env::var("OPT_LEVEL").ok(),
         "debug": env::var("DEBUG").ok(), "target_features": env::var("CARGO_CFG_TARGET_FEATURE").ok(),
         "build_script_sha256": file_hash(&manifest.join("build.rs"), u64::MAX)?,
@@ -385,11 +410,13 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=build_support.rs");
     println!("cargo:rerun-if-env-changed=VEROVIO_SOURCE_DIR");
+    println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
     let target = env::var("TARGET").expect("TARGET");
     let os = env::var("CARGO_CFG_TARGET_OS").expect("target OS");
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
-    let bundled_enabled = env::var_os("CARGO_FEATURE_BUNDLED").is_some();
+    let bundled_enabled = env::var_os("CARGO_FEATURE_BUNDLED").is_some()
+        || env::var_os("CARGO_FEATURE_PREBUILT").is_none();
     if env::var_os("CARGO_FEATURE_PREBUILT").is_some()
         && env::var_os("CARGO_FEATURE_FORCE_REBUILD").is_none()
     {

@@ -29,6 +29,7 @@ serde_json = "1"
 resvg = { version = "0.45.1", optional = true }
 
 [dev-dependencies]
+verovioxide-data = { version = "0.3.0", path = "../verovioxide-data" }
 roxmltree = "0.20.0"
 tempfile = "3"
 serial_test = "3"
@@ -36,3 +37,15 @@ image = { version = "=0.25.9", default-features = false, features = ["png"] }
 
 [target.'cfg(unix)'.dev-dependencies]
 libc = "0.2"
+
+[[example]]
+name = "render_musicxml"
+required-features = ["bundled-data"]
+
+[[example]]
+name = "render_abc"
+required-features = ["bundled-data"]
+
+[[example]]
+name = "render_all_pages"
+required-features = ["bundled-data"]

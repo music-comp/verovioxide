@@ -8,7 +8,9 @@
 //! - Error handling for invalid input
 
 use serial_test::serial;
-use verovioxide::{Options, Toolkit};
+use verovioxide::{Options, Result, Toolkit};
+
+mod support;
 
 // =============================================================================
 // Test Fixtures
@@ -50,7 +52,7 @@ fn assert_valid_svg(svg: &str) {
 #[test]
 #[serial]
 fn test_toolkit_creation() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit with bundled resources");
+    let toolkit = support::toolkit().expect("Failed to create toolkit with bundled resources");
 
     // Version should be a non-empty string
     let version = toolkit.version();
@@ -81,7 +83,7 @@ fn test_toolkit_without_resources() {
 #[test]
 #[serial]
 fn test_render_musicxml() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load the MusicXML fixture
     toolkit
@@ -116,7 +118,7 @@ fn test_render_musicxml() {
 #[test]
 #[serial]
 fn test_render_mei() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load the MEI fixture
     toolkit
@@ -144,7 +146,7 @@ fn test_render_mei() {
 #[test]
 #[serial]
 fn test_render_abc() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load the ABC fixture
     toolkit
@@ -168,7 +170,7 @@ fn test_render_abc() {
 #[test]
 #[serial]
 fn test_render_abc_inline() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Minimal ABC tune inline
     let abc_inline = r#"X:1
@@ -199,7 +201,7 @@ CDEF | GABC |]
 #[test]
 #[serial]
 fn test_options() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Build options with various settings
     let options = Options::builder()
@@ -234,7 +236,7 @@ fn test_options() {
 #[test]
 #[serial]
 fn test_options_scale() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Get default scale
     let default_scale = toolkit.get_scale();
@@ -253,7 +255,7 @@ fn test_options_scale() {
 #[test]
 #[serial]
 fn test_options_json() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Get current options (Verovio returns JSON with trailing whitespace)
     let options_json = toolkit.get_options();
@@ -274,7 +276,7 @@ fn test_options_json() {
 #[test]
 #[serial]
 fn test_options_reset() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Get initial scale (should be 100)
     let initial_scale = toolkit.get_scale();
@@ -306,7 +308,7 @@ fn test_options_reset() {
 #[test]
 #[serial]
 fn test_get_mei_export() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load MusicXML
     toolkit
@@ -335,7 +337,7 @@ fn test_get_mei_export() {
 #[test]
 #[serial]
 fn test_get_mei_export_with_options() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load MEI
     toolkit
@@ -358,7 +360,7 @@ fn test_get_mei_export_with_options() {
 #[test]
 #[serial]
 fn test_invalid_input() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Empty string should fail
     let result = toolkit.load_data("");
@@ -377,7 +379,7 @@ fn test_invalid_input() {
 #[test]
 #[serial]
 fn test_render_no_data() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // No data loaded, page count should be 0
     assert_eq!(toolkit.page_count(), 0);
@@ -391,7 +393,7 @@ fn test_render_no_data() {
 #[test]
 #[serial]
 fn test_render_invalid_page() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     toolkit
         .load_data(SIMPLE_MEI)
@@ -410,7 +412,7 @@ fn test_render_invalid_page() {
 #[test]
 #[serial]
 fn test_load_nonexistent_file() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     let result = toolkit.load_file(std::path::Path::new("/nonexistent/path/to/score.mei"));
     assert!(result.is_err(), "Loading non-existent file should fail");
@@ -432,7 +434,7 @@ fn test_load_nonexistent_file() {
 #[test]
 #[serial]
 fn test_render_all_pages() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     toolkit
         .load_data(SIMPLE_MEI)
@@ -462,7 +464,7 @@ fn test_render_all_pages() {
 #[test]
 #[serial]
 fn test_render_with_declaration() {
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     toolkit
         .load_data(SIMPLE_MEI)
@@ -488,7 +490,7 @@ fn test_render_with_declaration() {
 #[test]
 #[serial]
 fn test_toolkit_id() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let toolkit = support::toolkit().expect("Failed to create toolkit");
 
     let id = toolkit.get_id();
     assert!(!id.is_empty(), "Toolkit should have an ID");
@@ -498,7 +500,7 @@ fn test_toolkit_id() {
 #[test]
 #[serial]
 fn test_toolkit_resource_path() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let toolkit = support::toolkit().expect("Failed to create toolkit");
 
     let path = toolkit.get_resource_path();
     assert!(!path.is_empty(), "Resource path should not be empty");
@@ -508,7 +510,7 @@ fn test_toolkit_resource_path() {
 #[test]
 #[serial]
 fn test_toolkit_debug() {
-    let toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let toolkit = support::toolkit().expect("Failed to create toolkit");
 
     let debug_str = format!("{:?}", toolkit);
     assert!(
@@ -532,7 +534,7 @@ fn test_logging() {
     // Enable logging to buffer
     Toolkit::enable_log_to_buffer(true);
 
-    let mut toolkit = Toolkit::new().expect("Failed to create toolkit");
+    let mut toolkit = support::toolkit().expect("Failed to create toolkit");
 
     // Load some data (may generate log messages)
     toolkit
@@ -563,7 +565,7 @@ fn fixture_path(relative: &str) -> std::path::PathBuf {
 #[test]
 #[serial]
 fn test_readme_load_string_data() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
 
     // This mirrors the README pattern of loading MEI data
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
@@ -575,7 +577,7 @@ fn test_readme_load_string_data() {
 #[test]
 #[serial]
 fn test_readme_load_path() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
 
     // This mirrors the README: voxide.load(Path::new("score.musicxml"))?;
     let path = fixture_path("musicxml/simple.musicxml");
@@ -588,7 +590,7 @@ fn test_readme_load_path() {
 #[test]
 #[serial]
 fn test_readme_load_pathbuf() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
 
     let path = fixture_path("mei/simple.mei");
     voxide.load(&path).expect("Failed to load file");
@@ -601,7 +603,7 @@ fn test_readme_load_pathbuf() {
 #[serial]
 fn test_readme_quick_start_pattern() {
     // This is the exact pattern from the README Quick Start section
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
 
     // Load notation (format auto-detected)
     let path = fixture_path("musicxml/simple.musicxml");
@@ -633,7 +635,7 @@ use verovioxide::{
 #[test]
 #[serial]
 fn test_render_svg_page() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let svg: String = voxide.render(Svg::page(1)).expect("Failed to render");
@@ -644,7 +646,7 @@ fn test_render_svg_page() {
 #[test]
 #[serial]
 fn test_render_svg_page_with_declaration() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let svg: String = voxide
@@ -658,7 +660,7 @@ fn test_render_svg_page_with_declaration() {
 #[test]
 #[serial]
 fn test_render_svg_all_pages() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let pages: Vec<String> = voxide.render(Svg::all_pages()).expect("Failed to render");
@@ -672,7 +674,7 @@ fn test_render_svg_all_pages() {
 #[test]
 #[serial]
 fn test_render_svg_pages_range() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     // Get page count first
@@ -692,7 +694,7 @@ fn test_render_svg_pages_range() {
 #[test]
 #[serial]
 fn test_render_midi() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let midi: String = voxide.render(Midi).expect("Failed to render MIDI");
@@ -704,7 +706,7 @@ fn test_render_midi() {
 #[test]
 #[serial]
 fn test_render_pae() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let pae: String = voxide.render(Pae).expect("Failed to render PAE");
@@ -715,7 +717,7 @@ fn test_render_pae() {
 #[test]
 #[serial]
 fn test_render_timemap() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let timemap: String = voxide.render(Timemap).expect("Failed to render timemap");
@@ -731,7 +733,7 @@ fn test_render_timemap() {
 #[test]
 #[serial]
 fn test_render_timemap_with_options() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let timemap: String = voxide
@@ -745,7 +747,7 @@ fn test_render_timemap_with_options() {
 #[test]
 #[serial]
 fn test_render_expansion_map() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let expansion: String = voxide
@@ -763,7 +765,7 @@ fn test_render_expansion_map() {
 #[test]
 #[serial]
 fn test_render_unified_mei() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide
         .load(SIMPLE_MUSICXML)
         .expect("Failed to load MusicXML");
@@ -777,7 +779,7 @@ fn test_render_unified_mei() {
 #[test]
 #[serial]
 fn test_render_mei_with_options() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide
         .load(SIMPLE_MUSICXML)
         .expect("Failed to load MusicXML");
@@ -792,7 +794,7 @@ fn test_render_mei_with_options() {
 #[test]
 #[serial]
 fn test_render_humdrum() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let humdrum: String = voxide.render(Humdrum).expect("Failed to render Humdrum");
@@ -804,7 +806,7 @@ fn test_render_humdrum() {
 #[test]
 #[serial]
 fn test_render_to_svg_file() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -822,7 +824,7 @@ fn test_render_to_svg_file() {
 #[test]
 #[serial]
 fn test_render_to_midi_file() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -841,7 +843,7 @@ fn test_render_to_midi_file() {
 #[test]
 #[serial]
 fn test_render_to_mei_file() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide
         .load(SIMPLE_MUSICXML)
         .expect("Failed to load MusicXML");
@@ -861,7 +863,7 @@ fn test_render_to_mei_file() {
 #[test]
 #[serial]
 fn test_render_to_as_svg_page() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -879,7 +881,7 @@ fn test_render_to_as_svg_page() {
 #[test]
 #[serial]
 fn test_render_to_as_svg_all_pages_creates_directory() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -906,7 +908,7 @@ fn test_render_to_as_svg_all_pages_creates_directory() {
 #[test]
 #[serial]
 fn test_render_to_as_timemap_json() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -925,7 +927,7 @@ fn test_render_to_as_timemap_json() {
 #[test]
 #[serial]
 fn test_render_to_json_fails_ambiguous() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -946,7 +948,7 @@ fn test_render_to_json_fails_ambiguous() {
 // =============================================================================
 
 fn query_fixture() -> Toolkit {
-    let mut toolkit = Toolkit::new().expect("create toolkit");
+    let mut toolkit = support::toolkit().expect("create toolkit");
     toolkit
         .load(include_str!("fixtures/mei/query-ids.mei"))
         .expect("load fixture");
@@ -980,7 +982,7 @@ fn test_query_page_and_attributes() {
 fn test_stock_default_timing_discrepancy_p02_d01() {
     // Track the observed stock 6.5 behavior until the native owner resolves
     // P02-D01. This is a discrepancy witness, not the desired timing contract.
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit
         .load_data(include_str!("fixtures/mei/query-ids.mei"))
         .unwrap();
@@ -994,7 +996,7 @@ fn test_stock_default_timing_discrepancy_p02_d01() {
 fn test_query_time_and_times() {
     // Stock 6.5 default expansion leaves the notation document's timing
     // arrays unset. Explicitly select unexpanded output before loading.
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     let svg = toolkit
         .render_data(
             include_str!("fixtures/mei/query-ids.mei"),
@@ -1131,7 +1133,7 @@ fn test_native_nondefault_options_are_effective() {
 #[test]
 #[serial]
 fn test_render_to_as_pae_file() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1149,7 +1151,7 @@ fn test_render_to_as_pae_file() {
 fn test_render_to_as_expansion_map_file() {
     use verovioxide::ExpansionMap;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1167,7 +1169,7 @@ fn test_render_to_as_expansion_map_file() {
 fn test_render_to_as_humdrum_file() {
     use verovioxide::Humdrum;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1183,7 +1185,7 @@ fn test_render_to_as_humdrum_file() {
 #[test]
 #[serial]
 fn test_render_to_as_mei_with_options() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1199,7 +1201,7 @@ fn test_render_to_as_mei_with_options() {
 #[test]
 #[serial]
 fn test_render_to_as_timemap_with_options() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1215,7 +1217,7 @@ fn test_render_to_as_timemap_with_options() {
 #[test]
 #[serial]
 fn test_render_svg_pages_with_declaration() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let pages: Vec<String> = voxide
@@ -1233,7 +1235,7 @@ fn test_render_svg_pages_with_declaration() {
 #[test]
 #[serial]
 fn test_render_svg_all_pages_with_declaration() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let pages: Vec<String> = voxide
@@ -1251,7 +1253,7 @@ fn test_render_svg_all_pages_with_declaration() {
 #[test]
 #[serial]
 fn test_render_to_unsupported_extension() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1271,7 +1273,7 @@ fn test_render_to_unsupported_extension() {
 #[test]
 #[serial]
 fn test_render_to_no_extension() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1291,7 +1293,7 @@ fn test_render_to_no_extension() {
 #[test]
 #[serial]
 fn test_render_to_as_svg_pages_creates_directory() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1336,7 +1338,7 @@ fn assert_valid_png(bytes: &[u8]) {
 fn test_render_png_page() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide.render(Png::page(1)).expect("Failed to render PNG");
@@ -1350,7 +1352,7 @@ fn test_render_png_page() {
 fn test_render_png_with_width() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1369,7 +1371,7 @@ fn test_render_png_with_width() {
 fn test_render_png_with_height() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1385,7 +1387,7 @@ fn test_render_png_with_height() {
 fn test_render_png_with_scale() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1401,7 +1403,7 @@ fn test_render_png_with_scale() {
 fn test_render_png_with_white_background() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1417,7 +1419,7 @@ fn test_render_png_with_white_background() {
 fn test_render_png_with_custom_background() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1433,7 +1435,7 @@ fn test_render_png_with_custom_background() {
 fn test_render_png_with_chained_options() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide
@@ -1449,7 +1451,7 @@ fn test_render_png_with_chained_options() {
 fn test_render_png_all_pages() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let pages: Vec<Vec<u8>> = voxide
@@ -1474,7 +1476,7 @@ fn test_render_png_all_pages() {
 fn test_render_png_pages_range() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let count = voxide.page_count();
@@ -1495,7 +1497,7 @@ fn test_render_png_pages_range() {
 #[test]
 #[serial]
 fn test_render_to_png_file() {
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1517,7 +1519,7 @@ fn test_render_to_png_file() {
 fn test_render_to_as_png_page() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1539,7 +1541,7 @@ fn test_render_to_as_png_page() {
 fn test_render_to_as_png_all_pages_creates_directory() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let temp_dir = tempfile::tempdir().expect("Failed to create temp dir");
@@ -1569,7 +1571,7 @@ fn test_render_to_as_png_all_pages_creates_directory() {
 fn test_png_viuer_compatibility() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_MEI).expect("Failed to load MEI");
 
     let png_bytes: Vec<u8> = voxide.render(Png::page(1)).expect("Failed to render PNG");
@@ -1588,7 +1590,7 @@ fn test_png_viuer_compatibility() {
 fn test_render_png_from_musicxml() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide
         .load(SIMPLE_MUSICXML)
         .expect("Failed to load MusicXML");
@@ -1604,7 +1606,7 @@ fn test_render_png_from_musicxml() {
 fn test_render_png_from_abc() {
     use verovioxide::Png;
 
-    let mut voxide = Toolkit::new().expect("Failed to create toolkit");
+    let mut voxide = support::toolkit().expect("Failed to create toolkit");
     voxide.load(SIMPLE_ABC).expect("Failed to load ABC");
 
     let png_bytes: Vec<u8> = voxide.render(Png::page(1)).expect("Failed to render PNG");
@@ -1618,7 +1620,7 @@ fn test_caller_zip_bytes_and_load_source() {
 
     let mxl = include_bytes!("fixtures/musicxml/simple.mxl");
     let missing = include_bytes!("fixtures/musicxml/missing-container.zip");
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit.load_zip_data_buffer(mxl).unwrap();
     let mei = toolkit.get_mei().unwrap();
     assert!(mei.contains("Simple Scale"));
@@ -1635,7 +1637,7 @@ fn test_caller_zip_bytes_and_load_source() {
 }
 
 fn pagination_toolkit(limit: u32) -> Toolkit {
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     let options = Options::builder()
         .page_width(1100)
         .page_height(5000)
@@ -1731,7 +1733,7 @@ fn test_caller_page_ranges_validate_before_effects() {
         .render_to_as(&destination, Svg::pages(count, count))
         .unwrap();
     assert!(output_dir.join(format!("page-{count:03}.svg")).is_file());
-    let mut empty = Toolkit::new().unwrap();
+    let mut empty = support::toolkit().unwrap();
     assert!(empty.render(Svg::pages(1, 1)).is_err());
     assert!(empty.render(Svg::all_pages()).is_err());
     // Loading remains usable after an invalid request.
@@ -1741,7 +1743,7 @@ fn test_caller_page_ranges_validate_before_effects() {
 #[test]
 #[serial]
 fn test_caller_mei_mode_setters_change_real_xml() {
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit
         .load(include_str!("fixtures/mei/query-ids.mei"))
         .unwrap();
@@ -1813,7 +1815,7 @@ fn typed_file_outputs() -> [FileOutput; 10] {
 #[test]
 #[serial]
 fn test_caller_file_outputs_write_real_content_and_report_errors() {
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit.load(SIMPLE_MEI).unwrap();
     let dir = tempfile::tempdir().unwrap();
     for (index, write) in file_outputs().into_iter().enumerate() {
@@ -1858,7 +1860,7 @@ fn test_caller_file_outputs_write_real_content_and_report_errors() {
     std::fs::write(&path, b"original").unwrap();
     assert!(toolkit.save_file(&path, Some("{\0}")).is_err());
     assert_eq!(std::fs::read(path).unwrap(), b"original");
-    let empty = Toolkit::new().unwrap();
+    let empty = support::toolkit().unwrap();
     assert!(
         empty
             .render_to_svg_file(&dir.path().join("empty.svg"), 1)
@@ -1882,7 +1884,7 @@ fn test_caller_file_outputs_write_real_content_and_report_errors() {
 fn test_caller_file_short_write() {
     const CHILD_DIR: &str = "VEROVOXCITY_SHORT_WRITE_CHILD_DIR";
     if let Some(dir) = std::env::var_os(CHILD_DIR) {
-        let mut toolkit = Toolkit::new().unwrap();
+        let mut toolkit = support::toolkit().unwrap();
         toolkit.load(SIMPLE_MEI).unwrap();
         // SAFETY: The limit and signal disposition are changed only in this
         // isolated child, after resource initialization. No borrowed pointers escape.
@@ -1950,7 +1952,7 @@ fn test_caller_file_short_write() {
 #[test]
 #[serial]
 fn test_caller_feature_options_escape_and_execute() {
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit.load(SIMPLE_MEI).unwrap();
     let result: String = toolkit
         .get(
@@ -2013,7 +2015,7 @@ fn test_generic_mei_native_path_bytes() {
         .path()
         .join(OsString::from_vec(b"score-\xff.mei".to_vec()));
     let control = std::fs::write(&path, b"control").map_err(|e| e.kind());
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit.load(SIMPLE_MEI).unwrap();
     let routes: [(FileOutput, bool); 3] = [
         (|t, p| t.render_to_as(p, Mei), true),
@@ -2054,7 +2056,7 @@ fn test_generic_mei_native_path_bytes() {
         Err(verovioxide::Error::NullByteInString(_))
     ));
 
-    let empty = Toolkit::new().unwrap();
+    let empty = support::toolkit().unwrap();
     let sentinel = dir.path().join("sentinel.mei");
     std::fs::write(&sentinel, b"original").unwrap();
     for (write, _) in routes {
@@ -2074,7 +2076,7 @@ fn test_generic_image_native_path_bytes() {
         .path()
         .join(OsString::from_vec(b"image-\xff.svg".to_vec()));
     let control = std::fs::write(&path, b"control").map_err(|e| e.kind());
-    let mut toolkit = Toolkit::new().unwrap();
+    let mut toolkit = support::toolkit().unwrap();
     toolkit.load(SIMPLE_MEI).unwrap();
     let result = toolkit.render_to_as(&path, Svg::page(1));
     match control {
@@ -2108,7 +2110,7 @@ fn test_generic_image_native_path_bytes() {
             }
         }
     }
-    let empty = Toolkit::new().unwrap();
+    let empty = support::toolkit().unwrap();
     let path = dir.path().join("sentinel.mei");
     std::fs::write(&path, b"original").unwrap();
     assert!(matches!(

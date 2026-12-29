@@ -22,8 +22,8 @@ builders were removed. Request an XML declaration through
 forwards native option forms, including native coercions and ignored
 unknown keys, with checks for integer representability. The safe routes
 that call native SetOptions provisionally disallow enabling `setLocale`
-because it changes process-global locale. This is Sofie's engineering
-containment pending Duncan's native policy review. C02 remains open.
+because it changes process-global locale. This restriction is provisional
+pending native policy review.
 `redo_layout` reads its native `resetCache` payload and ignores
 unrelated keys without applying them as options.
 
@@ -33,3 +33,7 @@ is available yet. Enable bundled compilation until matching assets exist.
 
 First-party licensing is MIT OR Apache-2.0. Third-party components
 retain their respective licences and notices.
+
+Stock 6.5 default timing can disagree between scalar and detailed Times
+responses. Setting `{"expandNever":true}` before loading gives consistent
+results for the verified fixture. The native default remains unchanged.

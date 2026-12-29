@@ -6,7 +6,7 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run --example render_musicxml -- input.musicxml [output.svg]
+//! cargo run -p verovioxide --example render_musicxml -- input.musicxml [output.svg]
 //! ```
 //!
 //! # Arguments
@@ -17,7 +17,7 @@
 //! # Example
 //!
 //! ```bash
-//! cargo run --example render_musicxml -- examples/data/score.musicxml rendered.svg
+//! cargo run -p verovioxide --example render_musicxml -- test-fixtures/musicxml/simple.musicxml rendered.svg
 //! ```
 
 use std::env;

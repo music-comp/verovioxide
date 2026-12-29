@@ -7,7 +7,7 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run --example render_abc
+//! cargo run -p verovioxide --example render_abc
 //! ```
 //!
 //! # Output

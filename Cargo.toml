@@ -12,7 +12,7 @@ version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/oxur/verovioxide"
+repository = "https://github.com/music-comp/verovioxide"
 keywords = ["mei", "music", "notation", "verovio", "musicxml"]
 categories = ["multimedia::encoding", "parsing"]
 

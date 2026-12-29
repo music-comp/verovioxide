@@ -1,579 +1,186 @@
 # Verovioxide
 
-[![][build-badge]][build]
-[![][crate-badge]][crate]
-[![][tag-badge]][tag]
-[![][docs-badge]][docs]
+[![CI](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml/badge.svg)](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml)
+[![Crate](https://img.shields.io/crates/v/verovioxide.svg)](https://crates.io/crates/verovioxide)
+[API documentation](https://docs.rs/verovioxide/)
 
-[![][logo]][logo-large]
+Rust bindings to the [Verovio](https://www.verovio.org/) music notation
+engraving library. The workspace targets stock Verovio 6.5.0 and Rust 1.85
+or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
+package versions remain 0.3.0 until release preparation. The APIs below describe
+this source tree; the published 0.3 release has a different API.
 
-*Safe Rust bindings to the [Verovio](https://www.verovio.org/) music notation engraving library*
+## Getting started
 
-## Features
-
-- **Multi-format input**: Load MusicXML, MEI, ABC, Humdrum, and Plaine & Easie notation
-- **Multi-format output**: Render to SVG, export to MEI/Humdrum/PAE, generate MIDI
-- **Bundled fonts**: Leipzig and Bravura (SMuFL-compliant)
-- **Type-safe API**: Builder pattern for options with serde serialization
-- **Zero runtime dependencies**: Verovio statically linked
-- **Complete API coverage**: 100% of the Verovio C++ API wrapped in safe Rust
-- **Tested Rust API**: Workspace coverage is reported by `make coverage`, excluding sys and native code
-- **PNG support**: Verovioxide extends beyond the Verovio C++ API with PNG output (in-memory and to-file)
-
-## Installation
-
-```bash
-cargo add verovioxide
+```toml
+[dependencies]
+verovioxide = "0.3"
 ```
 
-The first build compiles the Verovio C++ library from source, which takes several minutes. Subsequent builds use cached artifacts and are fast.
+The first build compiles the native C++ library. Install a C/C++ compiler and
+allow access to the pinned source archive, or provide a matching local
+Verovio checkout with `VEROVIO_SOURCE_DIR`. On macOS use the verified build
+profile for the whole application, including the final link.
 
-### Prebuilt binaries
+```bash
+export MACOSX_DEPLOYMENT_TARGET=13.3
+```
 
-No verified Verovio 6.5.0 prebuilt is available yet. The default bundled
-build compiles from source. See the sys crate for feature selection.
-
-## Quick Start
+The native build defaults to 13.3 on macOS and rejects lower explicit
+values. Earlier macOS runtimes have not been tested.
 
 ```rust
-use verovioxide::{Toolkit, Options, Result, Svg};
 use std::path::Path;
+use verovioxide::{Options, Result, Toolkit};
 
 fn main() -> Result<()> {
-    // Create a Verovio toolkit with bundled resources
-    let mut voxide = Toolkit::new()?;
-
-    // Load notation (format auto-detected)
-    voxide.load(Path::new("score.musicxml"))?;
-
-    // Configure rendering
-    let options = Options::builder()
-        .scale(100)
-        .adjust_page_height(true)
-        .build();
-    voxide.set_options(&options)?;
-    voxide.render_to("score.svg")?;
+    let mut toolkit = Toolkit::new()?;
+    toolkit.set_options(&Options::builder().scale(100).build())?;
+    toolkit.load_file(Path::new("score.musicxml"))?;
+    toolkit.render_to("score.svg")?;
     Ok(())
 }
 ```
 
-## Rendering
-
-Verovioxide provides a unified render API with builder pattern for type-safe, consistent output.
-
-### In-Memory Rendering
-
-Use `render()` with format builders:
+The toolkit loads MusicXML, MEI, ABC, Humdrum and Plaine & Easie. It can
+render SVG, MEI, Humdrum, PAE, MIDI and timing data. PNG conversion is
+available with the `png` feature.
 
 ```rust
-use verovioxide::{Svg, Midi, Mei, Timemap, Humdrum, Pae, ExpansionMap};
+use verovioxide::{Midi, Svg, Timemap};
 
-// SVG rendering
-let svg: String = voxide.render(Svg::page(1))?;           // Single page
-let svg: String = voxide.render(Svg::page(1).with_declaration())?;
-let pages: Vec<String> = voxide.render(Svg::all_pages())?; // All pages
-let pages: Vec<String> = voxide.render(Svg::pages(2, 5))?; // Page range
-
-// Other formats
-let midi: String = voxide.render(Midi)?;          // Base64-encoded MIDI
-let mei: String = voxide.render(Mei)?;            // MEI XML
-let humdrum: String = voxide.render(Humdrum)?;    // Humdrum/Kern
-let pae: String = voxide.render(Pae)?;            // Plaine & Easie
-let timemap: String = voxide.render(Timemap)?;    // JSON timing data
-let expansion: String = voxide.render(ExpansionMap)?;
+let svg: String = toolkit.render(Svg::page(1))?;
+let pages: Vec<String> = toolkit.render(Svg::all_pages())?;
+let midi: String = toolkit.render(Midi)?; // Base64
+let timing: String = toolkit.render(Timemap::with_options().include_measures(true))?;
+toolkit.render_to_as("score.svg", Svg::page(2))?;
+toolkit.render_to("score.mid")?;
 ```
 
-### File Rendering
-
-Use `render_to()` for simple cases (format inferred from extension):
-
 ```rust
-voxide.render_to("output.svg")?;    // SVG page 1
-voxide.render_to("output.mid")?;    // MIDI
-voxide.render_to("output.mei")?;    // MEI
+use verovioxide::{Attrs, Elements, Page, Time, Times};
+let page = toolkit.get(Page::of("note-001"))?;
+let attributes = toolkit.get(Attrs::of("note-001"))?;
+let milliseconds = toolkit.get(Time::of("note-001"))?;
+let times = toolkit.get(Times::of("note-001"))?;
+let sounding = toolkit.get(Elements::at(5000))?;
 ```
 
-Use `render_to_as()` for explicit control:
+The options builder exposes 34 supported typed controls, including
+pagination contributed by Paul. Additional native options can be passed to
+`set_options_json`.
 
 ```rust
-voxide.render_to_as("output.svg", Svg::page(3))?;        // Specific page
-voxide.render_to_as("output.svg", Svg::all_pages())?;    // Creates output/ directory
-voxide.render_to_as("output.json", Timemap)?;            // Disambiguate .json
+use verovioxide::Options;
+let options = Options::builder().system_max_per_page(3).scale(100).build();
+toolkit.set_options(&options)?;
+toolkit.set_options_json(r#"{"expandNever":true}"#)?;
+let musicxml = toolkit.export_to_musicxml()?;
+let midi_json = toolkit.render_to_midi_json()?;
 ```
 
-### Format-Specific Options
+Previously saved options can be read with `Options::from_json`. The legacy
+`minMeasureWidth` and `expansion` keys remain readable and serialize as
+`measureMinWidth` and `expand`. See the migration notes for removed controls. The safe API provisionally prevents
+enabling `setLocale` because it changes process-global locale.
 
-Timemap and MEI support typed options:
+## Resources and fonts
 
-```rust
-// Timemap with options
-let timemap = voxide.render(
-    Timemap::with_options()
-        .include_measures(true)
-        .include_rests(false)
-)?;
+Default features include `bundled-data` and `png`. Leipzig and Bravura
+are bundled with Tinos text resources. To supply a complete Verovio data
+directory yourself, disable default features and use the explicit path.
 
-// MEI with options
-let mei = voxide.render(
-    Mei::with_options()
-        .remove_ids(true)
-        .page_based(false)
-)?;
+```toml
+[dependencies]
+verovioxide = { version = "0.3", default-features = false, features = ["png"] }
 ```
 
-### Page Information
-
 ```rust
-let count = voxide.page_count();
-println!("Document has {} pages", count);
-```
-
-### Legacy Methods
-
-The original render methods remain available for backwards compatibility:
-
-```rust
-let svg = voxide.render_to_svg(1)?;
-let pages = voxide.render_all_pages()?;
-let mei = voxide.get_mei()?;
-let humdrum = voxide.get_humdrum()?;
-let midi = voxide.render_to_midi()?;
-let timemap = voxide.render_to_timemap()?;
-```
-
-## Querying Elements
-
-Verovioxide provides a unified query API with type-safe return values.
-
-### Element Queries
-
-Use `get()` with query types for type-safe element information:
-
-```rust
-use verovioxide::{Toolkit, Page, Attrs, Time, Times};
 use std::path::Path;
+use verovioxide::{Png, Toolkit};
 
-let mut voxide = Toolkit::new()?;
-voxide.load(Path::new("score.mei"))?;
-
-// Get page containing an element
-let page: u32 = voxide.get(Page::of("note-001"))?;
-
-// Get element attributes as JSON
-let attrs: String = voxide.get(Attrs::of("note-001"))?;
-
-// Get timing information
-let time: f64 = voxide.get(Time::of("note-001"))?;
-let times: String = voxide.get(Times::of("note-001"))?;
+let mut toolkit = Toolkit::with_resource_path(Path::new("/path/to/verovio/data"))?;
+toolkit.load_file(Path::new("score.mei"))?;
+let png: Vec<u8> = toolkit.render(Png::page(1).width(800).white_background())?;
+toolkit.render_to_as(Path::new("score.png"), Png::page(1))?;
 ```
 
-### Time-Based Queries
+Additional fonts can be registered at runtime with the safe
+`register_text_font` and `register_music_font` methods or their Base64
+and file variants. Music registration also requires matching SMuFL metadata.
+Select the returned family or alias with the font options.
 
 ```rust
-use verovioxide::{Toolkit, Elements};
-
-// Get elements sounding at 5000ms
-let elements: String = voxide.get(Elements::at(5000))?;
-```
-
-### Descriptive Features
-
-```rust
-use verovioxide::{Toolkit, Features};
-
-let features: String = voxide.get(Features)?;
-```
-
-### Legacy Methods
-
-The original query methods remain available for backwards compatibility:
-
-```rust
-let page = voxide.get_page_with_element("note-001")?;
-let attrs = voxide.get_element_attr("note-001")?;
-let time = voxide.get_time_for_element("note-001")?;
-let elements = voxide.get_elements_at_time(5000)?;
-```
-
-## Configuration
-
-### Options Builder
-
-The `Options` builder provides type-safe configuration:
-
-```rust
-use verovioxide::{Options, BreakMode, HeaderMode, FooterMode};
-
-let options = Options::builder()
-    // Page dimensions (MEI units, 10 units = 1mm)
-    .page_width(2100)      // A4 width
-    .page_height(2970)     // A4 height
-    .adjust_page_height(true)
-
-    // Margins
-    .page_margin(50)
-    .page_margin_top(100)
-
-    // Scale and spacing
-    .scale(100)            // Percentage
-    .spacing_staff(12)
-    .spacing_system(6)
-
-    // Font
-    .font("Leipzig")       // or "Bravura"
-    .lyric_size(4.5)
-
-    // Layout
-    .breaks(BreakMode::Auto)
-    .header(HeaderMode::None)
-    .footer(FooterMode::None)
-
-    // SVG output
-    .svg_view_box(true)
-    .svg_remove_xlink(true)
-    .svg_css("svg { background: white; }")
-
-    // Transposition
-    .transpose("M2")       // Up a major second
-
-    .build();
-
-voxide.set_options(&options)?;
-```
-
-### Available Options
-
-| Category | Options |
-|----------|---------|
-| **Page** | `page_width`, `page_height`, `adjust_page_height`, `page_margin`, `page_margin_top`, `page_margin_bottom`, `page_margin_left`, `page_margin_right` |
-| **Scale/Spacing** | `scale`, `spacing_staff`, `spacing_system`, `spacing_linear`, `spacing_non_linear`, `even_note_spacing`, `min_measure_width` |
-| **Font** | `font`, `lyric_size` |
-| **Layout** | `breaks`, `condense`, `condense_first_page`, `condense_tempo_pages`, `header`, `footer` |
-| **SVG** | `svg_bounding_boxes`, `svg_view_box`, `svg_remove_xlink`, `svg_css`, `svg_format_raw` |
-| **Input** | `input_from`, `mdiv_x_path_query`, `expansion` |
-| **Transposition** | `transpose`, `transpose_selected_only`, `transpose_to_sounding_pitch` |
-
-### 0.4 migration notes
-
-The safe toolkit uses direct C++ bindings and returns owned outputs.
-The four unsupported fields and builders `svg_xml_declaration`,
-`svg_font_face_include`, `midi_tempo` and `midi_velocity` were removed.
-Use `render_to_svg_with_declaration` for XML declarations. Configure MIDI
-tempo and dynamics in the score. Font embedding is controlled by the
-supported native SVG text options when appropriate.
-
-Use `set_options_json` for additional native options and
-`register_text_font` / `register_music_font` or their Base64/file variants
-for runtime fonts. The safe API rejects `setLocale` except when explicitly
-false. It changes process-global locale and can outlive a call. The native
-and raw interfaces retain their own contracts.
-
-Legacy infallible getters and controls keep their fallback values. Prefer
-`try_*` methods to receive errors directly. A native exception poisons the
-handle. Retrieve the first error with `take_native_error`, then discard the
-handle. Retrieving the error does not restore the handle. Global legacy
-control errors are available through `take_control_error` on the calling
-thread. Native assertions, noexcept failures and allocation exhaustion are
-outside the exception barrier's recovery guarantees.
-
-Stock 6.5 default timing can disagree between scalar time and the detailed
-Times response. Explicit `{"expandNever":true}` before loading is a
-workaround for the documented fixture. The default is unchanged and the
-native timing issue remains open for release review.
-
-### Option Modes
-
-```rust
-// Break modes
-BreakMode::Auto     // Automatic page/system breaks
-BreakMode::None     // No automatic breaks
-BreakMode::Encoded  // Use breaks from input file
-BreakMode::Line     // Break at each line
-BreakMode::Smart    // Smart break placement
-
-// Condense modes
-CondenseMode::None
-CondenseMode::Auto
-CondenseMode::Encoded
-
-// Header/Footer modes
-HeaderMode::None | HeaderMode::Auto | HeaderMode::Encoded
-FooterMode::None | FooterMode::Auto | FooterMode::Encoded | FooterMode::Always
-```
-
-### JSON Serialization
-
-Options can be serialized/deserialized:
-
-```rust
-let json = options.to_json()?;
-let options = Options::from_json(&json)?;
-```
-
-## Supported Input Formats
-
-| Format | Extensions | Description |
-|--------|------------|-------------|
-| MusicXML | `.musicxml`, `.xml`, `.mxl` | Standard music interchange format |
-| MEI | `.mei` | Music Encoding Initiative XML |
-| ABC | `.abc` | Text-based notation format |
-| Humdrum | `.krn`, `.hmd` | Kern and other Humdrum formats |
-| PAE | — | Plaine & Easie Code (RISM) |
-
-Format detection is automatic based on file content.
-
-## Supported Output Formats
-
-| Format | Unified API | Description |
-|--------|-------------|-------------|
-| SVG | `render(Svg::page(1))` | Scalable vector graphics for display |
-| MEI | `render(Mei)` | Music Encoding Initiative XML |
-| Humdrum | `render(Humdrum)` | Humdrum/Kern format |
-| PAE | `render(Pae)` | Plaine & Easie Code |
-| MIDI | `render(Midi)` | Base64-encoded MIDI for playback |
-| Timemap | `render(Timemap)` | JSON timing data for synchronization |
-| Expansion Map | `render(ExpansionMap)` | JSON expansion/repeat data |
-| PNG | `render(Png::page(1))` | Raster image for display/printing |
-
-## PNG Rendering
-
-PNG support is enabled by default via the `png` feature. It uses [resvg](https://github.com/linebender/resvg) for high-quality SVG-to-PNG conversion.
-
-### In-Memory PNG
-
-```rust
-use verovioxide::Png;
-
-// Basic rendering (returns Vec<u8>)
-let png_bytes: Vec<u8> = voxide.render(Png::page(1))?;
-
-// With options
-let png_bytes = voxide.render(
-    Png::page(1)
-        .width(800)           // Scale to 800px width
-        .height(600)          // Or scale to fit height
-        .scale(2.0)           // Or use zoom factor
-        .white_background()   // White instead of transparent
+use std::path::Path;
+use verovioxide::Options;
+let family = toolkit.register_music_font_file(
+    Path::new("Leland.otf"),
+    Path::new("Leland_metadata.json"),
+    "AppMusic",
 )?;
-
-// Custom background color
-let png_bytes = voxide.render(
-    Png::page(1).background(240, 240, 240, 255)  // Light gray
-)?;
-
-// Render all pages
-let all_pngs: Vec<Vec<u8>> = voxide.render(Png::all_pages())?;
-
-// Render page range
-let pngs: Vec<Vec<u8>> = voxide.render(Png::pages(2, 5))?;
+toolkit.set_options(&Options::builder().font(family).build())?;
 ```
 
-### File Rendering
+The font and metadata must describe the same family. Text fonts can be
+registered with `register_text_font_file`. The sys crate
+includes a [raw registration example](https://github.com/music-comp/verovioxide/blob/main/crates/verovioxide-sys/examples/register_fonts.rs).
 
-```rust
-// Format inferred from extension
-voxide.render_to("output.png")?;
+## Build and API boundaries
 
-// Explicit control
-voxide.render_to_as("output.png", Png::page(3))?;
-voxide.render_to_as("output.png", Png::all_pages())?;  // Creates output/ directory
-```
+- `verovioxide` provides the safe Toolkit and typed rendering and query APIs.
+- `verovioxide-sys` provides raw C bindings. Its default `bundled` feature
+  compiles the native library. A no-default build also selects source unless
+  `prebuilt` alone is requested. No verified 6.5.0 prebuilt is available.
+  The `bridge` feature adds the typed transport used by the safe crate.
+- `verovioxide-data` embeds the stock resource files.
 
-### Terminal Display with viuer
+Cargo reuses native outputs when inputs are unchanged. Use a new
+`CARGO_TARGET_DIR` for a fresh build. The native library is statically
+linked, with platform C++ runtime dependencies as required by the target.
 
-The PNG bytes are compatible with the `image` crate for terminal display:
+The binding inventory covers 69 documented Toolkit members and three
+environment functions, with 16 undocumented declarations classified
+separately. This scope does not establish complete native semantic safety.
+The native schema contains 227 options, including nine command-only keys.
+The typed builder covers a subset and checked JSON provides access to
+additional supported options. `Toolkit` is Send and not Sync. Safe calls
+serialize native access, including construction and destruction. Raw and
+foreign callers do not share that lock. Logging is process-global and
+Humdrum buffer isolation remains limited. Stock 6.5 default timing can
+disagree between scalar and detailed Times responses. For affected scores,
+set `{"expandNever":true}` before loading to obtain consistent timing in
+the verified fixture. A native exception poisons its
+handle. Retrieve the error with `take_native_error` and discard the
+handle. Native assertions and allocation exhaustion are outside the
+exception barrier's recovery guarantees.
 
-```rust
-use verovioxide::Png;
-use image::load_from_memory;
-use viuer::Config;
-
-let png_bytes = voxide.render(Png::page(1).width(800))?;
-let img = load_from_memory(&png_bytes)?;
-viuer::print(&img, &Config::default())?;
-```
-
-### Disabling PNG
-
-To disable PNG support (reduces compile time and binary size):
-
-```toml
-[dependencies]
-verovioxide = { version = "0.3", default-features = false, features = ["bundled-data"] }
-```
-
-## Feature Flags
-
-### verovioxide
-
-| Feature | Default | Description |
-|---------|---------|-------------|
-| `bundled-data` | Yes | Include bundled SMuFL fonts and resources |
-| `png` | Yes | PNG rendering support via resvg |
-
-### verovioxide-sys
-
-| Feature | Default | Description |
-|---------|---------|-------------|
-| `bundled` | Yes | Compile Verovio from source |
-| `prebuilt` | No | Select a verified prebuilt when available |
-| `force-rebuild` | No | Select bundled compilation; Cargo may reuse unchanged outputs |
-
-No verified 6.5.0 prebuilt is available yet. With `bundled` enabled the
-build falls back to source. A prebuilt-only build reports an error.
-
-### Fonts
-
-Leipzig and Bravura are bundled together. Other fonts can be supplied
-through the stock native registration functions in `verovioxide-sys`.
-See the [raw registration example](crates/verovioxide-sys/examples/register_fonts.rs)
-for bytes, Base64 and files with matching SMuFL metadata.
-
-### Custom Resource Path
-
-To use your own Verovio resources instead of bundled data:
-
-```toml
-[dependencies]
-verovioxide = { version = "0.3", default-features = false }
-```
-
-```rust
-let voxide = Toolkit::with_resource_path(Path::new("/path/to/verovio/data"))?;
-```
-
-## Building from Source
-
-Clone with submodules:
+## Examples and development
 
 ```bash
-git clone --recursive https://github.com/oxur/verovioxide.git
+git clone --recursive https://github.com/music-comp/verovioxide.git
 cd verovioxide
+export MACOSX_DEPLOYMENT_TARGET=13.3  # macOS
+cargo run --locked -p verovioxide --example render_musicxml -- \
+  test-fixtures/musicxml/simple.musicxml simple.svg
+cargo run --locked -p verovioxide --no-default-features --example explicit_resources -- \
+  verovio/data test-fixtures/mei/simple.mei explicit.svg
+mkdir -p output-dir
+cargo run --locked -p verovioxide --example render_all_pages -- \
+  test-fixtures/mei/pagination.mei output-dir/page
 ```
 
-Build and test:
+Run `make help` for the local checks. `make coverage` measures Rust
+lines with sys and native code excluded. Run
+`scripts/check-fixtures.sh` and `scripts/check-verovio-surface.py` to
+check the local inventories. See [upgrade guidance](https://github.com/music-comp/verovioxide/blob/main/docs/upgrading-verovio.md)
+for the source-pin review process.
 
-```bash
-cargo build
-cargo test
-```
-
-### Build Caching
-
-Cargo stores native build outputs in the sys crate's OUT_DIR and reuses them
-when inputs are unchanged. The output includes a build identity record with
-the target, source and archive hashes. Source and header changes trigger a
-rebuild. The workspace requires Rust 1.85 or newer.
-
-To select a bundled build even when prebuilt is enabled, use the feature below.
-Cargo still reuses unchanged outputs. A new CARGO_TARGET_DIR requests a fresh build.
-
-```bash
-cargo build --features force-rebuild
-```
-
-### Corporate/Restricted Networks
-
-If your network blocks GitHub downloads, you can provide a local Verovio source:
-
-```bash
-VEROVIO_SOURCE_DIR=/path/to/verovio cargo build
-```
-
-## Examples
-
-### Render MusicXML to SVG
-
-```bash
-cargo run --example render_musicxml -- \
-  test-fixtures/musicxml/simple.musicxml \
-  simple.svg
-```
-
-[![][simple-screenshot]][simple-screenshot]
-
-### Render ABC Notation
-
-```bash
-cargo run --example render_abc
-```
-
-[![][twinkle-screenshot]][twinkle-screenshot]
-
-### Render All Pages
-
-```bash
-mkdir output-dir
-cargo run --example render_all_pages -- \
-  "examples/Goldberg-Variationen-1-and-2.musicxml" \
-  output-dir/
-```
-
-```
-Creating Verovio toolkit with bundled resources...
-Verovio version: 6.5.0
-Setting page dimensions: width=2100, height=2970 (A4-like)
-Loading file: examples/Goldberg-Variationen-1-and-2.musicxml (format auto-detected)
-[Warning] MusicXML import: Dangling ending tag skipped
-Document loaded successfully. Total pages: 3
-Rendering 3 pages...
-  Page 1/3: output-dir/-001.svg (380226 bytes)
-  Page 2/3: output-dir/-002.svg (424047 bytes)
-  Page 3/3: output-dir/-003.svg (121350 bytes)
-Done! Rendered 3 pages.
-```
-
-## Crate Structure
-
-| Crate | Description |
-|-------|-------------|
-| **verovioxide** | High-level safe Rust API |
-| **verovioxide-sys** | Low-level FFI bindings to Verovio C API |
-| **verovioxide-data** | Bundled SMuFL fonts and resources |
-
-## Technical Notes
-
-### Thread Safety
-
-`Toolkit` implements `Send` but not `Sync`. The safe binding serializes its native calls, including construction and destruction. Raw or foreign callers do not participate in this lock. Native logging is process-global and Humdrum buffer isolation remains limited. See the 0.4 migration notes.
-
-### Verovio Version
-
-This release uses Verovio 6.5.0.
-
-### Logging
-
-```rust
-// Enable logging to stderr
-Toolkit::enable_log(true);
-
-// Or capture to buffer
-Toolkit::enable_log_to_buffer(true);
-// ... operations ...
-let log = voxide.get_log();
-```
+Paul Schuegraf ([@pschuegr](https://github.com/pschuegr)) contributed
+pagination support in [PR 1](https://github.com/music-comp/verovioxide/pull/1),
+including `system_max_per_page`.
 
 ## License
 
-First-party code is licensed under MIT OR Apache-2.0. See LICENSE-MIT, LICENSE-APACHE and NOTICE.
-
-**Dependencies:**
-
-- [Verovio](https://www.verovio.org/) is licensed under the LGPL-3.0
-- SMuFL fonts have their own licenses (see the respective font directories)
-
-[//]: ---Named-Links---
-
-[logo]: assets/images/logo/v1-x250.png
-[logo-large]: assets/images/logo/v1.png
-[build]: https://github.com/oxur/verovioxide/actions/workflows/ci.yml
-[build-badge]: https://github.com/oxur/verovioxide/actions/workflows/ci.yml/badge.svg
-[crate]: https://crates.io/crates/verovioxide
-[crate-badge]: https://img.shields.io/crates/v/verovioxide.svg
-[docs]: https://docs.rs/verovioxide/
-[docs-badge]: https://img.shields.io/badge/rust-documentation-blue.svg
-[tag-badge]: https://img.shields.io/github/tag/oxur/verovioxide.svg
-[tag]: https://github.com/oxur/verovioxide/tags
-
-[simple-screenshot]: assets/images/screenshots/simple-example.png
-[twinkle-screenshot]: assets/images/screenshots/twinkle-example.png
+First-party code is MIT OR Apache-2.0. See LICENSE-MIT, LICENSE-APACHE and
+NOTICE. Verovio and bundled third-party components retain their respective
+licenses and notices in the crates.

@@ -6,7 +6,7 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run --example render_all_pages -- input.mei [output-prefix]
+//! cargo run -p verovioxide --example render_all_pages -- input.mei [output-prefix]
 //! ```
 //!
 //! # Arguments
@@ -21,7 +21,7 @@
 //! # Example
 //!
 //! ```bash
-//! cargo run --example render_all_pages -- score.mei score
+//! cargo run -p verovioxide --example render_all_pages -- test-fixtures/mei/pagination.mei score
 //! # Produces: score-001.svg, score-002.svg, ...
 //! ```
 

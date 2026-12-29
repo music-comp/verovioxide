@@ -630,6 +630,10 @@ impl OptionsBuilder {
 mod tests {
     use super::*;
 
+    fn clone_value<T: Clone>(value: &T) -> T {
+        value.clone()
+    }
+
     #[test]
     fn test_options_builder_scale() {
         let options = Options::builder().scale(80).build();
@@ -1355,7 +1359,7 @@ mod tests {
     #[test]
     fn test_break_mode_clone() {
         let mode = BreakMode::Smart;
-        let cloned = mode.clone();
+        let cloned = clone_value(&mode);
         assert_eq!(mode, cloned);
     }
 
@@ -1376,7 +1380,7 @@ mod tests {
     #[test]
     fn test_condense_mode_clone() {
         let mode = CondenseMode::Auto;
-        let cloned = mode.clone();
+        let cloned = clone_value(&mode);
         assert_eq!(mode, cloned);
     }
 
@@ -1397,7 +1401,7 @@ mod tests {
     #[test]
     fn test_footer_mode_clone() {
         let mode = FooterMode::Always;
-        let cloned = mode.clone();
+        let cloned = clone_value(&mode);
         assert_eq!(mode, cloned);
     }
 
@@ -1418,7 +1422,7 @@ mod tests {
     #[test]
     fn test_header_mode_clone() {
         let mode = HeaderMode::Auto;
-        let cloned = mode.clone();
+        let cloned = clone_value(&mode);
         assert_eq!(mode, cloned);
     }
 

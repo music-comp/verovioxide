@@ -275,3 +275,7 @@ mod tests {
 }
 
 mod native;
+
+#[cfg(test)]
+#[path = "../tests/support/mod.rs"]
+mod test_support;

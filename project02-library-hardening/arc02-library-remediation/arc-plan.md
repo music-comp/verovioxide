@@ -26,7 +26,7 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
 | [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Closed; CDC accepted ca6faa1 after correction01 |
-| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Open for Sofie dispatch; no CXX or engine patches |
+| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | CC proposed at 8de13a6 / stock 7b6b58d; CDC review pending; no CXX or engine patches |
 | 05 · Direct CXX and safe Toolkit | Evaluated direct Toolkit bridge+narrow adapters, preserved receiver/raw compatibility and all ordinary new 6.5 safe capabilities incl font registration; supported option mapping/removals with migration and actual native effects. | Separate next design/implementation after S4; no new Send claim |
 | 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | Detail against actual residual work |
 | 07 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
@@ -108,3 +108,9 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   runtime registration proven through raw APIs; S5 direct CXX and safe APIs
   separate. Correct Tinos notice supplements unchanged 15 stock files. No
   private native patch or publication authority added.
+
+- 2026-12-29 · v1.9 · CC proposes S4 at `8de13a6` with stock
+  `7b6b58d`. The [validation](slice04-stock-650-producer/artifacts/validation.md)
+  records the 25-root delta, 498 tests and 96.90% included coverage.
+  Native timing discovery P02-D01 and native policy remain open. S5 and S8
+  retain their separate scopes. CDC acceptance is pending.

@@ -234,3 +234,9 @@ ready; the holds above apply to their named work, not every unrelated fix.
   safe ergonomic routes remain S5. Stock Tinos notice discrepancy is documented
   with a separate pinned correct notice, not edited resource bytes. Native
   policy/overlays and publication remain held.
+
+- 2026-12-29 · v1.11 · [S4 proposed](arc02-library-remediation/slice04-stock-650-producer/closing-report.md)
+  at `8de13a6` / stock `7b6b58d`. The local producer, raw API and resources
+  use 6.5.0. The native timing discrepancy P02-D01 remains open for policy
+  review. S5 safe CXX, S7 native policy and S8 release composition remain
+  separate. No publication authority was exercised.

@@ -1,6 +1,6 @@
 # Slice03 · caller-contract hardening
 
-Status: proposed done, awaiting CDC review. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: open; CDC correction01 required. Plan v1.0, 2026-12-28. Current assignment `cc-prompt-iteration01.md`.
 Sofie sequences this coherent independent caller increment under Duncan's
 existing full Project 02 authority, before bridge/engine migration. No new
 Operator sequencing decision or bridge/overlay approval is inferred.
@@ -59,3 +59,12 @@ ancestry. The [validation](artifacts/validation.md) records the eight
 proposed dispositions, real file and XML witnesses, exact gates and limits.
 The [closing report](closing-report.md) hands the candidate to CDC for
 independent verification. No bridge or native policy is selected here.
+
+## Correction01
+
+CDC reviewed ff76903/b7ba795 and reproduced core checks but found a generic
+MEI path-byte preservation regression. See [verification](cdc-verification.md)
+and preserved [iteration01](cc-prompt-iteration01.md). Sofie dispatches the
+narrow correction; original prompt/CC proposal remain intact.
+
+| 2026-12-28 | `cc-prompt-iteration01.md` | `cc-prompt.md` | S03-F01: restore generic MEI path bytes without empty-output success | Ready for Sofie dispatch |

@@ -25,7 +25,7 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
-| [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Proposed done, awaiting CDC review at ff76903 |
+| [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Open; S3 correction01 required at ff76903 |
 | 04 · 6.5 substrate migration | Complete current supported safe/raw behavior preserved while adopting chosen direct Toolkit bridge and stock engine/resources; focused delta and all 25-root revalidation. | Not assigned; bridge design resolution precedes execution |
 | 05 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
 | 06 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
@@ -98,3 +98,7 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   at `ff76903` / native 5.7.0. Its [validation](slice03-caller-contract-hardening/artifacts/validation.md)
   records 96.60% included lines and real pagination and short-write checks.
   CDC review remains pending. S4 migration and native policy remain unassigned.
+
+- 2026-12-28 · v1.7 · S3 attempt01 ff76903 reproduced its current tests
+  and96.60% report, but generic MEI path-byte preservation requires a narrow
+  correction before acceptance. S4 remains unopened.

@@ -23,3 +23,8 @@ Current correction01 review: R01/R02 are verified at full source
 ba2ade87829acc39942066742986dc1babd3ef9d, including fresh 501 tests and 95.17%.
 R03 blocks acceptance until [iteration02](cc-prompt-iteration02.md) normalizes
 only the numeric query assertions. No S02/local merge or downstream activation.
+
+Correction02 proposes R03 resolved at source
+`bdb2176b7dd11317de024bc142845fb9e37c0008`. Rows 04 and 06 remain
+proposed-done pending CDC review of the numeric representation fix.
+See [correction02](artifacts/validation-iteration02.md). No integration occurred.

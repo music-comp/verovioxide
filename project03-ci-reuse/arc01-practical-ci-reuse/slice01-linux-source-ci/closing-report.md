@@ -26,3 +26,12 @@ reports 95.17% included line coverage and 501 passing tests. The query tests
 exercise known IDs and rejection paths, and non-PR CI runs have unique groups.
 All eight rows are proposed for independent CDC review. The integration hold
 remains until acceptance. The earlier report above records attempt01.
+
+## Correction02 · proposed close
+
+Source `bdb2176b7dd11317de024bc142845fb9e37c0008` preserves the earlier
+candidate and compares numeric query results independently of JSON encoding.
+[Fresh validation](artifacts/validation-iteration02.md) reports 501 passing
+tests and 95.17% included line coverage. R03 is proposed resolved alongside
+R01/R02. CDC review remains the integration gate. Earlier close sections
+retain their original status at the time of each attempt.

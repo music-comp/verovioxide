@@ -1,6 +1,6 @@
 # Slice05 · direct Toolkit safe bindings
 
-Status: proposed for CDC review. Plan v1.0, 2026-12-28. Current assignment cc-prompt.md.
+Status: correction01 open; CDC did not accept a6969c4. Plan v1.0, 2026-12-28. Current assignment cc-prompt.md.
 Deliver the safe Rust facade through direct stock vrv::Toolkit CXX+narrow
 adapters, preserving supported APIs/Send/!Sync/receiver and resource lifetime,
 and adding ordinary 6.5 capabilities. Raw 73 C compatibility remains independent.
@@ -47,3 +47,9 @@ repair and actual OOM/destructor/global isolation are not implied.
 | 2026-12-28 | cc-prompt.md | none | Accepted stock substrate enables direct safe Toolkit migration/new ordinary capabilities | Ready for Sofie dispatch |
 
 CC proposes `a6969c4aef457c50250883c7aea216f7c7801c37` with stock `7b6b58d`. See the [validation](artifacts/validation.md) and [close](closing-report.md).
+
+- 2026-12-29 · CDC attempt01: current512 tests/96.14% report reproduced;
+  supported JSON/forwarding regressions require
+  [iteration01](cc-prompt-iteration01.md). Original proposal preserved.
+  Effective-route locale containment is Sofie's provisional engineering
+  direction pending Duncan's policy review, not new Operator policy approval.

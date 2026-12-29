@@ -122,3 +122,9 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
   getter panic or custom cache is assigned.
 
 - 2026-12-29 · v1.10 · [S5 proposed](slice05-direct-toolkit-safe-bindings/closing-report.md) at `a6969c4`, stock `7b6b58d`. Direct safe bindings and checked options pass 512 tests and 96.14% included coverage. Native policy and P02-D01 remain open. CDC acceptance is pending.
+
+- 2026-12-29 · S5 [CDC attempt01](slice05-direct-toolkit-safe-bindings/cdc-verification.md)
+  did not accept a6969c4. Independent512 tests/96.14% report pass; supported
+  typed JSON/legacy forwarding regressions require preserved correction01.
+  Stock7b6b58d and native/P02-D01 holds are unchanged. Sofie's provisional
+  effective-route locale containment awaits Operator policy review.

@@ -226,3 +226,11 @@ ready; the holds above apply to their named work, not every unrelated fix.
 - 2026-12-28 · v1.9 · CC proposed [S3 caller contracts](arc02-library-remediation/slice03-caller-contract-hardening/closing-report.md)
   at `ff76903` with native 5.7 unchanged. CDC independently reviews the
   eight rows. Bridge/6.5 migration and held native decisions remain open.
+
+- 2026-12-28 · v1.10 · S3 corrected path behavior independently accepted
+  at ca6faa1, 515 tests and 96.61% included coverage. S4 now migrates stock 6.5
+  producer/raw/resources and own dual licensing, keeping existing safe callers
+  on C until separate S5 direct CXX. Six raw font routes are demonstrated now;
+  safe ergonomic routes remain S5. Stock Tinos notice discrepancy is documented
+  with a separate pinned correct notice, not edited resource bytes. Native
+  policy/overlays and publication remain held.

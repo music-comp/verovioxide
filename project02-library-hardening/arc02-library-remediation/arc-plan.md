@@ -25,10 +25,10 @@ complete C++ wrapper surface. The existing C exports alone do not establish it.
 | --- | --- | --- |
 | [01 · Build and ABI foundations](slice01-build-and-abi-foundations/slice-plan.md) | B01/B02/B04/B05/B06/R09 and meaningful early R10; target/input/OUT_DIR truth, Rust 1.85 and >=95% included coverage. | Closed, CDC accepted b5d658f / native 5.7.0 |
 | [02 · Toolkit capability roadmap (planning only)](slice02-toolkit-capability-roadmap/slice-plan.md) | Source-grounded 6.5 public Toolkit inventory, staged use-case roadmap and bridge comparison/proof plan; classify nodoc/beyond-Toolkit surfaces and define freshness/completeness checks. Prioritise ordinary 0.4.0 coverage and preserve all 25 hardening roots. | Closed; CDC accepted planning with explicit qualifications |
-| [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Open; S3 correction01 required at ff76903 |
-| 04 · 6.5 substrate migration | Complete current supported safe/raw behavior preserved while adopting chosen direct Toolkit bridge and stock engine/resources; focused delta and all 25-root revalidation. | Not assigned; bridge design resolution precedes execution |
-| 05 · Options and queries | R05/R06/R12, 6.5-supported controls, authorised unsupported-field/builder removal with migration, real MEI and escaped JSON. Preserve Paul's supported system limit and verify visible pagination plus all measures. | Independent of native overlays |
-| 06 · 6.5 resource/font behavior and PNG | R11 superseded feature contract: real mandatory 15-file Leipzig/Bravura/Tinos bundle, retired obsolete flags, working documented runtime registration and exact render/byte/notices tests; R07 bounded PNG. Avoid obsolete asset redistribution. | Independent after compatible renderer/resource consumers |
+| [03 · Caller-contract hardening](slice03-caller-contract-hardening/slice-plan.md) | Integrated dc50036 / unchanged native 5.7: ZIP narrowing, page/range and safe-file validation, bounded PNG, MEI/JSON corrections and visible Paul pagination. Carries to stock 6.5 without bridge/native edits. | Closed; CDC accepted ca6faa1 after correction01 |
+| [04 · Stock 6.5 producer/raw/resources](slice04-stock-650-producer/slice-plan.md) | Pinned engine producer, all 72 raw exports+editInfo compatibility, exact 15 data files, retired obsolete flags, own dual licensing/exact notices and working raw font registration. Existing safe API continues through C. | Open for Sofie dispatch; no CXX or engine patches |
+| 05 · Direct CXX and safe Toolkit | Evaluated direct Toolkit bridge+narrow adapters, preserved receiver/raw compatibility and all ordinary new 6.5 safe capabilities incl font registration; supported option mapping/removals with migration and actual native effects. | Separate next design/implementation after S4; no new Send claim |
+| 06 · Behavior/feature follow-through | Remaining R05/R08/R10/R11 and feature/resource/query/PNG composition as identified by S4/S5; retain all caller tests and genuine user witnesses, no forced extra increment if already delivered. | Detail against actual residual work |
 | 07 · Native ownership and failure | C01/C02/C04/C05 and remaining raw C03, process/global state, locale, exceptions and two-handle isolation at 6.5. New MIDI JSON file output joins failing original seven; MusicXML file output already checks final stream state and must retain it. | Native design/overlays held for Duncan discussion |
 | 08 · Consumer and delivery composition | Remaining B03/B07/B08/B09/B10/R10, packages/features/MSRV/prebuilt/docs and exact third-party notices; current public API completeness claims must match the decided contract. Independent work proceeds as inputs allow; final matching native assets depend on actual native result. | No release-ready claim while material obligations remain |
 
@@ -102,3 +102,9 @@ and writes retrospectives; Sofie independently verifies this arc's composition.
 - 2026-12-28 · v1.7 · S3 attempt01 ff76903 reproduced its current tests
   and96.60% report, but generic MEI path-byte preservation requires a narrow
   correction before acceptance. S4 remains unopened.
+
+- 2026-12-28 · v1.8 · S3 accepted ca6faa1, 515 tests and 96.61% current
+  included coverage. Opened S4 stock producer/raw/resources/licences, with
+  runtime registration proven through raw APIs; S5 direct CXX and safe APIs
+  separate. Correct Tinos notice supplements unchanged 15 stock files. No
+  private native patch or publication authority added.

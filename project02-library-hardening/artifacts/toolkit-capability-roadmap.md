@@ -432,14 +432,14 @@ assignment and Sol independently checking each slice.
 | B04 | Retained. Download limits and integrity apply to remote material, not an unbounded locally compiled archive. S1 corrected the local 512 MiB confusion. | S4/S8. Test truncated, oversized and wrong-hash archives plus a valid pinned archive and offline local source; keep source and prebuilt limits separate. |
 | B05 | Retained. Generated commit headers belong in OUT_DIR. 6.5’s external sources and native headers must be inputs; tracking generated files causes reruns. | S4. Read-only checkout, clean second build, source edit rebuild and archive fallback repeated without dirty loops. |
 | B06 | Focused proof. S1 validated Rust 1.85 on 5.7. The new C++20 source and toolchain/standard-library requirements change the test. | S4/S8. Real 1.85 locked and fresh packaged consumers, supported target links, compatible dependency resolution and actual compiler checks. ARM Linux supplied static link is not runtime execution. |
-| B07 | Retained. Packaging must include actual test fixtures and first-party and third-party notices. Duncan chose MIT OR Apache-2.0 for own code. | S8. Unpack each published crate outside the workspace, inspect files/licences and run packaged tests against packaged inputs. Preserve native/font notices separately. |
-| B08 | Changed. Retire obsolete font feature flags in favour of mandatory stock assets and runtime registration. Other feature paths still require real consumers. | S6/S8. Build supported feature combinations and no-default consumers; verify bundled bytes and runtime selection, reject obsolete claims. |
+| B07 | Retained. Packaging must include actual test fixtures and first-party and third-party notices. Duncan chose MIT OR Apache-2.0 for own code. | S4 notices, S8 composition. Unpack each published crate outside the workspace, inspect files/licences and run packaged tests against packaged inputs. Preserve native/font notices separately. |
+| B08 | Changed. Retire obsolete font feature flags in favour of mandatory stock assets and runtime registration. Other feature paths still require real consumers. | S4/S5/S8. Build supported feature combinations and no-default consumers; verify bundled bytes and runtime selection, reject obsolete claims. |
 | B09 | Retained. Native release assets must match the actual 6.5 bridge and target. Existing release automation cannot infer readiness from a successful local build. | S8. Identify Cargo artifact from structured output, verify manifest/hash and load a matching clean consumer. No publishing or remote action implied. |
 | B10 | Retained. README’s complete coverage and feature claims exceed current routes. Filename-like `load` input is notation text. | S8 with each API change. Run examples and doctests, verify documented option and feature effects, state measured coverage and exclusions. |
 | C01 | Retained. Native global log level/buffer and stream capture remain in `src/vrv.cpp` and Toolkit logging paths. The C bool cannot express all levels. | S7 native-policy owner, held for Duncan. Interleave handles and host logging, exercise concurrent calls and cleanup; a binding mutex alone does not protect other clients. |
 | C02 | Retained. `SetOptions` calls `SetLocale` when applicable; `SetLocale`/ `ResetLocale` use `std::locale::global` (toolkit.cpp:2535–2550). A stored previous locale does not isolate handles. | S7 held policy. Establish host locale, interleave option changes/drop and verify restoration and numeric output. No global isolation claim from a sequential happy path. |
 | C03 | Changed. Supplied one-byte-limit probe reports success for MEI, SVG, MIDI, PAE, timemap, expansion map, Humdrum and new MIDI JSON. MusicXML returns false correctly. | S3 safe, S7 raw. Check open, write, flush and close failures in subprocesses and preserve valid files; avoid reporting success for partial output. Native repair policy remains held. |
-| C04 | Retained. C wrappers do not contain C++ exceptions. CXX Result handles ordinary standard exceptions, with termination and allocation-failure risks remaining. | S4 bridge proof, S7 native policy. Inject standard/non-standard exceptions and allocation failures in isolated processes; verify cleanup and no unwind into Rust. |
+| C04 | Retained. C wrappers do not contain C++ exceptions. CXX Result handles ordinary standard exceptions, with termination and allocation-failure risks remaining. | S5 bridge proof, S7 native policy. Inject standard/non-standard exceptions and allocation failures in isolated processes; verify cleanup and no unwind into Rust. |
 | C05 | Retained. Static `m_humdrumBuffer` in toolkit.h and toolkit.cpp crosses instances, including construction/destruction. This is observable even without threads. | S7 held policy. Convert A and B, interleave reads/clear/drop, compare independent contents and run concurrent cases. Preserve owned public results while correcting defective cross-handle behavior. |
 | R01 | Retained. Native ZIP length is signed int; Rust slice length must not narrow unchecked. | S3. Valid/corrupt ZIP and pure length conversion tests at INT_MAX and INT_MAX+1 without allocating a huge buffer. |
 | R03 | Retained. Inclusive page ranges must be checked before arithmetic or output side effects. | S3. First/last/single page, reversed and out-of-range requests leave destinations untouched on validation failure. |
@@ -449,7 +449,7 @@ assignment and Sol independently checking each slice.
 | R08 | Retained. Empty strings and numeric sentinels are operation-specific, especially without a document. | S3. Preserve legacy raw sentinel behavior and add fallible/optional routes where meaningful. Verify no-document and unknown-ID against valid fixture results. |
 | R09 | Changed. S1 corrected target C char for 5.7. Direct CXX removes some pointer casts, while native build/target ABI still needs verification. | S4/S8. Compile and link on signed- and unsigned-char targets; supplied ARM Linux CXX link is not runtime proof. |
 | R10 | Retained. S1 raised meaningful 5.7 coverage, but 6.5 adds outputs, fonts and state boundaries. | S3–S8. Test public outcomes, failures and native probes alongside fixes. Run make format/lint/test/coverage and require at least 95% included lines, excluding sys by filename. Report native and platform limits. |
-| R11 | Changed. Obsolete font selection flags do not describe 6.5’s required 15-file data and runtime registration. | S6. Verify byte manifest, notices, missing required resources, actual SVG font selection/embedding and six registration forms; retire flags with migration. |
+| R11 | Changed. Obsolete font selection flags do not describe 6.5’s required 15-file data and runtime registration. | S4 bundle/raw routes, S5 safe routes. Verify byte manifest, notices, missing required resources, actual SVG font selection/embedding and six registration forms; retire flags with migration. |
 | R12 | Retained. Interpolating feature-option keys/values into JSON breaks escaping. Distinct from MEI option inversion. | S3. Use serializer for quotes, backslashes and control characters; independently parse keys/values and verify ordering/duplicates plus real query execution. |
 
 ## Proposed stages and user outcomes
@@ -461,9 +461,9 @@ this document.
 | Stage | User outcome and scope | Independent acceptance evidence |
 | --- | --- | --- |
 | S3 · Caller contracts | On integrated `dc50036` / native 5.7.0, fix checked ZIP lengths, page ranges, honest safe outputs, bounded PNG, MEI options and query JSON; test Paul's real system pagination. Preserve raw/native and public behavior boundaries. | Real fixtures and sentinels, open/write errors, decoded PNG and pure budget boundaries, parsed MEI/JSON, unchanged valid paths and required Make/1.85/coverage checks. Carry these regressions into 6.5. |
-| S4 · 6.5 substrate | Migrate stock 6.5 and selected direct Toolkit bridge, source/build/ABI identity and category adapter while preserving every supported existing public operation, receiver/ownership convention and raw compatibility route. | Pin source/bridge, account for every existing public route, test all preserved behavior and new bridge proof; check clean/repeated builds, 1.85, package/target links and real category/pagination. Bridge/native decisions stay explicit. |
-| S5 · Options and queries | Apply supported typed controls and checked JSON, expose edit response/status separately, correct MEI and query escaping. Preserve old compatibility routes where meaningful. | Check native effective options and independent SVG/MEI changes, valid/invalid edit and selection, special-character IDs, page-based vs score-based structures. Preserve 0/1/2 system pagination and all 16 measures. |
-| S6 · Resources and PNG | Ship the actual required bundle, retire obsolete flags, register user fonts and produce bounded PNG. | Byte manifest and notices, missing/invalid font errors, select aliases and compare geometry, decode PNG and check size/bounds. |
+| S4 · Stock 6.5 producer/raw/resources | Migrate exact stock engine/data and target-aware producer, all 72 C exports+editInfo alias, truthful font bundle/flags, raw registration and dual first-party/exact third-party notices. Keep existing safe C routes working. | Exact source/resource hashes, full raw ABI linkage/runtime probes, six registration forms, preserved S3/Paul witnesses, Make/MSRV/package/input-tracking controls. Separate S5 CXX; no engine patch. |
+| S5 · Direct CXX and safe Toolkit | Direct Toolkit transport with narrow adapters preserving receiver/raw/public behavior, new ordinary safe 6.5 APIs and ergonomic runtime fonts, supported option mappings/removals and migration. | Real owned results, category/response/status/outputs/fonts, error/cleanup/aliasing proof and preserved existing behavior; native global policy remains distinct. |
+| S6 · Behavior follow-through | Remaining typed-option/sentinel/feature/resource/PNG composition after actual S4/S5 results. | Reuse caller contracts and close only actual remaining roots with independent witnesses; no redundant stage is required. |
 | S7 · Native state | Resolve remaining raw IO, log, locale, exception and Humdrum ownership policy. Scope and implementation require Duncan’s native decision through Sofie. | Two handles, host state, concurrent and sequential tests, native subprocess failures and cleanup. Any approved native change needs exact provenance and matching binaries. |
 | S8 · Consumer composition | Validate release-shaped packages, features, target artifacts, docs and coverage. | Unpack outside workspace, test source/prebuilt and MSRV, run supported target checks, examples and Make gates. No publication without separate authority. |
 
@@ -479,16 +479,20 @@ carry the same witness into 6.5. No bridge/private patch/engine change belongs
 in this increment. The [owning issued slice](../arc02-library-remediation/slice03-caller-contract-hardening/slice-plan.md),
 rather than this roadmap, specifies exact paths and checks.
 
-S4 migration follows a resolved bridge design. Retain Paul's ancestry and the
-caller fixes; account for every existing safe/raw operation before replacing
-transport. Direct CXX `Pin<&mut Toolkit>` must coexist with current public
-`&self` receivers through a justified ownership/interior-mutability design.
-Handle the removed native `editInfo` symbol and retain its useful compatibility
-route alongside distinct response/status; do not silently lose raw sys clients.
-The smallest *additional* proof should cover resources/load/SVG/category and
-pagination, while the complete current public surface still compiles and works.
-Preserve supported feature/output behavior and reject old 5.7 prebuilt identity.
-No unapproved private overlay or general concurrency guarantee is inferred.
+S3 is now accepted at ca6faa1 (515 tests, 96.61% included lines). The
+[next assigned S4](../arc02-library-remediation/slice04-stock-650-producer/slice-plan.md)
+implements stock 6.5 producer/raw/resources/licences first while preserving
+existing safe callers on C. S5 then introduces direct CXX+narrow adapters and
+ordinary new safe capabilities, including ergonomic runtime font registration.
+Raw all-six registration proof is useful in S4 and does not claim the S5 safe
+route exists. No private native source change is approved by either stage.
+
+S5 must preserve current &self ownership conventions with scoped interior
+borrowing, handle old editInfo alongside response/status, avoid new unsound
+Send assertions, and account for every existing supported route. Native policy,
+actual cleanup/global isolation and raw failure obligations remain separately
+held. Runtime/alias and new engine behavior must be revalidated, not inferred
+from the old full-C-coverage claim or a limited bridge prototype.
 
 ### Medium and longer term
 

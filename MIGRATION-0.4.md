@@ -2,9 +2,30 @@
 
 Verovio 6.5.0 is the sole supported native source version. Update local
 source overrides and remove obsolete font feature flags. Leipzig and
-Bravura are bundled together. For additional fonts, use the native
-registration routes demonstrated in the sys register_fonts example.
-The safe registration interface is planned separately.
+Bravura are bundled together, with Tinos for text. For additional fonts,
+the safe `Toolkit` supports `register_text_font` and
+`register_music_font` from bytes, their `_base64` forms, and their
+`_file` forms. Music registration also takes SMuFL metadata. Each form
+accepts an alias and returns the registered family. Select the returned
+family or alias through the font options. See the sys `register_fonts`
+example for the independent raw interface.
+
+The typed `Options` reader accepts unknown fields and the legacy
+`minMeasureWidth` and `expansion` keys. Serialization emits the native
+`measureMinWidth` and `expand` keys. `mdivXPathQuery` retains its
+existing spelling. The unsupported `svgXmlDeclaration`,
+`svgFontFaceInclude`, `midiTempo` and `midiVelocity` fields and
+builders were removed. Request an XML declaration through
+`render_to_svg_with_declaration`.
+
+`set_options_json` checks known option types and ranges. `render_data`
+forwards native option forms, including native coercions and ignored
+unknown keys, with checks for integer representability. The safe routes
+that call native SetOptions provisionally disallow enabling `setLocale`
+because it changes process-global locale. This is Sofie's engineering
+containment pending Duncan's native policy review. C02 remains open.
+`redo_layout` reads its native `resetCache` payload and ignores
+unrelated keys without applying them as options.
 
 The raw editInfo name remains available as an alias of editResponse.
 The distinct editStatus reports status. No verified 6.5.0 prebuilt

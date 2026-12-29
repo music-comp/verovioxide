@@ -140,6 +140,13 @@ fn validate_options(json: &str) -> Result<()> {
     Ok(())
 }
 
+// C++ floating-to-integer conversion truncates before the range check.
+// Values outside the destination's representable range have undefined behavior.
+fn native_int_representable(value: f64) -> bool {
+    let truncated = value.trunc();
+    value.is_finite() && truncated >= f64::from(i32::MIN) && truncated <= f64::from(i32::MAX)
+}
+
 /// Native logging levels. Logging is process-global.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
@@ -1880,7 +1887,7 @@ impl Toolkit {
     /// - [`render_to_svg`](Self::render_to_svg) - Render to SVG
     pub fn render_data(&mut self, data: &str, options: Option<&str>) -> Result<String> {
         let c_data = CString::new(data)?;
-        self.validate_option_schema(options.unwrap_or("{}"))?;
+        self.validate_forwarded_options(options.unwrap_or("{}"))?;
         let c_options = CString::new(options.unwrap_or("{}"))?;
         let result_ptr = self.native_string(|mut native| unsafe {
             native
@@ -2750,7 +2757,6 @@ impl Toolkit {
     ///
     /// * `options` - Optional JSON string with layout options
     pub fn redo_layout(&mut self, options: Option<&str>) -> Result<()> {
-        validate_options(options.unwrap_or("{}"))?;
         let c_options = CString::new(options.unwrap_or("{}"))?;
         self.with_native(|mut native| unsafe {
             native.as_mut().redo_layout(c_options.as_bytes())
@@ -2874,6 +2880,40 @@ impl Toolkit {
     pub fn try_redo_page_pitch_pos_layout(&mut self) -> Result<()> {
         self.with_native(|mut native| unsafe { native.as_mut().redo_page_pitch_pos_layout() })
     }
+    // RenderData forwards to SetOptions. Preserve its coercions, ignored keys
+    // and diagnostics, while protecting the process locale and the native
+    // double-to-int conversions in OptionInt and the scale base option.
+    fn validate_forwarded_options(&self, json: &str) -> Result<()> {
+        validate_options(json)?;
+        let values: serde_json::Value =
+            serde_json::from_str(json).map_err(|e| Error::OptionsError(e.to_string()))?;
+        let values = values.as_object().expect("validated object");
+        if !values.values().any(serde_json::Value::is_number) {
+            return Ok(());
+        }
+        let schema: serde_json::Value = serde_json::from_str(&self.try_get_available_options()?)
+            .map_err(|e| Error::OptionsError(format!("invalid native option metadata: {e}")))?;
+        let groups = schema["groups"]
+            .as_object()
+            .ok_or_else(|| Error::OptionsError("missing native option groups".into()))?;
+        for (key, value) in values {
+            let Some(number) = value.as_f64() else {
+                continue;
+            };
+            let is_int = matches!(key.as_str(), "scale" | "xmlIdSeed")
+                || groups
+                    .values()
+                    .find_map(|group| group["options"].get(key))
+                    .is_some_and(|option| option["type"] == "int");
+            if is_int && !native_int_representable(number) {
+                return Err(Error::OptionsError(format!(
+                    "unrepresentable integer for {key}"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     // The stock SetOptions reports success even for unknown keys and rejected
     // values. Check its published metadata before applying a checked request.
     fn validate_option_schema(&self, json: &str) -> Result<()> {
@@ -5336,7 +5376,6 @@ mod direct_tests {
                 Err(Error::OptionsError(_))
             ));
             assert!(toolkit.render_data(SCORE, Some(json)).is_err());
-            assert!(toolkit.redo_layout(Some(json)).is_err());
             assert_eq!(before, toolkit.try_get_options().unwrap());
         }
         toolkit.set_options_json(r#"{"setLocale":false}"#).unwrap();
@@ -5502,7 +5541,6 @@ mod direct_tests {
                 toolkit.set_options_json(json),
                 Err(Error::OptionsError(_))
             ));
-            assert!(toolkit.render_data(SCORE, Some(json)).is_err());
             assert_eq!(before, toolkit.try_get_options().unwrap());
         }
         assert!(
@@ -5523,7 +5561,8 @@ mod direct_tests {
                 serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
             assert_eq!(actual["systemMaxPerPage"], n);
         }
-        assert!(Options::from_json(r#"{"midiTempo":120}"#).is_err());
+        let removed = Options::from_json(r#"{"midiTempo":120}"#).unwrap();
+        assert_eq!(removed.to_json().unwrap(), "{}");
     }
 
     #[test]
@@ -5601,6 +5640,140 @@ mod direct_tests {
     }
 
     #[test]
+    fn test_legacy_option_keys_reach_native() {
+        let options = Options::from_json(
+            r#"{"minMeasureWidth":25,"expansion":"p02-exp","mdivXPathQuery":"//mdiv","future":true}"#,
+        )
+        .unwrap();
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        toolkit.set_options(&options).unwrap();
+        let actual: serde_json::Value =
+            serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
+        assert_eq!(actual["measureMinWidth"], 25);
+        assert_eq!(actual["expand"], "p02-exp");
+        assert_eq!(actual["mdivXPathQuery"], "//mdiv");
+    }
+
+    #[test]
+    fn test_render_data_forwards_native_json_forms() {
+        for (options, scale) in [
+            (r#"{"scale":80.0}"#, 80),
+            (r#"{"scale":8e1}"#, 80),
+            (r#"{"scale":80,"unknownOption":true}"#, 80),
+            (
+                r#"{"scale":80,"adjustPageHeight":1,"systemMaxPerPage":2.9}"#,
+                80,
+            ),
+        ] {
+            let mut toolkit = Toolkit::new().unwrap();
+            let svg = toolkit.render_data(SCORE, Some(options)).unwrap();
+            assert!(svg.contains("<svg"));
+            assert_eq!(toolkit.try_get_scale().unwrap(), scale);
+            if options.contains("adjustPageHeight") {
+                let actual: serde_json::Value =
+                    serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
+                assert_eq!(actual["adjustPageHeight"], true);
+                assert_eq!(actual["systemMaxPerPage"], 2);
+            }
+        }
+    }
+
+    #[test]
+    fn test_forwarded_native_integer_boundary_before_mutation() {
+        for n in [f64::from(i32::MIN), f64::from(i32::MAX), -0.9, 80.9] {
+            assert!(native_int_representable(n));
+        }
+        for n in [
+            f64::from(i32::MIN) - 1.0,
+            f64::from(i32::MAX) + 1.0,
+            f64::INFINITY,
+            f64::NAN,
+        ] {
+            assert!(!native_int_representable(n));
+        }
+        let mut toolkit = Toolkit::without_resources().unwrap();
+        let before = toolkit.try_get_options().unwrap();
+        for options in [
+            r#"{"scale":2147483648}"#,
+            r#"{"scale":8e100}"#,
+            r#"{"xmlIdSeed":-2147483649}"#,
+            r#"{"systemMaxPerPage":2.147483648e9}"#,
+            r#"{"scale":80,"pageWidth":1e100}"#,
+            r#"{"setLocale":true,"scale":80}"#,
+            r#"{"font":"bad\u0000font"}"#,
+            r#"{"scale":1e999}"#,
+        ] {
+            assert!(
+                toolkit.render_data(SCORE, Some(options)).is_err(),
+                "{options}"
+            );
+            assert_eq!(toolkit.try_get_options().unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn test_redo_layout_forwards_only_native_layout_options() {
+        let mut toolkit = Toolkit::new().unwrap();
+        toolkit.load_data(SCORE).unwrap();
+        let before = toolkit.try_get_options().unwrap();
+        for options in [
+            "",
+            r#"{"resetCache":false}"#,
+            r#"{"resetCache":true,"setLocale":true,"pageWidth":1234}"#,
+            r#"{"resetCache":"ignored"}"#,
+            "invalid JSON",
+        ] {
+            toolkit.redo_layout(Some(options)).unwrap();
+            assert_eq!(toolkit.try_get_options().unwrap(), before);
+            assert!(toolkit.render_to_svg(1).unwrap().contains("<svg"));
+        }
+        assert!(toolkit.redo_layout(Some("bad\0payload")).is_err());
+    }
+
+    #[cfg(feature = "bundled-data")]
+    #[test]
+    fn test_redo_layout_reset_cache_changes_horizontal_geometry() {
+        fn render(reset_cache: bool) -> String {
+            let mut toolkit = Toolkit::new().unwrap();
+            toolkit.try_reset_xml_id_seed(123).unwrap();
+            toolkit
+                .load_data(include_str!("../tests/fixtures/mei/pagination.mei"))
+                .unwrap();
+            toolkit
+                .set_options_json(r#"{"spacingLinear":1.0,"spacingNonLinear":1.0}"#)
+                .unwrap();
+            let options = if reset_cache {
+                r#"{"resetCache":true}"#
+            } else {
+                r#"{"resetCache":false}"#
+            };
+            toolkit.redo_layout(Some(options)).unwrap();
+            toolkit.render_to_svg(1).unwrap()
+        }
+        fn geometry(svg: &str) -> Vec<&str> {
+            [
+                "x=\"",
+                "y=\"",
+                "transform=\"",
+                "viewBox=\"",
+                "width=\"",
+                "height=\"",
+                "d=\"",
+            ]
+            .iter()
+            .flat_map(|attribute| {
+                svg.split(attribute)
+                    .skip(1)
+                    .map(|part| part.split('"').next().unwrap())
+            })
+            .collect()
+        }
+        let retained = render(false);
+        let reset = render(true);
+        assert_ne!(geometry(&retained), geometry(&reset));
+    }
+
+    #[test]
     fn test_checked_json_native_object_and_format_options() {
         let mut toolkit = Toolkit::new().unwrap();
         for options in [
@@ -5622,10 +5795,6 @@ mod direct_tests {
             r#"{"scale":1e100}"#,
         ] {
             assert!(toolkit.set_options_json(options).is_err(), "{options}");
-            assert!(
-                toolkit.render_data(SCORE, Some(options)).is_err(),
-                "{options}"
-            );
         }
         assert!(toolkit.render_data("not a score", None).is_err());
     }

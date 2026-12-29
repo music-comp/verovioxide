@@ -124,7 +124,7 @@ impl TextFont {
 /// - [`OptionsBuilder`] - Builder for constructing options
 /// - [`Toolkit::set_options`](crate::Toolkit::set_options) - Apply options to a toolkit
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub struct Options {
     // =========================================================================
     // General Options
@@ -202,7 +202,7 @@ pub struct Options {
 
     /// The minimum measure width.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "measureMinWidth")]
+    #[serde(rename = "measureMinWidth", alias = "minMeasureWidth")]
     pub min_measure_width: Option<u32>,
 
     /// Header display mode.
@@ -256,7 +256,7 @@ pub struct Options {
 
     /// Expansion to use from the MEI document.
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "expand")]
+    #[serde(rename = "expand", alias = "expansion")]
     pub expansion: Option<String>,
 
     // =========================================================================
@@ -908,7 +908,26 @@ mod tests {
     #[test]
     fn test_options_from_json_unknown_fields() {
         let result = Options::from_json(r#"{"unknownField": "value", "scale": 100}"#);
-        assert!(result.is_err());
+        assert_eq!(result.unwrap().scale, Some(100));
+    }
+
+    #[test]
+    fn test_options_legacy_keys_read_and_emit_canonical_keys() {
+        let old = r#"{"minMeasureWidth":25,"expansion":"p02-exp","mdivXPathQuery":"//mdiv","future":true}"#;
+        let direct: Options = serde_json::from_str(old).unwrap();
+        let parsed = Options::from_json(old).unwrap();
+        for options in [direct, parsed] {
+            assert_eq!(options.min_measure_width, Some(25));
+            assert_eq!(options.expansion.as_deref(), Some("p02-exp"));
+            assert_eq!(options.mdiv_x_path_query.as_deref(), Some("//mdiv"));
+            let json: serde_json::Value =
+                serde_json::from_str(&options.to_json().unwrap()).unwrap();
+            assert_eq!(json["measureMinWidth"], 25);
+            assert_eq!(json["expand"], "p02-exp");
+            assert_eq!(json["mdivXPathQuery"], "//mdiv");
+            assert!(json.get("minMeasureWidth").is_none());
+            assert!(json.get("expansion").is_none());
+        }
     }
 
     #[test]

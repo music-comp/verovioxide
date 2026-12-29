@@ -15,3 +15,9 @@ Sofie owns higher-scale composition. S5 owns safe CXX and font APIs.
 Native policy and P02-D01 remain open, alongside C01/C02/C04/C05 and raw
 C03. S8 owns package/feature/target and prebuilt release readiness.
 No publication, tag, push or merge occurred. CDC acceptance is pending.
+
+## Independent acceptance
+
+CDC accepted8de13a6, all eight scoped rows: [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). Current498 tests and96.90% report;
+P02-D01/native policy remain explicitly open. Original CC proposal preserved.

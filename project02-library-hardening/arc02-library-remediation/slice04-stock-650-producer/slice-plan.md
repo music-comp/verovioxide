@@ -1,6 +1,6 @@
 # Slice04 · stock 6.5 producer, raw compatibility and resources
 
-Status: open. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
+Status: closed; CDC accepted8de13a6. Plan v1.0, 2026-12-28. Current assignment `cc-prompt.md`.
 S3 independently accepted at ca6faa1f3373fdfd2873d3cc209fd053151e0516,
 native 7135340, current 515 tests and 96.61% included coverage. This increment
 moves the working library to **stock 6.5.0 only** while preserving existing
@@ -48,3 +48,9 @@ needed to implement this stock producer/raw increment.
 CC returns proposed eight-row close and scoped commits, releases ownership via
 Sofie; CDC independently verifies and writes retrospective. Five corrections
 maximum. Other 25-root obligations and raw unsafe/native-state limits remain open.
+
+## Independent close
+
+All eight rows accepted in [CDC verification](cdc-verification.md), with
+[retrospective](cdc-retrospective.md). P02-D01 and native policy remain open;
+S5 safe CXX is separate, not implied native soundness.

@@ -140,10 +140,10 @@ MIDI JSON uses seconds for `time` and `duration`, with ticks and PPQ also
 provided. Expansion maps associate score identities with their expansions.
 Native formats can lose notation features during conversion.
 
-PAE and Humdrum export are implemented but remain blocked for verified use.
-The pinned engine can emit invalid PAE clef bytes, which the CLI rejects, and
-Humdrum can emit diagnostic bytes to stdout and markers into the payload.
-No working export recipe is claimed for either format.
+PAE export supports scores with an encoded initial clef. An unsupported or
+missing initial clef can cause export to fail. The pinned engine repairs the
+tested Humdrum stream and timing defects. Native format and representation
+limits still apply, and conversion may lose notation features.
 
 The shared input guard rejects recognizable XML/ABC importer mismatches.
 It is limited to those recognizable cases. Native assertions, invalid pointers,

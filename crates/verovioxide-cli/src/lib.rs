@@ -11,13 +11,14 @@ use verovioxide::Toolkit;
 mod convert;
 mod output;
 mod render;
+mod reviewer;
 mod score;
 use score::{create_toolkit, register_fonts};
 
 #[derive(Parser, Debug)]
 #[command(
     name = "vvoxide",
-    about = "Render music notation with Verovio",
+    about = "Work with music notation using Verovio",
     disable_version_flag = true,
     arg_required_else_help = true
 )]
@@ -35,6 +36,17 @@ enum Command {
     Render(RenderArgs),
     /// Convert a score using native notation, MIDI or JSON exports
     Convert(convert::ConvertArgs),
+    /// Load and render the first page to check a score
+    Check(reviewer::ScoreReportArgs),
+    /// Report engine and score information
+    Inspect(reviewer::ScoreReportArgs),
+    /// Query score elements and timing
+    Query {
+        #[command(subcommand)]
+        command: reviewer::QueryCommand,
+    },
+    /// Show native option help, defaults or schema
+    Options(reviewer::OptionsArgs),
     /// Register and check fonts for this invocation
     Fonts {
         #[command(subcommand)]
@@ -198,6 +210,10 @@ fn execute(cli: Cli) -> Result<(), Failure> {
     match cli.command {
         Some(Command::Render(args)) => render::render(args),
         Some(Command::Convert(args)) => convert::convert(args),
+        Some(Command::Check(args)) => reviewer::check(args),
+        Some(Command::Inspect(args)) => reviewer::inspect(args),
+        Some(Command::Query { command }) => reviewer::query(command),
+        Some(Command::Options(args)) => reviewer::options(args),
         Some(Command::Fonts {
             command: FontCommand::Check { resources, fonts },
         }) => {

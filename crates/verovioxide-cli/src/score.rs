@@ -175,6 +175,7 @@ fn check_explicit_input(format: Option<&str>, bytes: &[u8]) -> Result<(), String
 pub(super) struct Score {
     pub(super) toolkit: Toolkit,
     pub(super) inputs: Vec<PathBuf>,
+    pub(super) requested_from: Option<String>,
 }
 
 impl Score {
@@ -229,7 +230,11 @@ impl Score {
             .flatten()
             .cloned(),
         );
-        Ok(Self { toolkit, inputs })
+        Ok(Self {
+            toolkit,
+            inputs,
+            requested_from: from,
+        })
     }
 
     pub(super) fn protected_paths(&self) -> Vec<&Path> {

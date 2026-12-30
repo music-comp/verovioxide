@@ -50,8 +50,9 @@ executable with `--version` and compare its full native SHA with
 For a target you explicitly own, set `CARGO_TARGET_DIR` to that target and run
 `cargo clean -p verovioxide-cli --target-dir "$CARGO_TARGET_DIR"`, followed by
 `cargo test -p verovioxide-cli --locked --test conversion`. Check
-`"$CARGO_TARGET_DIR/debug/vvoxide" --version` after the build, and check
-`bin/vvoxide --version` after `make build` or an isolated installed path.
+`"$CARGO_TARGET_DIR/debug/vvoxide" --version` after a host-default build.
+For an explicit host target, use `$CARGO_TARGET_DIR/<target>/debug/vvoxide`.
+Check `bin/vvoxide --version` after `make build` or the absolute installed path.
 This recovery has been verified for one case. Keep shared or user-owned targets
 intact and use a new private target when ownership is unclear.
 

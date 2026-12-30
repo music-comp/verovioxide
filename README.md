@@ -1,21 +1,30 @@
 # Verovioxide
 
-[![CI](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml/badge.svg)](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml)
+[![CI](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/music-comp/verovioxide/actions/workflows/ci.yml)
 ![Verovio 6.5.0](https://img.shields.io/badge/Verovio-6.5.0-blue)
 [![Crate](https://img.shields.io/crates/v/verovioxide.svg)](https://crates.io/crates/verovioxide)
-[API documentation](https://docs.rs/verovioxide/)
+[![API documentation](https://docs.rs/verovioxide/badge.svg)](https://docs.rs/verovioxide/)
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
-engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8) and Rust 1.85
-or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
-the local candidate is 0.4.0. The APIs below describe this source tree.
-Registry examples apply after publication; the published 0.3 release differs.
+engraving library. Verovioxide 0.4.0 bundles the
+[Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8)
+and requires Rust 1.85 or newer, a C compiler and a C++20 compiler.
+See [C++ capabilities and Rust coverage](#c-capabilities-and-rust-coverage)
+or [migrate from 0.3](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md).
 
-## Command line from this workspace
+## Command line
 
-From the source checkout, build the local executable and put it on PATH.
-Each example block creates a private directory, lists its outputs and removes it
-on exit. Copy any outputs you want to keep before cleanup.
+Install `vvoxide` from crates.io and render the first page of a MusicXML score.
+On macOS, run `export MACOSX_DEPLOYMENT_TARGET=13.3` before installing.
+
+```sh
+cargo install --locked --version '=0.4.0' verovioxide-cli
+vvoxide --version
+vvoxide render score.musicxml -o page.svg
+```
+
+From a source checkout, the following example builds the CLI, renders a
+test score and removes the temporary output on exit.
 
 ```sh
 (
@@ -33,14 +42,12 @@ on exit. Copy any outputs you want to keep before cleanup.
 )
 ```
 
-The source-tree CLI renders SVG and PNG from files or stdin, with resource,
-option, font and multi-page controls. See [the CLI readme](crates/verovioxide-cli/README.md)
-for runnable recipes. The current workspace version is 0.4.0. These commands
-describe the checkout. Registry installation requires future publication.
+The [CLI guide](crates/verovioxide-cli/README.md) covers stdin, SVG and PNG
+output, page ranges, fonts and rendering options.
 
 ## Getting started
 
-After publication, the registry dependency is
+Add the library to your `Cargo.toml`.
 
 ```toml
 [dependencies]
@@ -71,6 +78,15 @@ fn main() -> Result<()> {
     toolkit.render_to("score.svg")?;
     Ok(())
 }
+```
+
+To browse the [Toolkit API](crates/verovioxide/src/toolkit.rs) locally
+from a source checkout, run the following command and open
+`target/doc/verovioxide/index.html`. Limiting parallelism reduces peak memory
+during the native build.
+
+```sh
+cargo doc --locked -j 2 -p verovioxide --no-deps
 ```
 
 The `musicxml-hum` input selection uses Verovio's alternate MusicXML importer.
@@ -118,6 +134,53 @@ Previously saved options can be read with `Options::from_json`. The legacy
 `minMeasureWidth` and `expansion` keys remain readable and serialize as
 `measureMinWidth` and `expand`. See the migration notes for removed controls. The safe API prevents
 enabling `setLocale` because it changes process-global locale.
+
+## C++ capabilities and Rust coverage
+
+Verovioxide 0.4.0 covers all 69 documented declarations in Verovio 6.5.0’s
+[`vrv::Toolkit`](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkit.h#L38-L753),
+including construction and destruction, plus the three
+[environment functions](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkitdef.h#L49-L56).
+The table pairs representative C++ entry points with their safe Rust equivalents.
+
+| Task | Verovio C++ | Verovioxide Rust |
+| --- | --- | --- |
+| Create a toolkit and locate resources | `Toolkit`, `~Toolkit`, `SetResourcePath`, `GetVersion` | `Toolkit::new`, automatic cleanup on drop, `set_resource_path`, `version` |
+| Load scores and compressed files | `LoadFile`, `LoadData`, `LoadZipDataBuffer`, `LoadZipDataBase64` | `load_file`, `load_data`, `load_zip_data_buffer`, `load_zip_data_base64` |
+| Register music and text fonts | `RegisterMusicFont`, `RegisterTextFont` and variants | `register_music_font`, `register_text_font` and their `_file` and `_base64` variants |
+| Configure engraving | `GetAvailableOptions`, `SetOptions`, `PrintOptionUsage` | `get_available_options`, typed `set_options`, checked `set_options_json`, `write_option_usage` |
+| Select and edit music | `Select`, `Edit`, `EditResponse`, `EditStatus` | `select`, `edit`, `edit_response`, `edit_status` use Verovio’s JSON interface |
+| Lay out and engrave pages | `RedoLayout`, `RedoPagePitchPosLayout`, `GetPageCount`, `RenderToSVG` | `redo_layout`, `redo_page_pitch_pos_layout`, `try_page_count`, `render_to_svg`, `render_all_pages` |
+| Export MEI and MusicXML | `GetMEI`, `SaveFile`, `ExportToMusicXML` | `get_mei`, `save_file`, `export_to_musicxml` |
+| Convert Humdrum and validate Plaine & Easie (PAE) | `ConvertMEIToHumdrum`, `ConvertHumdrumToMIDI`, `ValidatePAE`, `RenderToPAE` | `convert_mei_to_humdrum`, `convert_humdrum_to_midi`, `validate_pae`, `render_to_pae` |
+| Export MIDI and MIDI JSON | `RenderToMIDI`, `RenderToMIDIFile`, `RenderToMIDIJson` | `render_to_midi` (base64), `render_to_midi_bytes`, `render_to_midi_file`, `render_to_midi_json` |
+| Follow playback and repeats | `RenderToTimemap`, `RenderToExpansionMap`, `GetElementsAtTime`, `GetTimesForElement` | `render_to_timemap`, `render_to_expansion_map`, `get_elements_at_time`, `get_times_for_element` |
+| Inspect elements and musical features | `GetPageWithElement`, `GetElementAttr`, `GetDescriptiveFeatures` | `get_page_with_element`, `get_element_attr`, `get_descriptive_features` |
+| Set process-wide defaults and logging | `SetDefaultResourcePath`, `EnableLog`, `EnableLogToBuffer` | `Toolkit::set_default_resource_path`, `Toolkit::set_log_level`, `Toolkit::try_enable_log_to_buffer` |
+
+Rust adds PNG rasterisation via the `png` feature and MIDI parsing via
+[`midly`](#midi-files-and-interpretation). Native MIDI export works without `midly`.
+
+### What remains outside the safe API
+
+The C++ header also lists [16 public helpers outside the documented Toolkit API](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkit.h#L757-L861).
+Rust leaves these unwrapped.
+
+| C++ helpers | Rust alternative or limitation |
+| --- | --- |
+| `RenderToDeviceContext` | Use SVG output. Rust cannot supply a custom C++ drawing backend. |
+| `GetOptionsObj` | Read or set options by value. The native options object stays private. |
+| `SetCString`, `GetCString` | Rust returns owned strings instead of exposing native scratch storage. |
+| `GetHumdrum(std::ostream&)`, `SetHumdrumBuffer`, `GetHumdrumBuffer`, `ClearHumdrumBuffer` | Use `get_humdrum` or `save_humdrum_to_file`. There is no direct buffer access. |
+| `GetInputFrom`, `GetOutputTo` | Set formats with `set_input_from` and `set_output_to`. Keep the chosen values if you need to read them back. |
+| `SetLocale`, `ResetLocale` | Safe calls preserve the host process’s locale. |
+| `InitClock`, `ResetClock`, `GetRuntimeInSeconds`, `LogRuntime` | Native runtime instrumentation is disabled. Use `std::time::Instant` for elapsed time. |
+
+The wider C++ engine, including direct traversal of `vrv::Doc` and manipulation
+of `vrv::View`, is outside the bindings. Use element IDs, queries and MEI for
+score inspection. The bundled build disables DARMS input and also disables
+PAE support on MSVC. The unsafe `verovioxide-sys` crate exposes Verovio’s C
+interface, which is a subset of the C++ API.
 
 ## MIDI files and interpretation
 
@@ -210,9 +273,6 @@ Cargo reuses native outputs when inputs are unchanged. Use a new
 `CARGO_TARGET_DIR` for a fresh build. The native library is statically
 linked, with platform C++ runtime dependencies as required by the target.
 
-The binding inventory covers 69 documented Toolkit members and three
-environment functions, with 16 undocumented declarations classified
-separately. This scope does not establish complete native semantic safety.
 The native schema contains 227 options, including nine command-only keys.
 The typed builder covers a subset and checked JSON provides access to
 additional supported options. `Toolkit` is Send and not Sync. Safe calls

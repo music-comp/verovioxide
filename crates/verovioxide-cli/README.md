@@ -1,10 +1,11 @@
 # vvoxide
 
-Render notation through Verovioxide's safe Toolkit. Run each block independently
-from the source workspace root. Build the CLI once with `make build` first. The checkout is currently
-0.4.0. Registry installation requires publication. Each block lists
-its private outputs and removes them on exit. Copy outputs you want to keep
-before cleanup.
+Render notation through Verovioxide's safe Toolkit.
+See [Install](#install) for crates.io instructions. Run the examples
+from the workspace root. The first block builds the local CLI. Run
+`make build` first if you start with a later example.
+Each block lists its private outputs and removes them on exit. Copy any
+outputs you want to keep before cleanup.
 
 ```sh
 (
@@ -253,7 +254,7 @@ rerun leaves the old directory unchanged. Abrupt termination can leave an
 incomplete directory without a manifest. This is not a crash-durable or
 globally atomic transaction.
 
-## Install after publication
+## Install
 
 On macOS set the deployment profile for the entire build:
 
@@ -261,5 +262,3 @@ On macOS set the deployment profile for the entire build:
 export MACOSX_DEPLOYMENT_TARGET=13.3 # macOS
 cargo install --locked --version '=0.4.0' verovioxide-cli
 ```
-
-The 0.4.0 registry command becomes available after publication.

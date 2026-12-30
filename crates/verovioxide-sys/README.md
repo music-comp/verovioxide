@@ -3,7 +3,7 @@
 Raw C bindings to [Verovio](https://www.verovio.org/). Most applications
 should use the safe [verovioxide](https://crates.io/crates/verovioxide) crate.
 
-After publication, use
+Add the raw bindings to your `Cargo.toml`.
 
 ```toml
 [dependencies]

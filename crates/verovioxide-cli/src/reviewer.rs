@@ -256,7 +256,7 @@ mod tests {
 
     #[test]
     fn native_reports_require_json_objects() {
-        assert!(value("{}").unwrap().is_object());
+        assert!(matches!(value("{}"), Ok(report) if report.is_object()));
         assert!(value("not JSON").is_err());
         assert!(value("null").is_err());
         assert!(value("[]").is_err());

@@ -121,6 +121,17 @@ fn extension_is(path: &Path, extensions: &[&str]) -> bool {
         })
 }
 
+fn create_toolkit() -> Result<Toolkit, String> {
+    #[cfg(feature = "bundled-data")]
+    {
+        Toolkit::new().map_err(|e| format!("initialize engine: {e}"))
+    }
+    #[cfg(not(feature = "bundled-data"))]
+    {
+        Err("bundled-data is disabled; rendering requires a build with bundled-data".into())
+    }
+}
+
 fn render(input: &Path, destination: &Path, page: u32, force: bool) -> Result<(), String> {
     if !extension_is(input, &["mei", "musicxml", "xml"]) {
         return Err(format!("unsupported input format: {}", input.display()));
@@ -137,7 +148,7 @@ fn render(input: &Path, destination: &Path, page: u32, force: bool) -> Result<()
         return Err(format!("input is not a regular file: {}", input.display()));
     }
     let output = output::Output::prepare(input, destination, force)?;
-    let mut toolkit = Toolkit::new().map_err(|e| format!("initialize engine: {e}"))?;
+    let mut toolkit = create_toolkit()?;
     toolkit
         .load_file(input)
         .map_err(|e| format!("load {}: {e}", input.display()))?;

@@ -11,6 +11,24 @@ or newer. The 0.4 work is described in [migration notes](https://github.com/musi
 package versions remain 0.3.0 until release preparation. The APIs below describe
 this source tree; the published 0.3 release has a different API.
 
+## Command line from this workspace
+
+Build and install the local executable with `make build`. Then render a page
+from a MusicXML or MEI file.
+
+```sh
+make build
+./bin/vvoxide render test-fixtures/musicxml/simple.musicxml -o page.svg
+./bin/vvoxide --version
+./bin/vvoxide render --help
+```
+
+Use `--page N` to select a one-based page and `--force` to replace an
+existing SVG. Contributors can add the local binary to their path with
+`export PATH="$PWD/bin:$PATH"`. The current source-tree CLI supports file input
+and single-page SVG output. See [the CLI readme](crates/verovioxide-cli/README.md)
+for details.
+
 ## Getting started
 
 ```toml

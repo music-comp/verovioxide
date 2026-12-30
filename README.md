@@ -6,7 +6,7 @@
 [API documentation](https://docs.rs/verovioxide/)
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
-engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/106b8e52fcb272d4ab42b0e526ae3cd7b8e90507) and Rust 1.85
+engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8) and Rust 1.85
 or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
 package versions remain 0.3.0 until release preparation. The APIs below describe
 this source tree; the published 0.3 release has a different API.
@@ -70,9 +70,9 @@ fn main() -> Result<()> {
 }
 ```
 
-The `musicxml-hum` input selection has a known native failure in earlier
-tested fork configurations. Avoid that selection pending repair and release
-verification. The normal MusicXML input route remains available.
+The `musicxml-hum` input selection uses Verovio's alternate MusicXML importer.
+The pinned fork fixes the omitted-voice failure on the tested scale and
+staff/voice controls. The normal `musicxml` route remains available.
 
 The toolkit loads MusicXML, MEI, ABC, Humdrum and Plaine & Easie. It can
 render SVG, MEI, Humdrum, PAE, MIDI and timing data. PNG conversion is

@@ -1,6 +1,6 @@
 # Migration to 0.4
 
-The pinned music-comp Verovio 6.5.0 fork (106b8e52) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
+The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
 source overrides and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,
 the safe `Toolkit` supports `register_text_font` and
@@ -40,9 +40,9 @@ clef. MEI-to-Humdrum conversion preserves the tested note timing and score
 definition metronome marks. General intra-measure tempo placement remains
 limited by native behavior.
 
-The compatible `musicxml-hum` input route has a known native process-termination
-failure in the tested earlier fork configurations. Avoid selecting this route.
-Its repair and final release verification remain open.
+The pinned fork repairs the `musicxml-hum` omitted-voice failure observed in
+earlier fork configurations. Both MusicXML input routes remain available.
+The tested alternate import preserves the scale and explicit staff mapping.
 Safe calls preserve host stderr and locale. Raw calls retain native defaults
 and must discard a handle after a caught exception. Raw diagnostics are
 thread-local and can be read, taken or cleared through the sys crate.

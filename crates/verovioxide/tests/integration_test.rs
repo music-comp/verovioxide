@@ -2391,3 +2391,49 @@ fn test_native_pae_and_humdrum_round_trip() {
     assert!(toolkit.render_to_pae_file(path.path()).is_err());
     assert_eq!(std::fs::read(path.path()).unwrap(), b"sentinel");
 }
+
+#[test]
+#[serial]
+fn test_musicxml_hum_import_preserves_notes_and_staves() {
+    let mut toolkit = support::toolkit().unwrap();
+    let scale = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/musicxml/simple.musicxml");
+    let pitches = [
+        60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60,
+    ];
+    for format in ["musicxml", "musicxml-hum"] {
+        toolkit.set_input_from(format).unwrap();
+        toolkit.load_file(&scale).unwrap();
+        let svg = toolkit.render_to_svg(1).unwrap();
+        assert_eq!(svg.matches(r#"class="note""#).count(), pitches.len());
+        let midi: serde_json::Value =
+            serde_json::from_str(&toolkit.render_to_midi_json().unwrap()).unwrap();
+        let notes = midi["tracks"][0]["notes"].as_array().unwrap();
+        assert_eq!(notes.len(), pitches.len());
+        for (index, (note, pitch)) in notes.iter().zip(pitches).enumerate() {
+            assert_eq!(note["midi"].as_u64(), Some(pitch));
+            assert!((note["time"].as_f64().unwrap() - index as f64 * 0.5).abs() < 1e-6);
+        }
+    }
+    toolkit.set_input_from("musicxml-hum").unwrap();
+    toolkit
+        .load_data(include_str!("fixtures/musicxml/two-staves.musicxml"))
+        .unwrap();
+    let mei = toolkit.get_mei().unwrap();
+    let document = roxmltree::Document::parse(&mei).unwrap();
+    for (staff, expected) in [
+        ("1", [("c", "4"), ("d", "4")]),
+        ("2", [("c", "3"), ("d", "3")]),
+    ] {
+        let node = document
+            .descendants()
+            .find(|n| n.has_tag_name("staff") && n.attribute("n") == Some(staff))
+            .unwrap();
+        let notes: Vec<_> = node
+            .descendants()
+            .filter(|n| n.has_tag_name("note"))
+            .map(|n| (n.attribute("pname").unwrap(), n.attribute("oct").unwrap()))
+            .collect();
+        assert_eq!(notes, expected);
+    }
+}

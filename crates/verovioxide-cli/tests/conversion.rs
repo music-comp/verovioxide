@@ -787,3 +787,92 @@ fn musicxml_pae_file_stream_and_reload_preserve_supported_notes() {
         );
     }
 }
+
+#[test]
+fn musicxml_hum_import_file_and_stream_preserve_performance() {
+    let dir = tempfile::tempdir().unwrap();
+    let options = dir.path().join("options.json");
+    std::fs::write(
+        &options,
+        br#"{"inputFrom":"musicxml-hum","xmlIdChecksum":true}"#,
+    )
+    .unwrap();
+    let score = fixture("musicxml/simple.musicxml");
+    let input = std::fs::read(&score).unwrap();
+    let output = dir.path().join("score.mid");
+    let file = successful(run(
+        &[
+            "convert".as_ref(),
+            score.as_os_str(),
+            "--options".as_ref(),
+            options.as_os_str(),
+            "--to".as_ref(),
+            "midi".as_ref(),
+            "-o".as_ref(),
+            output.as_os_str(),
+        ],
+        None,
+    ));
+    assert!(file.is_empty());
+    let file = std::fs::read(output).unwrap();
+    let stream = successful(run(
+        &[
+            "convert".as_ref(),
+            "-".as_ref(),
+            "--from".as_ref(),
+            "musicxml-hum".as_ref(),
+            "--to".as_ref(),
+            "midi".as_ref(),
+            "-o".as_ref(),
+            "-".as_ref(),
+            "--options".as_ref(),
+            options.as_os_str(),
+        ],
+        Some(&input),
+    ));
+    assert_eq!(file, stream);
+    let actual = performed_notes(&stream);
+    let direct = performed_notes(&controlled(
+        &score,
+        "midi",
+        &{
+            let path = dir.path().join("direct.json");
+            std::fs::write(&path, br#"{"inputFrom":"musicxml","xmlIdChecksum":true}"#).unwrap();
+            path
+        },
+        "-".as_ref(),
+    ));
+    let pitches = [
+        60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60,
+    ];
+    assert_eq!(actual.len(), pitches.len());
+    assert_eq!(direct.len(), pitches.len());
+    for (index, ((pitch, on, off), reference)) in actual.iter().zip(direct).enumerate() {
+        assert_eq!(*pitch, pitches[index]);
+        assert!((*on - index as f64 * 0.5).abs() < 1e-6);
+        assert!((*off - (*on + 0.5 * 119.0 / 120.0)).abs() < 1e-6);
+        assert_eq!((*pitch, *on, *off), reference);
+    }
+    let svg = successful(run(
+        &[
+            "render".as_ref(),
+            "-".as_ref(),
+            "--from".as_ref(),
+            "musicxml-hum".as_ref(),
+            "--to".as_ref(),
+            "svg".as_ref(),
+            "-o".as_ref(),
+            "-".as_ref(),
+            "--options".as_ref(),
+            options.as_os_str(),
+        ],
+        Some(&input),
+    ));
+    let svg = roxmltree::Document::parse(std::str::from_utf8(&svg).unwrap()).unwrap();
+    assert_eq!(
+        svg.descendants()
+            .filter(|n| n.attribute("class") == Some("note"))
+            .count(),
+        16
+    );
+}

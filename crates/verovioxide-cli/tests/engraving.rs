@@ -131,16 +131,18 @@ fn streams_formats_and_explicit_resources() {
         );
     }
     check(
-        &strings(
+        &run(
             &[
-                "render",
-                "-",
-                "-o",
-                "-",
-                "--to",
-                "svg",
-                "--from",
-                "not-a-format",
+                "render".as_ref(),
+                "-".as_ref(),
+                "-o".as_ref(),
+                "-".as_ref(),
+                "--to".as_ref(),
+                "svg".as_ref(),
+                "--from".as_ref(),
+                "not-a-format".as_ref(),
+                "--resources".as_ref(),
+                resources.as_os_str(),
             ],
             Some(b"bad"),
         ),
@@ -309,7 +311,8 @@ fn options_and_flags_match_independent_reference() {
 
 #[test]
 fn fonts_register_select_and_reject_invalid_inputs() {
-    let fonts = root().join("verovio/data/fonts");
+    let resources = root().join("verovio/data");
+    let fonts = resources.join("fonts");
     let text = fonts.join("Tinos-Regular.woff2");
     let music = fonts.join("Bravura.woff2");
     let metadata = fonts.join("Bravura_metadata.json");
@@ -352,6 +355,8 @@ fn fonts_register_select_and_reject_invalid_inputs() {
             &[
                 "fonts".as_ref(),
                 "check".as_ref(),
+                "--resources".as_ref(),
+                resources.as_os_str(),
                 "--text-font".as_ref(),
                 bad.as_os_str(),
             ],
@@ -364,6 +369,8 @@ fn fonts_register_select_and_reject_invalid_inputs() {
             &[
                 "fonts".as_ref(),
                 "check".as_ref(),
+                "--resources".as_ref(),
+                resources.as_os_str(),
                 "--text-font".as_ref(),
                 dir.path().join("missing").as_os_str(),
             ],
@@ -384,6 +391,8 @@ fn fonts_register_select_and_reject_invalid_inputs() {
                 "-".as_ref(),
                 "--to".as_ref(),
                 "svg".as_ref(),
+                "--resources".as_ref(),
+                resources.as_os_str(),
                 "--music-font".as_ref(),
                 font.as_os_str(),
                 "--smufl-metadata".as_ref(),
@@ -409,6 +418,48 @@ fn fonts_register_select_and_reject_invalid_inputs() {
             .to_owned()
     }
     assert_ne!(notehead(&a.stdout), notehead(&b.stdout));
+
+    // Compare actual text outlines with the native canonical-family selection.
+    let options = dir.path().join("text-paths.json");
+    std::fs::write(&options, br#"{"svgTextAsPaths":true}"#).unwrap();
+    let resources = root().join("verovio/data");
+    let selected = run(
+        &[
+            "render".as_ref(),
+            input.as_os_str(),
+            "-o".as_ref(),
+            "-".as_ref(),
+            "--to".as_ref(),
+            "svg".as_ref(),
+            "--resources".as_ref(),
+            resources.as_os_str(),
+            "--options".as_ref(),
+            options.as_os_str(),
+            "--text-font".as_ref(),
+            text.as_os_str(),
+        ],
+        None,
+    );
+    check(&selected, 0);
+    let mut reference = verovioxide::Toolkit::with_resource_path(&resources).unwrap();
+    reference
+        .set_options_json(r#"{"fontText":"Tinos","svgTextAsPaths":true}"#)
+        .unwrap();
+    reference.load_file(&input).unwrap();
+    let canonical = reference.render(verovioxide::Svg::page(1)).unwrap();
+    fn text_outlines(data: &[u8]) -> Vec<String> {
+        svg(data)
+            .descendants()
+            .filter(|n| {
+                n.has_tag_name("path")
+                    && n.attribute("id").is_some_and(|id| id.starts_with("text-"))
+            })
+            .filter_map(|n| n.attribute("d").map(str::to_owned))
+            .collect()
+    }
+    let outlines = text_outlines(&selected.stdout);
+    assert!(!outlines.is_empty());
+    assert_eq!(outlines, text_outlines(canonical.as_bytes()));
 }
 
 #[cfg(all(feature = "png", feature = "bundled-data"))]
@@ -458,7 +509,6 @@ fn book_preflight_and_prefix_preserve_outputs() {
     let pattern = dir.path().join("score-{page}.svg");
     let first = dir.path().join("score-001.svg");
     let second = dir.path().join("score-002.svg");
-    std::fs::write(&first, b"first sentinel").unwrap();
     std::fs::write(&second, b"second sentinel").unwrap();
     let failed = run(
         &[
@@ -471,8 +521,9 @@ fn book_preflight_and_prefix_preserve_outputs() {
         None,
     );
     check(&failed, 1);
-    assert_eq!(std::fs::read(&first).unwrap(), b"first sentinel");
+    assert!(!first.exists());
     assert_eq!(std::fs::read(&second).unwrap(), b"second sentinel");
+    std::fs::write(&first, b"first sentinel").unwrap();
     let ok = run(
         &[
             "render".as_ref(),
@@ -491,6 +542,22 @@ fn book_preflight_and_prefix_preserve_outputs() {
     assert_ne!(
         paths(&std::fs::read(&first).unwrap()),
         paths(&std::fs::read(&second).unwrap())
+    );
+    let mut reference = verovioxide::Toolkit::new().unwrap();
+    reference.set_options_json(r#"{"scale":30}"#).unwrap();
+    reference.load_file(&input).unwrap();
+    let count = reference.try_page_count().unwrap();
+    assert!(count > 1);
+    for page in 1..=count {
+        let path = dir.path().join(format!("score-{page:03}.svg"));
+        let actual = std::fs::read(path).unwrap();
+        let expected = reference.render(verovioxide::Svg::page(page)).unwrap();
+        assert_eq!(paths(&actual), paths(expected.as_bytes()), "page {page}");
+    }
+    assert!(
+        !dir.path()
+            .join(format!("score-{:03}.svg", count + 1))
+            .exists()
     );
     let prefix = dir.path().join("prefix");
     check(

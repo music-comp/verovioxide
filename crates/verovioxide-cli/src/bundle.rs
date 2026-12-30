@@ -207,7 +207,12 @@ fn publish(
         {
             return Err(io::Error::other("bundle inventory changed"));
         }
-        let mut temp = tempfile::NamedTempFile::new_in(path)?;
+        // Keep the temporary marker outside the bundle inventory.
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let mut temp = tempfile::NamedTempFile::new_in(parent)?;
         temp.write_all(manifest)?;
         temp.flush()?;
         temp.persist_noclobber(path.join("manifest.json"))
@@ -251,4 +256,87 @@ pub(super) fn bundle(args: BundleArgs) -> Result<(), Failure> {
     let (assets, manifest) = artifacts(&score)?;
     publish(&args.output, &assets, &manifest, |_| Ok(()))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assets() -> Vec<Asset> {
+        ["page-001.svg", "page-002.svg", "score.mid", "timemap.json"]
+            .into_iter()
+            .map(|name| Asset {
+                name: name.into(),
+                bytes: name.as_bytes().to_vec(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn failures_remove_only_owned_files_before_completion() {
+        let temp = tempfile::tempdir().unwrap();
+        for fail in [
+            "reserve",
+            "reserved",
+            "page-002.svg",
+            "score.mid",
+            "timemap.json",
+            "manifest",
+        ] {
+            let path = temp.path().join(fail);
+            let result = publish(&path, &assets(), b"complete", |step| {
+                if step == fail {
+                    Err(io::Error::other("injected"))
+                } else {
+                    Ok(())
+                }
+            });
+            assert!(result.unwrap_err().contains("injected"));
+            assert!(!path.exists(), "{fail}");
+        }
+    }
+
+    #[test]
+    fn late_destination_and_foreign_entries_are_preserved() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("bundle");
+        let result = publish(&path, &assets(), b"complete", |step| {
+            if step == "reserve" {
+                fs::create_dir(&path)?;
+            }
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert!(path.is_dir());
+        assert_eq!(fs::read_dir(&path).unwrap().count(), 0);
+        fs::remove_dir(&path).unwrap();
+        let result = publish(&path, &assets(), b"complete", |step| {
+            if step == "manifest" {
+                fs::write(path.join("foreign"), b"keep")?;
+            }
+            Ok(())
+        });
+        assert!(result.unwrap_err().contains("cleanup incomplete"));
+        assert_eq!(fs::read(path.join("foreign")).unwrap(), b"keep");
+        assert_eq!(fs::read_dir(&path).unwrap().count(), 1);
+        assert!(!path.join("manifest.json").exists());
+    }
+
+    #[test]
+    fn replacement_is_not_removed_during_cleanup() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("bundle");
+        let result = publish(&path, &assets(), b"complete", |step| {
+            if step == "score.mid" {
+                fs::rename(path.join("page-001.svg"), path.join("moved"))?;
+                fs::write(path.join("page-001.svg"), b"foreign")?;
+                return Err(io::Error::other("injected"));
+            }
+            Ok(())
+        });
+        assert!(result.unwrap_err().contains("preserved changed entry"));
+        assert_eq!(fs::read(path.join("page-001.svg")).unwrap(), b"foreign");
+        assert_eq!(fs::read(path.join("moved")).unwrap(), b"page-001.svg");
+        assert!(!path.join("manifest.json").exists());
+    }
 }

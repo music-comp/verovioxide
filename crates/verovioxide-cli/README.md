@@ -136,3 +136,38 @@ native option names and examples. The examples in that reference use the
 native `verovio` command syntax. For vvoxide, put native option keys and values
 in a JSON object and pass it to the score command with `--options FILE`.
 An unknown category displays the native category menu. `--defaults`, `--schema` and `--category` are mutually exclusive.
+
+## Publisher bundle
+
+```sh
+./bin/vvoxide bundle test-fixtures/mei/timing-repeat.mei -o new-bundle
+./bin/vvoxide bundle - --from musicxml -o another-bundle \
+  < test-fixtures/musicxml/simple.musicxml
+```
+
+The destination must be a new directory under an existing parent. There is
+no overwrite or stdout mode. The command uses the shared score setup flags,
+including `--resources`, `--options`, display and font options. A positive
+`xmlIdSeed` in the options object is honored. The bundle default is 1357.
+Zero and negative seeds are rejected for bundles. Other commands retain their
+native defaults.
+
+The bundle contains ordered `page-001.svg` files, native `score.mid` bytes,
+native `timemap.json`, and `manifest.json` installed last as the completion
+marker. Schema version 1 records CLI and native versions, the effective seed,
+one-based page entries, relative MIDI/timemap paths, units, and a
+`performed_ids` mapping to notated SVG IDs and pages. Repeated IDs may map to
+the same notated element. A timed ID that cannot be resolved uniquely causes
+the command to fail. Timemap timestamps are milliseconds and quarter
+positions are in quarter notes. MIDI uses ticks and tempo.
+
+At a fixed CLI/native build and target, repeated invocations with the same
+input and options produce the same artifacts. Generated IDs are seeded before
+load. Native SVG and MIDI bytes are preserved. Formats and engines can change
+across versions, so compare bundles from the same build.
+
+Ordinary failures remove only files owned by the invocation. A changed or
+foreign entry is preserved and incomplete cleanup is reported. A rejected
+rerun leaves the old directory unchanged. Abrupt termination can leave an
+incomplete directory without a manifest. This is not a crash-durable or
+globally atomic transaction.

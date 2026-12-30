@@ -34,7 +34,7 @@ retain their respective licences and notices.
 
 The fork corrects default detailed timing and per-instance Humdrum caches.
 No `expandNever` workaround is needed for the verified default fixtures.
-Explicit incompatible input formats now fail in the native loader. PAE export
+The native loader now rejects recognizable mismatches between the selected format and score. PAE export
 preserves encoded clef lines and fails for an unsupported or missing initial
 clef. MEI-to-Humdrum conversion preserves the tested note timing and score
 definition metronome marks. General intra-measure tempo placement remains

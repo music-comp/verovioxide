@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise an unpacked offline package consumer outside the workspace."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -31,28 +32,50 @@ def unpack(archive, destination, prefix):
                     shutil.copyfileobj(source, output)
 
 
+def check_hosted_docs(consumer, env):
+    """Build the two packages that previously ran out of memory on docs.rs."""
+    target = Path(env["CARGO_TARGET_DIR"])
+    run(["cargo", "doc", "--locked", "--offline", "--no-deps", "--lib",
+         "-p", "verovioxide", "-p", "verovioxide-cli"],
+        consumer, dict(env, DOCS_RS="1"))
+    for page in ("verovioxide/struct.Toolkit.html", "verovioxide_cli/index.html"):
+        if not (target / "doc" / page).is_file():
+            raise SystemExit(f"missing Rustdoc page: {page}")
+    for out in (target / "debug/build").glob("verovioxide-sys-*/out"):
+        if any(p.suffix in (".a", ".lib", ".o", ".obj") for p in out.rglob("*")):
+            raise SystemExit("docs.rs path compiled native Verovio objects")
+
+
 def main():
     env = os.environ.copy()
-    for key in ("VEROVIO_SOURCE_DIR", "VEROVIOXIDE_HEADER_DIR",
+    for key in ("DOCS_RS", "VEROVIO_SOURCE_DIR", "VEROVIOXIDE_HEADER_DIR",
                 "VEROVIOXIDE_PREBUILT_MANIFEST", "CARGO_TARGET_DIR"):
         env.pop(key, None)
     env["CARGO_NET_OFFLINE"] = "true"
     env["CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS"] = "fallback"
+    metadata = json.loads(run(["cargo", "metadata", "--locked", "--no-deps",
+                               "--format-version", "1"], ROOT, env, stdout=subprocess.PIPE).stdout)
+    versions = {p["version"] for p in metadata["packages"] if p["name"] in NAMES}
+    if len(versions) != 1:
+        raise SystemExit("expected a single workspace release version")
+    version = versions.pop()
     with tempfile.TemporaryDirectory(prefix="verovioxide-package-") as tmp:
         tmp = Path(tmp).resolve()
         package_env = dict(env, CARGO_TARGET_DIR=str(tmp / "packages"))
         run(["cargo", "package", "--workspace", "--locked", "--no-verify", "--offline"],
             ROOT, package_env)
         for name in NAMES:
-            prefix = f"{name}-0.4.0"
+            prefix = f"{name}-{version}"
             unpack(tmp / "packages/package" / f"{prefix}.crate", tmp, prefix)
         consumer = tmp / "consumer"
         (consumer / "src").mkdir(parents=True)
-        patches = "\n".join(f'{name} = {{ path = "{(tmp / (name + "-0.4.0")).as_posix()}" }}'
-                            for name in ("verovioxide", "verovioxide-sys", "verovioxide-data"))
+        patches = "\n".join(
+            f'{name} = {{ path = {json.dumps((tmp / f"{name}-{version}").as_posix())} }}'
+            for name in NAMES)
         (consumer / "Cargo.toml").write_text(
             '[package]\nname = "package-smoke"\nversion = "0.1.0"\nedition = "2024"\n'
-            'rust-version = "1.85"\n[dependencies]\nverovioxide = "=0.4.0"\n'
+            f'rust-version = "1.85"\n[dependencies]\nverovioxide = "={version}"\n'
+            f'[dev-dependencies]\nverovioxide-cli = "={version}"\n'
             f'[patch.crates-io]\n{patches}\n')
         (consumer / "src/main.rs").write_text(
             'fn main() { let mut t = verovioxide::Toolkit::new().unwrap(); '
@@ -62,10 +85,12 @@ def main():
             'assert!(t.render_to_svg(1).unwrap().contains("<svg")); }')
         env["CARGO_TARGET_DIR"] = str(tmp / "consumer-target")
         run(["cargo", "generate-lockfile", "--offline"], consumer, env)
-        fixture = tmp / "verovioxide-cli-0.4.0/tests/fixtures/mei/query-ids.mei"
+        check_hosted_docs(consumer, env)
+        # Use the same target without DOCS_RS to verify that linking recovers.
+        fixture = tmp / f"verovioxide-cli-{version}/tests/fixtures/mei/query-ids.mei"
         run(["cargo", "run", "--locked", "--offline", "--", str(fixture)], consumer, env)
         run(["cargo", "doc", "--locked", "--offline", "--no-deps", "-p", "verovioxide"],
-            consumer, dict(env, DOCS_RS="1"))
+            consumer, env)
     print("Unpacked offline package build and documentation passed")
 
 

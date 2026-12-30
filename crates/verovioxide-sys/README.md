@@ -10,7 +10,12 @@ Add the raw bindings to your `Cargo.toml`.
 verovioxide-sys = "0.4"
 ```
 
-The build compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8). A C/C++ toolchain is required.
+For linked builds, Cargo compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8). A C/C++ toolchain is required.
+The [docs.rs build environment](https://docs.rs/about/builds) sets
+`DOCS_RS=1`. In that environment the build script skips native compilation
+and linking so Rustdoc can document the Rust declarations within the memory
+limit. Leave this variable unset for regular builds, tests and local docs.
+
 The crate includes a verified portable subset of the pinned source and builds
 without a native-source download. Set `VEROVIO_SOURCE_DIR` to select a
 matching full local source tree instead. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`

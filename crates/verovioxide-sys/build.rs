@@ -751,6 +751,13 @@ fn compile_test_hooks() {
 }
 
 fn main() {
+    // docs.rs documents dependencies too. Rustdoc needs the Rust declarations,
+    // but never links Verovio. Rebuild when returning to a native consumer.
+    println!("cargo:rerun-if-env-changed=DOCS_RS");
+    if env::var("DOCS_RS").as_deref() == Ok("1") {
+        return;
+    }
+
     track_compiler_environment();
     compile_test_hooks();
     println!("cargo:rerun-if-changed=build.rs");

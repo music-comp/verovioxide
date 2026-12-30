@@ -41,6 +41,20 @@ All destinations are checked before writing. Existing regular files require
 Each page is installed separately. A later I/O failure can leave earlier pages
 in place and reports their count.
 
+## Checking a reused build target
+
+When changing native pins at the same crate version, a long-lived Cargo target
+can retain an older CLI even after the sys library rebuilds. Check the actual
+executable with `--version` and compare its full native SHA with
+`git ls-tree HEAD verovio`. A scoped CLI relink recovered one observed case.
+For a target you explicitly own, set `CARGO_TARGET_DIR` to that target and run
+`cargo clean -p verovioxide-cli --target-dir "$CARGO_TARGET_DIR"`, followed by
+`cargo test -p verovioxide-cli --locked --test conversion`. Check
+`"$CARGO_TARGET_DIR/debug/vvoxide" --version` after the build, and check
+`bin/vvoxide --version` after `make build` or an isolated installed path.
+This recovery has been verified for one case. Keep shared or user-owned targets
+intact and use a new private target when ownership is unclear.
+
 ## Resources and options
 
 The default build includes resources and PNG. A minimal build can use a

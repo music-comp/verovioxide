@@ -178,7 +178,9 @@ jobs:
           set -euo pipefail
           work=$(mktemp -d "${RUNNER_TEMP}/render.XXXXXX")
           trap 'rm -rf "$work"' EXIT
-          vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/output.svg" --to svg
+          cli=$(command -v vvoxide)
+          python3 scripts/check-cli-identity.py "$cli"
+          "$cli" render test-fixtures/musicxml/simple.musicxml -o "$work/output.svg" --to svg
           grep -q '<svg' "$work/output.svg"
           grep -q 'class="note' "$work/output.svg"
 
@@ -191,7 +193,8 @@ jobs:
           trap 'rm -rf "$work"' EXIT
           cargo build --locked -p verovioxide-cli --no-default-features --message-format=json |
             python3 scripts/ci-select-cli.py "$work/bin"
-          PATH="$work/bin:$PATH" vvoxide render test-fixtures/mei/simple.mei \
+          python3 scripts/check-cli-identity.py "$work/bin/vvoxide"
+          "$work/bin/vvoxide" render test-fixtures/mei/simple.mei \
             --resources verovio/data -o "$work/output.svg" --to svg
           grep -q '<svg' "$work/output.svg"
           grep -q 'class="note' "$work/output.svg"

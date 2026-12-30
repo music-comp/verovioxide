@@ -1,6 +1,6 @@
 # Local native prebuilts
 
-The 0.4.0 candidate requires a newly produced 0.4.0 core. The current source pin is [b35e5a63](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8).
+The 0.4.1 candidate requires a newly produced 0.4.1 core. The current source pin is [b35e5a63](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8).
 Regenerate the core and manifest for this pin. Bundles produced for 86695068
 are incompatible, even though both forks report engine version 6.5.0.
 
@@ -69,14 +69,14 @@ overrides and cross builds are rejected for prebuilt use. Matching a
 fingerprint does not establish native exception safety or isolate global
 state. Native assertions, invalid pointers, termination and allocation exhaustion remain outside the recovery guarantees. Foreign clients and process-global logging require separate coordination.
 
-A future authorised 0.4.0 release may package verified bundles under
-`music-comp/verovioxide`'s unprefixed `0.4.0` tag. A proposed asset name is
+A future authorised 0.4.1 release may package verified bundles under
+`music-comp/verovioxide`'s unprefixed `0.4.1` tag. A proposed asset name is
 `verovio-6.5.0-<target>-cabi-fork-guarded-v1-bindings-<bindings-sha256>-<profile>-<identity-sha256>.tar.gz`.
 The binding digest is the schema's `src/bindings.rs` recipe hash. The identity
 digest is SHA256 of the portable object serialized as UTF-8 JSON with sorted
 keys and compact separators. This distinguishes runtime, toolchain and
 configuration variants. The future download path is
-`https://github.com/music-comp/verovioxide/releases/download/0.4.0/<asset-name>`.
+`https://github.com/music-comp/verovioxide/releases/download/0.4.1/<asset-name>`.
 Each asset would contain the schema-1 manifest and archive. Keep the optional
 local diagnostic file outside the asset. Assets require
 independent policy-dependent verification and trusted digest distribution.

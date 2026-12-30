@@ -260,5 +260,5 @@ On macOS set the deployment profile for the entire build:
 
 ```bash
 export MACOSX_DEPLOYMENT_TARGET=13.3 # macOS
-cargo install --locked --version '=0.4.0' verovioxide-cli
+cargo install --locked --version '=0.4.1' verovioxide-cli
 ```

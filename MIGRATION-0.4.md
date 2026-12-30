@@ -1,7 +1,8 @@
 # Migration to 0.4
 
-The local workspace candidate is 0.4.0. Registry dependency instructions
-apply after publication. Rebuild local prebuilts for the new crate identity.
+For 0.4.1, rebuild local prebuilts against the new native pin. The bundled
+build includes the fixes automatically. The safe Rust API remains compatible
+with 0.4.0.
 
 The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. The crate now includes
 the verified portable native source. Remove old source overrides unless you

@@ -1,6 +1,6 @@
 # verovioxide-data
 
-The local 0.4.0 candidate bundles unchanged Verovio 6.5.0 resources for
+This crate bundles the original Verovio 6.5.0 resources for
 [verovioxide](https://crates.io/crates/verovioxide). The default safe
 crate embeds these resources through its `bundled-data` feature.
 

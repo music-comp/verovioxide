@@ -1253,7 +1253,7 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "verovioxide"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64",
  "cxx",
@@ -1273,7 +1273,7 @@ dependencies = [
 
 [[package]]
 name = "verovioxide-cli"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "clap",
  "image",
@@ -1288,7 +1288,7 @@ dependencies = [
 
 [[package]]
 name = "verovioxide-data"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "include_dir",
  "sha2",
@@ -1298,7 +1298,7 @@ dependencies = [
 
 [[package]]
 name = "verovioxide-sys"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64",
  "cc",

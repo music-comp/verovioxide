@@ -45,7 +45,7 @@ enum Command {
         #[command(subcommand)]
         command: reviewer::QueryCommand,
     },
-    /// Show native option help, defaults or schema
+    /// Show Verovio option reference, defaults or schema for --options
     Options(reviewer::OptionsArgs),
     /// Register and check fonts for this invocation
     Fonts {

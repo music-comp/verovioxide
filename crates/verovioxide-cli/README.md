@@ -101,3 +101,38 @@ the CLI rejects these exports before installing a file. Humdrum export can
 emit native diagnostic bytes to stdout and insert diagnostic markers into the
 payload. These native issues require an engine update. Use file output for
 Humdrum only with awareness of this limitation.
+
+## Score inspection and queries
+
+```sh
+./bin/vvoxide check test-fixtures/mei/query-ids.mei
+./bin/vvoxide inspect test-fixtures/mei/query-ids.mei --from mei --json
+./bin/vvoxide query element test-fixtures/mei/query-ids.mei --id p02-d --json
+./bin/vvoxide query at test-fixtures/mei/query-ids.mei --ms 750 --json
+./bin/vvoxide options --category midi
+./bin/vvoxide options --defaults
+./bin/vvoxide options --schema
+```
+
+Check loads and renders the first page. It does not validate an XML schema.
+Inspect reports the engine version and page count. The requested input format
+is reported when supplied. Detected format is unavailable through the current
+safe API and is reported as null in JSON.
+
+Element reports retain the requested, notated and expansion IDs. A null
+drawing page means the native drawing-page lookup returned no page. An expanded
+note can still have a real time. Null attributes, MIDI or detailed timing mean
+that the corresponding native query supplied no data. A zero millisecond
+onset is valid. A missing ID can produce a successful report with null fields.
+Detailed times retain native millisecond timestamps and quarter-note fractions.
+
+Time queries accept nonnegative signed 32-bit milliseconds. An empty native
+result is reported with `available: false`. Native boundary behavior can
+include both adjacent notes at a shared endpoint. After the score ends, an
+empty result is normal.
+
+Options need no score or resource directory. Category help uses Verovio's
+native option names and examples. The examples in that reference use the
+native `verovio` command syntax. For vvoxide, put native option keys and values
+in a JSON object and pass it to the score command with `--options FILE`.
+An unknown category displays the native category menu. `--defaults`, `--schema` and `--category` are mutually exclusive.

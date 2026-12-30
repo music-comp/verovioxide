@@ -59,6 +59,9 @@ pub(super) enum QueryCommand {
 }
 
 #[derive(Args, Debug)]
+#[command(
+    after_help = "Category output is Verovio's native option reference. Put native option keys and values in a JSON object and pass it to a score command with --options FILE."
+)]
 pub(super) struct OptionsArgs {
     /// Native help category, or an unknown category to list the menu
     #[arg(long, conflicts_with_all = ["defaults", "schema"])]
@@ -76,7 +79,12 @@ fn native<T>(result: verovioxide::Result<T>) -> Result<T, Failure> {
 }
 
 fn value(text: &str) -> Result<Value, Failure> {
-    serde_json::from_str(text).map_err(|e| Failure::Runtime(format!("invalid native JSON: {e}")))
+    let value: Value = serde_json::from_str(text)
+        .map_err(|e| Failure::Runtime(format!("invalid native JSON: {e}")))?;
+    if !value.is_object() {
+        return Err("native JSON report is not an object".to_owned().into());
+    }
+    Ok(value)
 }
 
 fn report(value: &Value, json_output: bool, text: &str) -> Result<(), Failure> {
@@ -145,13 +153,18 @@ fn element(score: Score, id: &str, json_output: bool) -> Result<(), Failure> {
         || midi.as_object().is_some_and(|a| !a.is_empty())
         || times.as_object().is_some_and(|a| !a.is_empty());
     let (notated, expansions) = if has_data {
-        let ids = value(&native(toolkit.get_expansion_ids_for_element(id))?)?;
+        let ids: Value = serde_json::from_str(&native(toolkit.get_expansion_ids_for_element(id))?)
+            .map_err(|e| format!("invalid native expansion IDs: {e}"))?;
         let notated = native(toolkit.get_notated_id_for_element(id))?;
-        let ids: Vec<Value> = ids
+        let ids = ids
             .as_array()
-            .ok_or_else(|| "invalid native expansion IDs".to_owned())?
+            .ok_or_else(|| "invalid native expansion IDs".to_owned())?;
+        if ids.iter().any(|id| !id.is_string()) {
+            return Err("invalid native expansion IDs".to_owned().into());
+        }
+        let ids: Vec<Value> = ids
             .iter()
-            .filter(|v| v.as_str().is_some_and(|s| !s.is_empty()))
+            .filter(|id| id.as_str() != Some(""))
             .cloned()
             .collect();
         (Some(notated), ids)
@@ -223,6 +236,9 @@ pub(super) fn options(args: OptionsArgs) -> Result<(), Failure> {
             native(toolkit.try_get_available_options())?
         };
         let value = value(&text)?;
+        if value.as_object().is_some_and(|object| object.is_empty()) {
+            return Err("native options report is empty".to_owned().into());
+        }
         report(&value, true, "")
     } else {
         let text = native(toolkit.option_usage(args.category.as_deref().unwrap_or("")))?;
@@ -231,5 +247,18 @@ pub(super) fn options(args: OptionsArgs) -> Result<(), Failure> {
         }
         stdout_bytes(text.as_bytes())?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_reports_require_json_objects() {
+        assert!(value("{}").unwrap().is_object());
+        assert!(value("not JSON").is_err());
+        assert!(value("null").is_err());
+        assert!(value("[]").is_err());
     }
 }

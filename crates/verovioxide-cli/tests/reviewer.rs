@@ -200,6 +200,10 @@ fn time_queries_preserve_native_boundaries_and_silence() {
 
 #[test]
 fn options_are_native_and_resource_free() {
+    let help = run(&["options".as_ref(), "--help".as_ref()], None, false);
+    assert_eq!(help.status.code(), Some(0));
+    let help = String::from_utf8(help.stdout).unwrap();
+    assert!(help.contains("native option reference") && help.contains("--options FILE"));
     let midi = run(
         &["options".as_ref(), "--category".as_ref(), "midi".as_ref()],
         None,

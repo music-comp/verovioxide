@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mei xmlns="http://www.music-encoding.org/ns/mei">
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">
   <meiHead><fileDesc><titleStmt><title>Query intervals</title></titleStmt><pubStmt/></fileDesc></meiHead>
   <music><body><mdiv><score>
     <scoreDef meter.count="2" meter.unit="4" key.sig="0">

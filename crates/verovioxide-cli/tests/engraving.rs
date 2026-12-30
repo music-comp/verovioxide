@@ -380,6 +380,30 @@ fn fonts_register_select_and_reject_invalid_inputs() {
     );
 
     let input = root().join("test-fixtures/mei/simple.mei");
+    let sentinel = dir.path().join("sentinel.svg");
+    std::fs::write(&sentinel, b"preserve").unwrap();
+    for args in [
+        vec!["--text-font".as_ref(), bad.as_os_str()],
+        vec![
+            "--music-font".as_ref(),
+            music.as_os_str(),
+            "--smufl-metadata".as_ref(),
+            dir.path().join("missing").as_os_str(),
+        ],
+    ] {
+        let mut command: Vec<&OsStr> = vec![
+            "render".as_ref(),
+            input.as_os_str(),
+            "-o".as_ref(),
+            sentinel.as_os_str(),
+            "--force".as_ref(),
+            "--resources".as_ref(),
+            resources.as_os_str(),
+        ];
+        command.extend(args);
+        check(&run(&command, None), 1);
+        assert_eq!(std::fs::read(&sentinel).unwrap(), b"preserve");
+    }
     let leipzig = fonts.join("Leipzig.woff2");
     let leipzig_meta = fonts.join("Leipzig_metadata.json");
     let render = |font: &Path, meta: &Path| {

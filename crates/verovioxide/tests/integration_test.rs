@@ -2310,3 +2310,84 @@ fn test_midly_metadata_survives_owned_output() {
         TrackEventKind::Meta(MetaMessage::Lyric(b"sing"))
     );
 }
+
+#[test]
+#[serial]
+fn test_native_import_mismatch_and_recovery() {
+    struct LogBuffer;
+    impl Drop for LogBuffer {
+        fn drop(&mut self) {
+            Toolkit::enable_log_to_buffer(false);
+        }
+    }
+    Toolkit::enable_log_to_buffer(true);
+    let _log_buffer = LogBuffer;
+    let mut toolkit = support::toolkit().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("score.mei");
+    std::fs::write(&path, SIMPLE_MEI).unwrap();
+    toolkit.set_input_from("abc").unwrap();
+    assert!(toolkit.load_data(SIMPLE_MEI).is_err());
+    assert!(toolkit.get_log().contains("does not match"));
+    assert!(toolkit.load_file(&path).is_err());
+    assert!(toolkit.get_log().contains("does not match"));
+    assert!(
+        toolkit
+            .load_zip_data_buffer(include_bytes!("fixtures/musicxml/simple.mxl"))
+            .is_err()
+    );
+    assert!(toolkit.get_log().contains("does not match"));
+    assert!(
+        toolkit
+            .render_data(SIMPLE_MEI, Some(r#"{"inputFrom":"abc"}"#))
+            .is_err()
+    );
+    assert!(toolkit.get_log().contains("does not match"));
+    toolkit.set_options_json(r#"{"inputFrom":"mei"}"#).unwrap();
+    toolkit.load_file(&path).unwrap();
+    assert!(toolkit.page_count() > 0);
+    toolkit.set_input_from("auto").unwrap();
+    toolkit
+        .load_zip_data_buffer(include_bytes!("fixtures/musicxml/simple.mxl"))
+        .unwrap();
+    assert!(toolkit.get_mei().unwrap().contains("Simple Scale"));
+}
+
+#[test]
+#[serial]
+fn test_native_pae_and_humdrum_round_trip() {
+    let score = include_str!("fixtures/mei/query-ids.mei");
+    let mut toolkit = support::toolkit().unwrap();
+    toolkit.load_data(score).unwrap();
+    let pae = toolkit.render_to_pae().unwrap();
+    assert!(pae.contains("@clef:G-2"));
+    let mut reloaded = support::toolkit().unwrap();
+    reloaded.set_input_from("pae").unwrap();
+    reloaded.load_data(&pae).unwrap();
+    let pae_midi: serde_json::Value =
+        serde_json::from_str(&reloaded.render_to_midi_json().unwrap()).unwrap();
+    let pae_notes = pae_midi["tracks"][0]["notes"].as_array().unwrap();
+    assert_eq!(pae_notes.len(), 2);
+    assert_eq!(pae_notes[0]["midi"], 60);
+    assert_eq!(pae_notes[1]["midi"], 62);
+    assert_eq!(pae_notes[1]["time"], 0.5);
+    let hum = toolkit.convert_mei_to_humdrum(score).unwrap();
+    assert!(hum.contains("**kern") && !hum.contains(".ZZZ"));
+    reloaded.set_input_from("humdrum").unwrap();
+    reloaded.load_data(&hum).unwrap();
+    let midi: serde_json::Value =
+        serde_json::from_str(&reloaded.render_to_midi_json().unwrap()).unwrap();
+    let notes = midi["tracks"][0]["notes"].as_array().unwrap();
+    assert_eq!(notes.len(), 2);
+    assert_eq!(notes[0]["midi"], 60);
+    assert_eq!(notes[1]["midi"], 62);
+    assert_eq!(notes[1]["time"], 0.5);
+    let no_clef = score.replace(r#" clef.shape="G" clef.line="2""#, "");
+    assert_ne!(no_clef, score);
+    toolkit.load_data(&no_clef).unwrap();
+    let path = tempfile::NamedTempFile::new().unwrap();
+    std::fs::write(path.path(), b"sentinel").unwrap();
+    assert!(toolkit.render_to_pae().is_err());
+    assert!(toolkit.render_to_pae_file(path.path()).is_err());
+    assert_eq!(std::fs::read(path.path()).unwrap(), b"sentinel");
+}

@@ -27,30 +27,6 @@ fn run(args: &[&OsStr], input: Option<&[u8]>) -> Output {
 }
 
 fn convert(input: &Path, format: &str) -> Vec<u8> {
-    // Humdrum's native producer currently writes diagnostics to stdout.
-    // Read the actual file payload until the engine correction lands.
-    let directory = tempfile::tempdir().unwrap();
-    let file = directory.path().join("score.krn");
-    if format == "humdrum" {
-        let result = run(
-            &[
-                "convert".as_ref(),
-                input.as_os_str(),
-                "--to".as_ref(),
-                format.as_ref(),
-                "-o".as_ref(),
-                file.as_os_str(),
-            ],
-            None,
-        );
-        assert_eq!(
-            result.status.code(),
-            Some(0),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        return std::fs::read(file).unwrap();
-    }
     let result = run(
         &[
             "convert".as_ref(),
@@ -324,12 +300,17 @@ fn output_policy_and_invalid_native_pae_preserve_destinations() {
         assert!(result.stdout.is_empty() && !result.stderr.is_empty());
         assert_eq!(std::fs::read(&out).unwrap(), b"sentinel");
     }
+    let missing_clef = dir.path().join("missing-clef.mei");
+    let score_text = std::fs::read_to_string(&score).unwrap();
+    let without_clef = score_text.replace(r#" clef.shape="G" clef.line="2""#, "");
+    assert_ne!(score_text, without_clef);
+    std::fs::write(&missing_clef, without_clef).unwrap();
     let pae = dir.path().join("score.pae");
     std::fs::write(&pae, b"sentinel").unwrap();
     let result = run(
         &[
             "convert".as_ref(),
-            score.as_os_str(),
+            missing_clef.as_os_str(),
             "-o".as_ref(),
             pae.as_os_str(),
             "--force".as_ref(),
@@ -337,8 +318,29 @@ fn output_policy_and_invalid_native_pae_preserve_destinations() {
         None,
     );
     assert_eq!(result.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&result.stderr).contains("invalid control bytes or clef"));
+    assert!(!result.stderr.is_empty());
     assert_eq!(std::fs::read(pae).unwrap(), b"sentinel");
+    let exported = convert(&score, "pae");
+    assert!(
+        std::str::from_utf8(&exported)
+            .unwrap()
+            .contains("@clef:G-2")
+    );
+    let reloaded = run(
+        &[
+            "convert".as_ref(),
+            "-".as_ref(),
+            "--from".as_ref(),
+            "pae".as_ref(),
+            "--to".as_ref(),
+            "midi-json".as_ref(),
+            "-o".as_ref(),
+            "-".as_ref(),
+        ],
+        Some(&exported),
+    );
+    assert_eq!(reloaded.status.code(), Some(0), "{:?}", reloaded.stderr);
+    assert_eq!(notes(&json(&reloaded.stdout)), vec![(60, 0.0), (62, 0.5)]);
     let valid_pae = b"@clef:G-2\n@timesig:4/4\n@data:'4CDEF/\n";
     let result = run(
         &[
@@ -483,4 +485,55 @@ fn conversion_applies_shared_native_options() {
     );
     assert_eq!(result.status.code(), Some(0));
     assert_eq!(notes(&json(&result.stdout)), vec![(62, 0.0), (64, 0.5)]);
+}
+
+#[test]
+fn humdrum_stream_and_score_definition_tempo_survive() {
+    let score = fixture("mei/query-ids.mei");
+    let text = std::fs::read_to_string(score).unwrap();
+    let text = text
+        .replace("<tempo tstamp=\"1\" midi.bpm=\"120\">Allegro</tempo>", "")
+        .replace("<scoreDef ", "<scoreDef mm=\"100\" ");
+    let dir = tempfile::tempdir().unwrap();
+    let score = dir.path().join("tempo.mei");
+    let file = dir.path().join("tempo.krn");
+    std::fs::write(&score, text).unwrap();
+    let hum = convert(&score, "humdrum");
+    assert!(std::str::from_utf8(&hum).unwrap().contains("*MM100"));
+    let written = run(
+        &[
+            "convert".as_ref(),
+            score.as_os_str(),
+            "-o".as_ref(),
+            file.as_os_str(),
+        ],
+        None,
+    );
+    assert_eq!(written.status.code(), Some(0), "{:?}", written.stderr);
+    assert!(written.stdout.is_empty());
+    assert_eq!(std::fs::read(&file).unwrap(), hum);
+    let midi = convert(&file, "midi");
+    let smf = Smf::parse(&midi).unwrap();
+    let mut tempos = Vec::new();
+    for track in smf.tracks {
+        for event in track {
+            if let TrackEventKind::Meta(MetaMessage::Tempo(t)) = event.kind {
+                tempos.push(t.as_int());
+            }
+        }
+    }
+    assert!(tempos.contains(&600_000), "{tempos:?}");
+    let result = run(
+        &[
+            "convert".as_ref(),
+            file.as_os_str(),
+            "--to".as_ref(),
+            "midi-json".as_ref(),
+            "-o".as_ref(),
+            "-".as_ref(),
+        ],
+        None,
+    );
+    assert_eq!(result.status.code(), Some(0), "{:?}", result.stderr);
+    assert_eq!(notes(&json(&result.stdout)), vec![(60, 0.0), (62, 0.6)]);
 }

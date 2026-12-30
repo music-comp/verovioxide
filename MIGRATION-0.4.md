@@ -34,6 +34,15 @@ retain their respective licences and notices.
 
 The fork corrects default detailed timing and per-instance Humdrum caches.
 No `expandNever` workaround is needed for the verified default fixtures.
+Explicit incompatible input formats now fail in the native loader. PAE export
+preserves encoded clef lines and fails for an unsupported or missing initial
+clef. MEI-to-Humdrum conversion preserves the tested note timing and score
+definition metronome marks. General intra-measure tempo placement remains
+limited by native behavior.
+
+The compatible `musicxml-hum` input route has a known native process-termination
+failure in the tested earlier fork configurations. Avoid selecting this route.
+Its repair and final release verification remain open.
 Safe calls preserve host stderr and locale. Raw calls retain native defaults
 and must discard a handle after a caught exception. Raw diagnostics are
 thread-local and can be read, taken or cleared through the sys crate.

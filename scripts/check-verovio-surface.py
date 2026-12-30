@@ -39,7 +39,7 @@ reviewed = {
     "include/vrv/options.h": "31041ff6d5950562fa76ab2896260e09eaef329d8bca2f8c38d43ad9caece6a9",
     "tools/c_wrapper.h": "6778204b2c60fb95640bb323fdbb16fd2f3ccbdc7b03015d7d4fe97aedf6c112",
     "src/options.cpp": "841a00091d99ba5166f3cb2f5888a3e0329ca252d10cf40feae5d7b5f0b04f2c",
-    "src/toolkit.cpp": "1a8e7ed3a113a35bf0ec8339bf0280aab1cc7f0beca8dfa4426b0ef5a0786ba1",
+    "src/toolkit.cpp": "9033e0ad38b6b40018b09913512f328992f0d12c83c2be55cb18ef2e7473b1ef",
 }
 require(git("rev-parse", "HEAD", cwd=native) == git("rev-parse", "HEAD:verovio"), "native pin mismatch")
 require(not git("status", "--porcelain", "--untracked-files=no", cwd=native), "native tracked tree is dirty")

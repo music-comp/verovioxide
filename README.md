@@ -70,6 +70,10 @@ fn main() -> Result<()> {
 }
 ```
 
+The `musicxml-hum` input selection has a known native failure in earlier
+tested fork configurations. Avoid that selection pending repair and release
+verification. The normal MusicXML input route remains available.
+
 The toolkit loads MusicXML, MEI, ABC, Humdrum and Plaine & Easie. It can
 render SVG, MEI, Humdrum, PAE, MIDI and timing data. PNG conversion is
 available with the `png` feature.

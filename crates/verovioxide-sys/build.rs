@@ -9,7 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 const VEROVIO_VERSION: &str = "6.5.0";
-const SOURCE_SHA256: &str = "971c3f017749583bd826d20496cc1ecf23a78bc8619faee9975ee04a5985e50a";
+const SOURCE_SHA256: &str = "93ad343f3e226fac36fa30b49d2a1e8e77b070802bd14a7d0f976f4c634d9b91";
 const SOURCE_LIMIT: u64 = 64 * 1024 * 1024;
 
 fn download(url: &str, dest: &Path, limit: u64, expected: Option<&str>) -> Result<(), String> {
@@ -261,8 +261,8 @@ fn native_config(
 
 // A portable contract for fork host-native GNU/Linux and macOS builds.
 // The source digest covers every consumed upstream input and its headers.
-const FORK_INPUT_SHA256: &str = "54c4975540233e0c647351ab14b3f9859396a3dd4da2ad41bb231d6cfe3696cb";
-const NATIVE_PIN: &str = "86695068bf53dd6f4335b9f8020a0011c14b593a";
+const FORK_INPUT_SHA256: &str = "04594ca85aaf668d7840da1f84a2925a427dde0e5477397890430804c48eb610";
+const NATIVE_PIN: &str = "106b8e52fcb272d4ab42b0e526ae3cd7b8e90507";
 
 fn tool_identity(tool: &cc::Tool, cpp: bool) -> Result<serde_json::Value, String> {
     use std::process::{Command, Stdio};
@@ -574,7 +574,7 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
         fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
         fs::write(
             generated.join("git_commit.h"),
-            "#define GIT_COMMIT \"[86695068bf53dd6f4335b9f8020a0011c14b593a]\"\n",
+            "#define GIT_COMMIT \"[106b8e52fcb272d4ab42b0e526ae3cd7b8e90507]\"\n",
         )
         .map_err(|e| e.to_string())?;
         compile_bridge(&root, &generated, os, target_env, &deployment);
@@ -625,7 +625,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
     fs::write(
         generated.join("git_commit.h"),
-        "#define GIT_COMMIT \"[86695068bf53dd6f4335b9f8020a0011c14b593a]\"\n",
+        "#define GIT_COMMIT \"[106b8e52fcb272d4ab42b0e526ae3cd7b8e90507]\"\n",
     )
     .map_err(|e| e.to_string())?;
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());

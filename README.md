@@ -6,7 +6,7 @@
 [API documentation](https://docs.rs/verovioxide/)
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
-engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/86695068bf53dd6f4335b9f8020a0011c14b593a) and Rust 1.85
+engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/106b8e52fcb272d4ab42b0e526ae3cd7b8e90507) and Rust 1.85
 or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
 package versions remain 0.3.0 until release preparation. The APIs below describe
 this source tree; the published 0.3 release has a different API.

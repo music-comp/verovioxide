@@ -1,6 +1,6 @@
 # Migration to 0.4
 
-The pinned music-comp Verovio 6.5.0 fork (86695068) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
+The pinned music-comp Verovio 6.5.0 fork (106b8e52) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
 source overrides and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,
 the safe `Toolkit` supports `register_text_font` and

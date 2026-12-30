@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the pinned native source on every checkout.
+crates/verovioxide-sys/vendor/verovio/** -text

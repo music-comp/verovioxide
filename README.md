@@ -47,9 +47,10 @@ After publication, the registry dependency is
 verovioxide = "0.4"
 ```
 
-The first build compiles the native C++ library. Install a C/C++ compiler and
-allow access to the pinned source archive, or provide a matching local
-Verovio checkout with `VEROVIO_SOURCE_DIR`. On macOS use the verified build
+The first build compiles the bundled, verified native C++ source. Install a
+C/C++ compiler. Cargo needs no network access for the native source after
+fetching the crate. A matching full checkout can be selected with
+`VEROVIO_SOURCE_DIR`. On macOS use the verified build
 profile for the whole application, including the final link.
 
 ```bash

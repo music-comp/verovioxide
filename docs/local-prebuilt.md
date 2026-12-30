@@ -35,8 +35,8 @@ Raw-only consumption needs no engine source or headers and does not use the
 Rust cxx transport. Both modes probe the default C and C++ compilers, including
 the C++ standard <string> header and runtime ABI macros. Install the matching
 compiler toolchain, standard headers and runtime used by the producer. The safe crate
-compiles its CXX bridge locally and requires `VEROVIOXIDE_HEADER_DIR` to
-point to the matching pinned fork source tree. A supplied `VEROVIO_SOURCE_DIR`
+compiles its CXX bridge locally using the bundled verified headers by default.
+`VEROVIOXIDE_HEADER_DIR` can select a matching full pinned source tree. A supplied `VEROVIO_SOURCE_DIR`
 is also checked against the fork input identity. The selected bundle is
 read only. Cargo owns its copied archive under OUT_DIR.
 

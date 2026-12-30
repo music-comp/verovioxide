@@ -106,7 +106,12 @@ jobs:
       - name: Check source and fixture inventories
         run: |
           scripts/check-fixtures.sh
+          python3 scripts/vendor-verovio.py
           scripts/check-verovio-surface.py
+
+      - name: Smoke-test unpacked packages offline
+        if: inputs.quality && runner.os == 'Linux' && inputs.rust == 'stable'
+        run: python3 scripts/check-packaged-source.py
 
       - name: Check formatting
         if: inputs.quality

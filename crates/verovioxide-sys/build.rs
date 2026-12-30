@@ -9,40 +9,31 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 const VEROVIO_VERSION: &str = "6.5.0";
-const SOURCE_SHA256: &str = "a6cbe8c65ea94ac844411d48112fa4d734effc3579d3bc00942f0158ec30c7da";
-const SOURCE_LIMIT: u64 = 64 * 1024 * 1024;
-
-fn download(url: &str, dest: &Path, limit: u64, expected: Option<&str>) -> Result<(), String> {
-    let response = ureq::get(url)
-        .call()
-        .map_err(|e| format!("download {url}: {e}"))?;
-    let partial = dest.with_extension("partial");
-    let result = (|| {
-        let file = File::create(&partial).map_err(|e| e.to_string())?;
-        let digest = copy_hashed(response.into_body().into_reader(), file, limit)
-            .map_err(|e| format!("download {url}: {e}"))?;
-        if let Some(expected) = expected {
-            verify_hash(&digest, expected)?;
-        }
-        // The destination is owned by this build script inside OUT_DIR.
-        if dest.exists() {
-            fs::remove_file(dest).map_err(|e| e.to_string())?;
-        }
-        fs::rename(&partial, dest).map_err(|e| e.to_string())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(partial);
-    }
-    result
-}
+const PORTABLE_INPUT_SHA256: &str =
+    "5add25bcd55afd0d481cc9f2c95d8b31d3a550e4dd7a72206581256be5eda48d";
+const PORTABLE_NOTICES: [(&str, &str); 3] = [
+    (
+        "COPYING",
+        "8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b",
+    ),
+    (
+        "COPYING.LESSER",
+        "a5681bf9b05db14d86776930017c647ad9e6e56ff6bbcfdf21e5848288dfaf1b",
+    ),
+    (
+        "THIRD_PARTY_NOTICES.md",
+        "465f441d32d716027add54adf630bd00d420244c2db2ce0bb120bdbc38f166b2",
+    ),
+];
 
 fn file_hash(path: &Path, limit: u64) -> Result<String, String> {
     let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     copy_hashed(file, io::sink(), limit).map_err(|e| e.to_string())
 }
 
-// The flag distinguishes external inputs from files generated under OUT_DIR.
-fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
+// Explicit overrides and the checkout must match the full reviewed input set.
+// Published crates fall back to their independently verified portable subset.
+fn source_dir() -> Result<(PathBuf, &'static str), String> {
     if let Some(value) = env::var_os("VEROVIO_SOURCE_DIR") {
         let path = PathBuf::from(value);
         if fs::symlink_metadata(path.join("src")).is_err() {
@@ -52,50 +43,67 @@ fn source_dir(out: &Path) -> Result<(PathBuf, bool), String> {
             ));
         }
         return dunce::canonicalize(path)
-            .map(|path| (path, true))
+            .map(|path| (path, FORK_INPUT_SHA256))
             .map_err(|e| e.to_string());
     }
-    let local = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../verovio");
-    match fs::symlink_metadata(&local) {
-        Ok(_) => {
-            let mut entries =
-                fs::read_dir(&local).map_err(|e| format!("{}: {e}", local.display()))?;
-            if entries.next().is_some() {
-                return dunce::canonicalize(local)
-                    .map(|path| (path, true))
-                    .map_err(|e| e.to_string());
+    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let local = manifest.join("../../verovio");
+    // An unpacked crate can live below an unrelated directory named verovio.
+    // Only the workspace declaring this submodule may select the checkout.
+    let workspace = manifest.join("../..");
+    let checkout = fs::read_to_string(workspace.join(".gitmodules"))
+        .is_ok_and(|contents| contents.lines().any(|line| line.trim() == "path = verovio"));
+    if checkout {
+        match fs::symlink_metadata(&local) {
+            Ok(_) => {
+                let mut entries =
+                    fs::read_dir(&local).map_err(|e| format!("{}: {e}", local.display()))?;
+                if entries.next().is_some() {
+                    return dunce::canonicalize(local)
+                        .map(|path| (path, FORK_INPUT_SHA256))
+                        .map_err(|e| e.to_string());
+                }
             }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("{}: {e}", local.display())),
         }
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-        Err(e) => return Err(format!("{}: {e}", local.display())),
+        if local.is_dir() {
+            println!("cargo:rerun-if-changed={}", local.display());
+        }
     }
-    // An uninitialized submodule directory can later acquire the source.
-    // Do not watch a nonexistent path, which would dirty every Cargo build.
-    if local.is_dir() {
-        println!("cargo:rerun-if-changed={}", local.display());
+    let vendor = manifest.join("vendor/verovio");
+    if fs::symlink_metadata(manifest.join("vendor"))
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_symlink()
+    {
+        return Err("portable source parent is a symlink".into());
     }
-    let tarball = out.join("verovio-source.tar.gz");
-    let valid = file_hash(&tarball, SOURCE_LIMIT)
-        .is_ok_and(|hash| verify_hash(&hash, SOURCE_SHA256).is_ok());
-    if !valid {
-        let url = format!("https://github.com/music-comp/verovio/archive/{NATIVE_PIN}.tar.gz");
-        download(&url, &tarball, SOURCE_LIMIT, Some(SOURCE_SHA256))?;
+    if fs::symlink_metadata(&vendor)
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_symlink()
+    {
+        return Err("portable source root is a symlink".into());
     }
-    // Recreate from the verified archive, never trust an existing extracted tree.
-    let extracted = out.join("verovio-source");
-    if extracted.exists() {
-        fs::remove_dir_all(&extracted).map_err(|e| e.to_string())?;
+    for (name, expected) in PORTABLE_NOTICES {
+        let path = vendor.join(name);
+        println!("cargo:rerun-if-changed={}", path.display());
+        let ty = fs::symlink_metadata(&path)
+            .map_err(|e| format!("{name}: {e}"))?
+            .file_type();
+        if !ty.is_file() {
+            return Err(format!("{name}: expected regular notice"));
+        }
+        verify_hash(&file_hash(&path, u64::MAX)?, expected)?;
     }
-    fs::create_dir_all(&extracted).map_err(|e| e.to_string())?;
-    let file = File::open(&tarball).map_err(|e| e.to_string())?;
-    tar::Archive::new(flate2::read::GzDecoder::new(file))
-        .unpack(&extracted)
-        .map_err(|e| format!("extract source: {e}"))?;
-    let root = extracted.join(format!("verovio-{NATIVE_PIN}"));
-    if !root.join("src").is_dir() {
-        return Err(format!("source archive lacks {}", root.display()));
-    }
-    Ok((root, false))
+    Ok((vendor, PORTABLE_INPUT_SHA256))
+}
+
+fn verified_source() -> Result<(PathBuf, &'static str), String> {
+    let (root, expected) = source_dir()?;
+    verify_hash(&source_identity(&root, true)?, expected)?;
+    Ok((root, expected))
 }
 
 fn source_identity(root: &Path, track_inputs: bool) -> Result<String, String> {
@@ -565,12 +573,13 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
     let generated = out.join("verovio-include");
     #[cfg(feature = "bridge")]
     {
-        let root = PathBuf::from(
-            env::var_os("VEROVIOXIDE_HEADER_DIR")
-                .ok_or("set VEROVIOXIDE_HEADER_DIR to matching fork source for the CXX bridge")?,
-        );
-        let root = dunce::canonicalize(root).map_err(|e| e.to_string())?;
-        verify_hash(&source_identity(&root, true)?, FORK_INPUT_SHA256)?;
+        let root = if let Some(path) = env::var_os("VEROVIOXIDE_HEADER_DIR") {
+            let root = dunce::canonicalize(PathBuf::from(path)).map_err(|e| e.to_string())?;
+            verify_hash(&source_identity(&root, true)?, FORK_INPUT_SHA256)?;
+            root
+        } else {
+            verified_source()?.0
+        };
         fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
         fs::write(
             generated.join("git_commit.h"),
@@ -604,9 +613,9 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
 
 fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), String> {
     let deployment = macos_deployment_target(os)?;
-    let (verovio_dir, track_inputs) = source_dir(out)?;
-    let source = source_identity(&verovio_dir, track_inputs)?;
-    verify_hash(&source, FORK_INPUT_SHA256)?;
+    let (verovio_dir, selected_source) = verified_source()?;
+    // The portable subset is verified above against the full fork provenance.
+    let source = FORK_INPUT_SHA256.to_owned();
     let version_file = verovio_dir.join("include/vrv/vrvdef.h");
     let version = fs::read_to_string(&version_file).map_err(|e| e.to_string())?;
     for (name, expected) in [("MAJOR", "6"), ("MINOR", "5"), ("REVISION", "0")] {
@@ -726,6 +735,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     };
     let config = json!({
         "portable": portable,
+        "selected_source_sha256": selected_source,
         "components": [compiler_config(&compiler), compiler_config(&hb_compiler),
             compiler_config(&woff_compiler), compiler_config(&brotli_compiler)],
         "compiler": compiler.path(),

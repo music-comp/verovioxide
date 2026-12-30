@@ -3,8 +3,9 @@
 The local workspace candidate is 0.4.0. Registry dependency instructions
 apply after publication. Rebuild local prebuilts for the new crate identity.
 
-The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
-source overrides and remove obsolete font feature flags. Leipzig and
+The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. The crate now includes
+the verified portable native source. Remove old source overrides unless you
+need a matching full checkout, and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,
 the safe `Toolkit` supports `register_text_font` and
 `register_music_font` from bytes, their `_base64` forms, and their
@@ -30,7 +31,8 @@ unrelated keys without applying them as options.
 The raw editInfo name remains available as an alias of editResponse.
 The distinct editStatus reports status. Prebuilt use requires a trusted
 local manifest and matching profile. Safe consumers also supply matching
-headers for the local CXX bridge. No remote prebuilt is downloaded.
+headers for the local CXX bridge, bundled by default. No remote prebuilt or
+native source is downloaded by the build script.
 
 First-party licensing is MIT OR Apache-2.0. Third-party components
 retain their respective licences and notices.

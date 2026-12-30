@@ -11,8 +11,9 @@ verovioxide-sys = "0.4"
 ```
 
 The build compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8). A C/C++ toolchain is required.
-Set `VEROVIO_SOURCE_DIR` to a matching local source tree to avoid downloading
-the pinned source archive. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`
+The crate includes a verified portable subset of the pinned source and builds
+without a native-source download. Set `VEROVIO_SOURCE_DIR` to select a
+matching full local source tree instead. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`
 for the entire consumer build.
 
 The default `bundled` feature selects source compilation. No-default
@@ -24,7 +25,8 @@ builds fail. `force-rebuild` always selects source. Cargo can reuse
 unchanged outputs.
 
 The `bridge` feature adds the typed transport used by the safe crate.
-It also requires `VEROVIOXIDE_HEADER_DIR` when consuming a prebuilt.
+It uses the bundled headers by default. Set `VEROVIOXIDE_HEADER_DIR` to
+select matching full-source headers for a prebuilt.
 See [local prebuilt instructions](https://github.com/music-comp/verovioxide/blob/main/docs/local-prebuilt.md)
 for supported profiles and trust requirements.
 

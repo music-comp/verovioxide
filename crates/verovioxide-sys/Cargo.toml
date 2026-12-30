@@ -1,4 +1,5 @@
 [package]
+include = ["**/*", "vendor/verovio/external/midifile/include/.download", "vendor/verovio/external/midifile/src/.download", "vendor/verovio/include/hum/.download", "vendor/verovio/src/hum/.download", "vendor/verovio/tools/.configure"]
 name = "verovioxide-sys"
 version.workspace = true
 edition.workspace = true
@@ -30,11 +31,8 @@ force-rebuild = ["bundled"]
 cxx-build = { version = "=1.0.198", optional = true }
 cc = { version = "1", features = ["parallel"] }
 dunce = "1"
-flate2 = "1"
 sha2 = "0.10"
 serde_json = "1"
-tar = "0.4"
-ureq = "3"
 
 [dependencies]
 cxx = { version = "=1.0.198", optional = true }

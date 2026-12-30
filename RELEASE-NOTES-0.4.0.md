@@ -3,6 +3,13 @@
 This is an unpublished candidate. Registry installation instructions apply
 after publication. The four workspace crates share version 0.4.0.
 
+After publication, install the CLI with
+
+```bash
+export MACOSX_DEPLOYMENT_TARGET=13.3 # macOS
+cargo install --locked --version '=0.4.0' verovioxide-cli
+```
+
 ## Changes
 
 - The CLI provides render, fonts, convert, check, inspect, query, options and
@@ -22,7 +29,8 @@ after publication. The four workspace crates share version 0.4.0.
 ## Migration
 
 Update local source overrides to the pinned music-comp Verovio fork
-`b35e5a63fb611b1adfbd711997876a95496b45a8`. Stock 6.5.0 is incompatible.
+`b35e5a63fb611b1adfbd711997876a95496b45a8`. Stock 6.5.0 is incompatible. The sys crate now includes a verified portable
+source subset and builds without a native-source download.
 Rebuild local prebuilts for the 0.4.0 crate identity, using matching headers,
 profile and toolchain. See [migration notes](MIGRATION-0.4.md) and
 [local prebuilt guidance](docs/local-prebuilt.md).

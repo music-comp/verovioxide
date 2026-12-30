@@ -42,7 +42,7 @@ jobs:
       CXX: ccache c++
       CCACHE_BASEDIR: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
@@ -58,7 +58,7 @@ jobs:
         run: |
           echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
           echo "pin=$(git -C verovio rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ccache
           key: msrv-ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.native.outputs.pin }}-${{ hashFiles('crates/verovioxide-sys/build.rs', 'crates/verovioxide-sys/build_support.rs') }}

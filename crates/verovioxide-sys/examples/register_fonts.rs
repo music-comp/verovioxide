@@ -1,10 +1,19 @@
 //! Register bundled font bytes under application aliases using the raw C API.
-//! File registration is available through the CLI:
-//! ```text
-//! vvoxide fonts check --resources verovio/data \
-//!   --text-font verovio/data/fonts/Tinos-Regular.woff2 \
-//!   --music-font verovio/data/fonts/Bravura.woff2 \
-//!   --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+//! File registration is available through the CLI. Run from the workspace
+//! root after `make build`:
+//! ```bash
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide fonts check --resources verovio/data \
+//!     --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+//!     --music-font verovio/data/fonts/Bravura.woff2 \
+//!     --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+//!   ls "$work"
+//! )
 //! ```
 //! This internal raw-API witness also checks byte and Base64 aliases and glyph outlines.
 use base64::{Engine, engine::general_purpose::STANDARD};

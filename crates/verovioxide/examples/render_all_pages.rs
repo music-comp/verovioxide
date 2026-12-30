@@ -3,29 +3,41 @@
 //! This example demonstrates loading any supported music format (auto-detected)
 //! and rendering all pages to separate SVG files with customizable page dimensions.
 //!
-//! # Usage
+//! # CLI usage
+//!
+//! Run from the workspace root after `make build`. Each block cleans up its outputs.
+//!
+//! From the workspace root, after `make build`, demonstrate four pages with
+//! the small fixture and a filename pattern.
 //!
 //! ```bash
-//! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-//!   --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+//!     --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
+//!   ls "$work"
+//! )
 //! ```
 //!
-//! # Arguments
-//!
-//! - `input`: Path to the input file (MEI, MusicXML, Humdrum, ABC, or PAE)
-//! - `output-prefix`: Prefix for output files (optional, defaults to "page")
-//!
-//! # Output
-//!
-//! Files are named with the pattern: `{prefix}-001.svg`, `{prefix}-002.svg`, etc.
-//!
-//! # Example
+//! The Rust example uses A4-like dimensions and an optional output prefix
+//! (default `page`). The CLI requires `-o`. A4-like dimensions may produce
+//! one page for this small fixture. This block demonstrates the prefix form.
 //!
 //! ```bash
-//! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-//!   --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
-//! The CLI dimensions above demonstrate multiple pages with the small fixture.
-//! The Rust example below uses A4-like dimensions.
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+//!     --page-width 2100 --page-height 2970 -o "$work/score"
+//!   ls "$work"
+//! )
 //! ```
 
 use std::env;

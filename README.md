@@ -14,16 +14,23 @@ this source tree; the published 0.3 release has a different API.
 ## Command line from this workspace
 
 From the source checkout, build the local executable and put it on PATH.
-Use a disposable directory for output.
+Each example block creates a private directory, lists its outputs and removes it
+on exit. Copy any outputs you want to keep before cleanup.
 
 ```sh
-make build
-export PATH="$PWD/bin:$PATH"
-work=$(mktemp -d)
-vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.svg" \
-  --scale 40 --adjust-page-height
-vvoxide --version
-vvoxide render --help
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  make build
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.svg" \
+    --scale 40 --adjust-page-height
+  vvoxide --version
+  vvoxide render --help
+  ls "$work"
+)
 ```
 
 The source-tree CLI renders SVG and PNG from files or stdin, with resource,
@@ -219,19 +226,25 @@ In a recursive source checkout, run from the workspace root. The commands
 below use the same CLI described in the [CLI readme](crates/verovioxide-cli/README.md).
 
 ```sh
-make build
-export PATH="$PWD/bin:$PATH"
-work=$(mktemp -d)
-vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
-  --scale 40 --adjust-page-height
-vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
-vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-  --page-width 600 --page-height 800 -o "$work/page-{page}.svg"
-vvoxide render - --from abc --to svg -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
-vvoxide fonts check --resources verovio/data \
-  --text-font verovio/data/fonts/Tinos-Regular.woff2 \
-  --music-font verovio/data/fonts/Bravura.woff2 \
-  --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  make build
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
+    --scale 40 --adjust-page-height
+  vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
+  vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+    --page-width 600 --page-height 800 -o "$work/page-{page}.svg"
+  vvoxide render - --from abc --to svg -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
+  vvoxide fonts check --resources verovio/data \
+    --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+    --music-font verovio/data/fonts/Bravura.woff2 \
+    --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+  ls "$work"
+)
 ```
 
 The Rust examples remain useful for studying the safe and raw APIs.

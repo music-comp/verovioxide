@@ -1,21 +1,29 @@
 # vvoxide
 
-Render notation through Verovioxide's safe Toolkit. Run the following blocks
-from the source workspace root in the same shell. The checkout is currently
-0.3.0. A future 0.4 registry install is not yet available.
+Render notation through Verovioxide's safe Toolkit. Run each block independently
+from the source workspace root. Build the CLI once with `make build` first. The checkout is currently
+0.3.0. A future 0.4 registry install is not yet available. Each block lists
+its private outputs and removes them on exit. Copy outputs you want to keep
+before cleanup.
 
 ```sh
-make build
-export PATH="$PWD/bin:$PATH"
-work=$(mktemp -d)
-vvoxide --version
-vvoxide render test-fixtures/mei/simple.mei -o "$work/page.svg"
-vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.png" --scale 60
-vvoxide render - --from abc --to svg -o - < test-fixtures/abc/twinkle.abc > "$work/twinkle.svg"
-vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-  --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
-vvoxide render examples/Goldberg-Variationen-1-and-2.musicxml --all-pages -o "$work/book" --to svg
-vvoxide render --help
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  make build
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide --version
+  vvoxide render test-fixtures/mei/simple.mei -o "$work/page.svg"
+  vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.png" --scale 60
+  vvoxide render - --from abc --to svg -o - < test-fixtures/abc/twinkle.abc > "$work/twinkle.svg"
+  vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+    --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
+  vvoxide render examples/Goldberg-Variationen-1-and-2.musicxml --all-pages -o "$work/book" --to svg
+  vvoxide render --help
+  ls "$work"
+)
 ```
 
 Single-file output defaults to SVG without a suffix. A .svg or .png suffix
@@ -40,20 +48,36 @@ resource directory explicitly. An explicit directory takes precedence even in
 the default build and must contain the required native fonts.
 
 ```sh
-cargo build --locked -p verovioxide-cli --no-default-features --message-format=json | \
-  python3 scripts/ci-select-cli.py "$work/minimal-bin"
-PATH="$work/minimal-bin:$PATH" vvoxide render test-fixtures/mei/simple.mei \
-  --resources verovio/data -o "$work/explicit.svg"
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  cargo build --locked -p verovioxide-cli --no-default-features --message-format=json | \
+    python3 scripts/ci-select-cli.py "$work/minimal-bin"
+  PATH="$work/minimal-bin:$PATH" vvoxide render test-fixtures/mei/simple.mei \
+    --resources verovio/data -o "$work/explicit.svg"
+  ls "$work"
+)
 ```
 
 Pass a native JSON object with `--options FILE`. Explicit flags override
 matching JSON keys. For example, create an options file in the disposable directory and run
 
 ```sh
-printf '%s\n' '{"breaksSmartSb":0.5,"scale":75}' > "$work/options.json"
-vvoxide render test-fixtures/mei/simple.mei -o "$work/options.svg" \
-  --options "$work/options.json" --scale 60 --page-width 2100 --page-height 2970 \
-  --adjust-page-height
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  printf '%s\n' '{"breaksSmartSb":0.5,"scale":75}' > "$work/options.json"
+  vvoxide render test-fixtures/mei/simple.mei -o "$work/options.svg" \
+    --options "$work/options.json" --scale 60 --page-width 2100 --page-height 2970 \
+    --adjust-page-height
+  ls "$work"
+)
 ```
 
 Native options are validated by the safe library before loading the score.
@@ -61,14 +85,22 @@ For fonts, supply a text font separately or a music font and its SMuFL metadata
 together. Registration applies to this invocation only.
 
 ```sh
-vvoxide fonts check --resources verovio/data \
-  --text-font verovio/data/fonts/Tinos-Regular.woff2 \
-  --music-font verovio/data/fonts/Bravura.woff2 \
-  --smufl-metadata verovio/data/fonts/Bravura_metadata.json
-vvoxide render test-fixtures/mei/simple.mei -o "$work/fonts.svg" \
-  --text-font verovio/data/fonts/Tinos-Regular.woff2 \
-  --music-font verovio/data/fonts/Bravura.woff2 \
-  --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide fonts check --resources verovio/data \
+    --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+    --music-font verovio/data/fonts/Bravura.woff2 \
+    --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+  vvoxide render test-fixtures/mei/simple.mei -o "$work/fonts.svg" \
+    --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+    --music-font verovio/data/fonts/Bravura.woff2 \
+    --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+  ls "$work"
+)
 ```
 
 Diagnostics go to stderr. Successful stdout contains only the requested bytes
@@ -78,13 +110,21 @@ errors and 1 for runtime failures.
 ## Conversion
 
 ```sh
-vvoxide convert test-fixtures/musicxml/simple.musicxml -o "$work/score.mei"
-vvoxide convert "$work/score.mei" -o "$work/score.mid"
-vvoxide convert - --from musicxml --to mei -o - \
-  < test-fixtures/musicxml/simple.musicxml > "$work/stdin.mei"
-vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o "$work/timing.json"
-vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o "$work/midi.json"
-vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o "$work/expansion.json"
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide convert test-fixtures/musicxml/simple.musicxml -o "$work/score.mei"
+  vvoxide convert "$work/score.mei" -o "$work/score.mid"
+  vvoxide convert - --from musicxml --to mei -o - \
+    < test-fixtures/musicxml/simple.musicxml > "$work/stdin.mei"
+  vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o "$work/timing.json"
+  vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o "$work/midi.json"
+  vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o "$work/expansion.json"
+  ls "$work"
+)
 ```
 
 Native exports include MEI, MusicXML (`xml`), Humdrum (`hum`, `krn`), PAE,
@@ -113,13 +153,21 @@ recovery guarantees. Use trusted score inputs.
 ## Score inspection and queries
 
 ```sh
-vvoxide check test-fixtures/mei/query-ids.mei
-vvoxide inspect test-fixtures/mei/query-ids.mei --from mei --json
-vvoxide query element test-fixtures/mei/query-ids.mei --id p02-d --json
-vvoxide query at test-fixtures/mei/query-ids.mei --ms 750 --json
-vvoxide options --category midi
-vvoxide options --defaults
-vvoxide options --schema
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide check test-fixtures/mei/query-ids.mei
+  vvoxide inspect test-fixtures/mei/query-ids.mei --from mei --json
+  vvoxide query element test-fixtures/mei/query-ids.mei --id p02-d --json
+  vvoxide query at test-fixtures/mei/query-ids.mei --ms 750 --json
+  vvoxide options --category midi
+  vvoxide options --defaults
+  vvoxide options --schema
+  ls "$work"
+)
 ```
 
 Check loads and renders the first page. It does not validate an XML schema.
@@ -148,9 +196,17 @@ An unknown category displays the native category menu. `--defaults`, `--schema` 
 ## Publisher bundle
 
 ```sh
-vvoxide bundle test-fixtures/mei/timing-repeat.mei -o "$work/new-bundle"
-vvoxide bundle - --from musicxml -o "$work/another-bundle" \
-  < test-fixtures/musicxml/simple.musicxml
+(
+  set -eu
+  export PATH="$PWD/bin:$PATH"
+  test -x bin/vvoxide
+  work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  vvoxide bundle test-fixtures/mei/timing-repeat.mei -o "$work/new-bundle"
+  vvoxide bundle - --from musicxml -o "$work/another-bundle" \
+    < test-fixtures/musicxml/simple.musicxml
+  ls "$work"
+)
 ```
 
 The destination must be a new directory under an existing parent. There is

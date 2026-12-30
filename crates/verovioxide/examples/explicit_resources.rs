@@ -1,9 +1,18 @@
 //! Render using a caller-supplied Verovio resource directory.
 //! The CLI equivalent, using the source checkout resources, is
-//! ```text
-//! vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
+//! ```bash
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
+//!   ls "$work"
+//! )
 //! ```
-//! The Rust API below takes DATA INPUT OUTPUT.svg as arguments.
+//! Run from the workspace root after `make build`. The Rust example takes
+//! DATA INPUT OUTPUT.svg as positional arguments.
 use std::path::Path;
 use verovioxide::Toolkit;
 

@@ -3,14 +3,24 @@
 //! This example demonstrates loading a MusicXML file and rendering it to SVG format
 //! using the Verovioxide library with bundled resources.
 //!
-//! # Usage
+//! # CLI usage
+//!
+//! Run from the workspace root after `make build`. The block cleans up its outputs.
 //!
 //! ```bash
-//! vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
-//!   --scale 40 --adjust-page-height
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
+//!     --scale 40 --adjust-page-height
+//!   ls "$work"
+//! )
 //! ```
 //!
-//! # Arguments
+//! # Rust example arguments
 //!
 //! - `input.musicxml`: Path to the input MusicXML file (required)
 //! - `output.svg`: Path for the output SVG file (optional, defaults to "output.svg")
@@ -18,8 +28,16 @@
 //! # Example
 //!
 //! ```bash
-//! vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/rendered.svg" \
-//!   --scale 40 --adjust-page-height
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/rendered.svg" \
+//!     --scale 40 --adjust-page-height
+//!   ls "$work"
+//! )
 //! ```
 
 use std::env;

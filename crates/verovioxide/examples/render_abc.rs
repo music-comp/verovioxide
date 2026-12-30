@@ -4,16 +4,26 @@
 //! ABC notation is a text-based music notation format that is easy to
 //! write and read.
 //!
-//! # Usage
+//! # CLI usage
+//!
+//! Run from the workspace root after `make build`. The block cleans up its outputs.
 //!
 //! ```bash
-//! vvoxide render - --from abc --to svg --scale 60 --page-width 2100 \
-//!   --adjust-page-height -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
+//! (
+//!   set -eu
+//!   export PATH="$PWD/bin:$PATH"
+//!   test -x bin/vvoxide
+//!   work=$(mktemp -d "${TMPDIR:-/tmp}/vvoxide-doc.XXXXXX")
+//!   trap 'rm -rf "$work"' EXIT
+//!   vvoxide render - --from abc --to svg --scale 60 --page-width 2100 \
+//!     --adjust-page-height -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
+//!   ls "$work"
+//! )
 //! ```
 //!
 //! # Output
 //!
-//! Produces a Twinkle SVG. Run from the workspace root after the setup in the root README.
+//! Produces a Twinkle SVG. The CLI output is removed on exit.
 //!
 //! # About ABC Notation
 //!

@@ -9,9 +9,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "crates/verovioxide-sys/vendor/verovio"
-PIN = "b35e5a63fb611b1adfbd711997876a95496b45a8"
-FULL = "d058b4152b27105ac4b7a842a93f6f3e898e11f133b576a00b5cb154db2f3c05"
-PORTABLE = "5add25bcd55afd0d481cc9f2c95d8b31d3a550e4dd7a72206581256be5eda48d"
+PIN = "1bd63c49c5fbb148af60a26f964b7e63ad30bbd5"
+FULL = "4ab06cbda2afc3f3d606fd80ecdf1ade7179a8c01b8c69dc62ad054866308d28"
+PORTABLE = "7453088d51a08acdc5964db1f076cc611e9cc3bc6ed53b2fd7a4592a5900fb52"
 DIRS = ("src", "include", "libmei/dist", "libmei/addons", "tools", "external")
 OMIT = {
     "tools/main.cpp", "tools/get_git_commit.sh", "tools/python_metadata.py",

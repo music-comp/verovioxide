@@ -4,7 +4,7 @@ For 0.4.1, rebuild local prebuilts against the new native pin. The bundled
 build includes the fixes automatically. The safe Rust API remains compatible
 with 0.4.0.
 
-The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. The crate now includes
+The pinned music-comp Verovio 6.5.0 fork (1bd63c49) is the sole supported native source. Stock 6.5.0 is incompatible. The crate now includes
 the verified portable native source. Remove old source overrides unless you
 need a matching full checkout, and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,

@@ -47,7 +47,7 @@ fn help_and_version_do_not_require_bundled_extracted_resources() {
     assert!(
         text.contains(concat!("vvoxide ", env!("CARGO_PKG_VERSION")))
             && text.contains("6.5.0")
-            && text.contains("b35e5a63")
+            && text.contains("1bd63c49")
     );
     assert!(version.stderr.is_empty());
 }

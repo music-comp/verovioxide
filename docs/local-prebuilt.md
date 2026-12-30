@@ -1,8 +1,8 @@
 # Local native prebuilts
 
-The 0.4.1 candidate requires a newly produced 0.4.1 core. The current source pin is [b35e5a63](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8).
-Regenerate the core and manifest for this pin. Bundles produced for 86695068
-are incompatible, even though both forks report engine version 6.5.0.
+The 0.4.1 candidate requires a newly produced 0.4.1 core. The current source pin is [1bd63c49](https://github.com/music-comp/verovio/tree/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5).
+Regenerate the core and manifest for this pin. Earlier bundles, including 0.4.0,
+are incompatible even though both builds report engine version 6.5.0.
 
 The prebuilt feature accepts a caller-selected **trusted local** manifest.
 The caller must establish the provenance of that manifest and archive.

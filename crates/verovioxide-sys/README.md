@@ -10,7 +10,7 @@ Add the raw bindings to your `Cargo.toml`.
 verovioxide-sys = "0.4"
 ```
 
-For linked builds, Cargo compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8). A C/C++ toolchain is required.
+For linked builds, Cargo compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5). A C/C++ toolchain is required.
 The [docs.rs build environment](https://docs.rs/about/builds) sets
 `DOCS_RS=1`. In that environment the build script skips native compilation
 and linking so Rustdoc can document the Rust declarations within the memory

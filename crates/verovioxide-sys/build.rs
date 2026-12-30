@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 const VEROVIO_VERSION: &str = "6.5.0";
 const PORTABLE_INPUT_SHA256: &str =
-    "5add25bcd55afd0d481cc9f2c95d8b31d3a550e4dd7a72206581256be5eda48d";
+    "7453088d51a08acdc5964db1f076cc611e9cc3bc6ed53b2fd7a4592a5900fb52";
 const PORTABLE_NOTICES: [(&str, &str); 3] = [
     (
         "COPYING",
@@ -244,8 +244,8 @@ fn native_config(
 
 // A portable contract for fork host-native GNU/Linux and macOS builds.
 // The source digest covers every consumed upstream input and its headers.
-const FORK_INPUT_SHA256: &str = "d058b4152b27105ac4b7a842a93f6f3e898e11f133b576a00b5cb154db2f3c05";
-const NATIVE_PIN: &str = "b35e5a63fb611b1adfbd711997876a95496b45a8";
+const FORK_INPUT_SHA256: &str = "4ab06cbda2afc3f3d606fd80ecdf1ade7179a8c01b8c69dc62ad054866308d28";
+const NATIVE_PIN: &str = "1bd63c49c5fbb148af60a26f964b7e63ad30bbd5";
 
 fn tool_identity(tool: &cc::Tool, cpp: bool) -> Result<serde_json::Value, String> {
     use std::process::{Command, Stdio};
@@ -558,7 +558,7 @@ fn prebuilt(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), 
         fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
         fs::write(
             generated.join("git_commit.h"),
-            "#define GIT_COMMIT \"[b35e5a63fb611b1adfbd711997876a95496b45a8]\"\n",
+            "#define GIT_COMMIT \"[1bd63c49c5fbb148af60a26f964b7e63ad30bbd5]\"\n",
         )
         .map_err(|e| e.to_string())?;
         compile_bridge(&root, &generated, os, target_env, &deployment);
@@ -609,7 +609,7 @@ fn bundled(out: &Path, target: &str, os: &str, target_env: &str) -> Result<(), S
     fs::create_dir_all(&generated).map_err(|e| e.to_string())?;
     fs::write(
         generated.join("git_commit.h"),
-        "#define GIT_COMMIT \"[b35e5a63fb611b1adfbd711997876a95496b45a8]\"\n",
+        "#define GIT_COMMIT \"[1bd63c49c5fbb148af60a26f964b7e63ad30bbd5]\"\n",
     )
     .map_err(|e| e.to_string())?;
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());

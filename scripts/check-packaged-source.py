@@ -79,7 +79,7 @@ def main():
             f'[patch.crates-io]\n{patches}\n')
         (consumer / "src/main.rs").write_text(
             'fn main() { let mut t = verovioxide::Toolkit::new().unwrap(); '
-            'assert!(t.version().contains("b35e5a63fb611b1adfbd711997876a95496b45a8")); '
+            'assert!(t.version().contains("1bd63c49c5fbb148af60a26f964b7e63ad30bbd5")); '
             'let score = std::env::args().nth(1).unwrap(); '
             't.load_file(std::path::Path::new(&score)).unwrap(); '
             'assert!(t.render_to_svg(1).unwrap().contains("<svg")); }')

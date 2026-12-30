@@ -7,7 +7,7 @@
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
 engraving library. Verovioxide 0.4.1 bundles the
-[Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8)
+[Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5)
 and requires Rust 1.85 or newer, a C compiler and a C++20 compiler.
 See [C++ capabilities and Rust coverage](#c-capabilities-and-rust-coverage)
 or [migrate from 0.3](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md).
@@ -138,9 +138,9 @@ enabling `setLocale` because it changes process-global locale.
 ## C++ capabilities and Rust coverage
 
 Verovioxide 0.4.1 covers all 69 documented declarations in Verovio 6.5.0’s
-[`vrv::Toolkit`](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkit.h#L38-L753),
+[`vrv::Toolkit`](https://github.com/music-comp/verovio/blob/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5/include/vrv/toolkit.h#L38-L753),
 including construction and destruction, plus the three
-[environment functions](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkitdef.h#L49-L56).
+[environment functions](https://github.com/music-comp/verovio/blob/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5/include/vrv/toolkitdef.h#L49-L56).
 The table pairs representative C++ entry points with their safe Rust equivalents.
 
 | Task | Verovio C++ | Verovioxide Rust |
@@ -163,7 +163,7 @@ Rust adds PNG rasterisation via the `png` feature and MIDI parsing via
 
 ### What remains outside the safe API
 
-The C++ header also lists [16 public helpers outside the documented Toolkit API](https://github.com/music-comp/verovio/blob/b35e5a63fb611b1adfbd711997876a95496b45a8/include/vrv/toolkit.h#L757-L861).
+The C++ header also lists [16 public helpers outside the documented Toolkit API](https://github.com/music-comp/verovio/blob/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5/include/vrv/toolkit.h#L757-L861).
 Rust leaves these unwrapped.
 
 | C++ helpers | Rust alternative or limitation |

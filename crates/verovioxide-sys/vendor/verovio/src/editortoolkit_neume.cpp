@@ -3783,8 +3783,7 @@ bool EditorToolkitNeume::ChangeStaff(std::string elementId)
     }
 
     Layer *parent = vrv_cast<Layer *>(element->GetFirstAncestor(LAYER));
-    Staff *sParent = vrv_cast<Staff *>(parent->GetFirstAncestor(STAFF));
-    assert(parent);
+    Staff *sParent = parent ? vrv_cast<Staff *>(parent->GetFirstAncestor(STAFF)) : NULL;
     if (parent == NULL || sParent == NULL) {
         LogError("Couldn't find staff parent of element with id '{}'", elementId);
         m_editStatus["status"] = "FAILURE";
@@ -3793,7 +3792,6 @@ bool EditorToolkitNeume::ChangeStaff(std::string elementId)
     }
 
     Layer *layer = vrv_cast<Layer *>(staff->FindDescendantByType(LAYER));
-    assert(LAYER);
     if (layer == NULL) {
         LogError("Couldn't find layer child of staff. This should not happen");
         m_editStatus["status"] = "FAILURE";
@@ -3952,8 +3950,7 @@ bool EditorToolkitNeume::ChangeStaffTo(std::string elementId, std::string staffI
     }
 
     Layer *parent = dynamic_cast<Layer *>(element->GetFirstAncestor(LAYER));
-    Staff *sParent = dynamic_cast<Staff *>(parent->GetFirstAncestor(STAFF));
-    assert(parent);
+    Staff *sParent = parent ? dynamic_cast<Staff *>(parent->GetFirstAncestor(STAFF)) : NULL;
     if (parent == NULL || sParent == NULL) {
         LogError("Couldn't find staff parent of element with id '{}'", elementId);
         m_editStatus["status"] = "FAILURE";
@@ -3962,7 +3959,6 @@ bool EditorToolkitNeume::ChangeStaffTo(std::string elementId, std::string staffI
     }
 
     Layer *layer = dynamic_cast<Layer *>(staff->FindDescendantByType(LAYER));
-    assert(LAYER);
     if (layer == NULL) {
         LogError("Couldn't find layer child of staff. This should not happen");
         m_editStatus["status"] = "FAILURE";

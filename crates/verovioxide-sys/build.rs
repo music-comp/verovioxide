@@ -31,49 +31,22 @@ fn file_hash(path: &Path, limit: u64) -> Result<String, String> {
     copy_hashed(file, io::sink(), limit).map_err(|e| e.to_string())
 }
 
-// Explicit overrides and the checkout must match the full reviewed input set.
-// Published crates fall back to their independently verified portable subset.
+// The portable tree is always the default. A full checkout is opt-in.
 fn source_dir() -> Result<(PathBuf, &'static str), String> {
-    if let Some(value) = env::var_os("VEROVIO_SOURCE_DIR") {
-        let path = PathBuf::from(value);
-        if fs::symlink_metadata(path.join("src")).is_err() {
+    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let override_path = env::var_os("VEROVIO_SOURCE_DIR").map(PathBuf::from);
+    let (vendor, full) = build_support::source_selection(&manifest, override_path.as_deref());
+    if full {
+        if fs::symlink_metadata(vendor.join("src")).is_err() {
             return Err(format!(
                 "VEROVIO_SOURCE_DIR={} must contain src/",
-                path.display()
+                vendor.display()
             ));
         }
-        return dunce::canonicalize(path)
+        return dunce::canonicalize(vendor)
             .map(|path| (path, FORK_INPUT_SHA256))
             .map_err(|e| e.to_string());
     }
-    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-    let local = manifest.join("../../verovio");
-    // An unpacked crate can live below an unrelated directory named verovio.
-    // Only the workspace declaring this submodule may select the checkout.
-    let checkout = build_support::workspace_gitmodules(&manifest).is_some_and(|file| {
-        println!("cargo:rerun-if-changed={}", file.display());
-        fs::read_to_string(file)
-            .is_ok_and(|contents| contents.lines().any(|line| line.trim() == "path = verovio"))
-    });
-    if checkout {
-        match fs::symlink_metadata(&local) {
-            Ok(_) => {
-                let mut entries =
-                    fs::read_dir(&local).map_err(|e| format!("{}: {e}", local.display()))?;
-                if entries.next().is_some() {
-                    return dunce::canonicalize(local)
-                        .map(|path| (path, FORK_INPUT_SHA256))
-                        .map_err(|e| e.to_string());
-                }
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("{}: {e}", local.display())),
-        }
-        if local.is_dir() {
-            println!("cargo:rerun-if-changed={}", local.display());
-        }
-    }
-    let vendor = manifest.join("vendor/verovio");
     if fs::symlink_metadata(manifest.join("vendor"))
         .map_err(|e| e.to_string())?
         .file_type()

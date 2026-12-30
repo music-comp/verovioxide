@@ -169,12 +169,13 @@ pub fn collect_inputs(
     Ok(())
 }
 
-/// Locate the submodule declaration only in the workspace's sys crate layout.
-/// Registry package directories must never inherit a nearby checkout.
-pub fn workspace_gitmodules(manifest: &std::path::Path) -> Option<std::path::PathBuf> {
-    if manifest.file_name()? != "verovioxide-sys" || manifest.parent()?.file_name()? != "crates" {
-        return None;
+/// Select the portable source unless the caller explicitly supplies a full tree.
+pub fn source_selection(
+    manifest: &std::path::Path,
+    override_path: Option<&std::path::Path>,
+) -> (std::path::PathBuf, bool) {
+    match override_path {
+        Some(path) => (path.to_owned(), true),
+        None => (manifest.join("vendor/verovio"), false),
     }
-    let file = manifest.parent()?.parent()?.join(".gitmodules");
-    file.is_file().then_some(file)
 }

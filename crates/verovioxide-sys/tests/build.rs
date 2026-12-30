@@ -168,20 +168,41 @@ fn source_inputs_reject_links_and_special_files() {
 }
 
 #[test]
-fn workspace_submodule_declaration_is_scoped_to_the_workspace_layout() {
+fn source_selection_ignores_ambient_metadata_and_respects_explicit_override() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
     let manifest = root.join("crates/verovioxide-sys");
     std::fs::create_dir_all(&manifest).unwrap();
-    assert!(build_support::workspace_gitmodules(&manifest).is_none());
-    let declaration = root.join(".gitmodules");
-    std::fs::write(&declaration, "[submodule \"verovio\"]\npath = verovio\n").unwrap();
+    let portable = manifest.join("vendor/verovio");
     assert_eq!(
-        build_support::workspace_gitmodules(&manifest),
-        Some(declaration)
+        build_support::source_selection(&manifest, None),
+        (portable.clone(), false)
     );
-    assert!(
-        build_support::workspace_gitmodules(&root.join("registry/verovioxide-sys-0.4.0")).is_none()
+
+    // A checkout appearing after the first build must not change the default.
+    std::fs::write(
+        root.join(".gitmodules"),
+        "[submodule \"verovio\"]\npath = verovio\n",
+    )
+    .unwrap();
+    let checkout = root.join("verovio");
+    std::fs::create_dir_all(checkout.join("src")).unwrap();
+    assert_eq!(
+        build_support::source_selection(&manifest, None),
+        (portable.clone(), false)
     );
-    assert!(build_support::workspace_gitmodules(&root.join("verovioxide-sys")).is_none());
+
+    let missing = root.join("missing");
+    assert_eq!(
+        build_support::source_selection(&manifest, Some(&missing)),
+        (missing, true)
+    );
+    assert_eq!(
+        build_support::source_selection(&manifest, Some(&checkout)),
+        (checkout, true)
+    );
+    assert_eq!(
+        build_support::source_selection(&manifest, None),
+        (portable, false)
+    );
 }

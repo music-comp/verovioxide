@@ -336,6 +336,27 @@ fn bundle_rejects_existing_and_invalid_destinations_without_changes() {
     let result = run(&score, &output, &["--force"], None);
     assert_eq!(result.status.code(), Some(2));
     assert!(!output.exists());
+    let missing_font = temp.path().join("missing.woff2");
+    let result = run(
+        &score,
+        &output,
+        &["--text-font", missing_font.to_str().unwrap()],
+        None,
+    );
+    assert_eq!(result.status.code(), Some(1));
+    assert!(!output.exists());
+    let result = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
+        .arg("bundle")
+        .arg(&score)
+        .arg("-o")
+        .arg(&output)
+        .arg("--resources")
+        .arg(temp.path().join("missing-resources"))
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(1));
+    assert!(result.stdout.is_empty());
+    assert!(!output.exists());
     let result = run(&temp.path().join("missing.mei"), &output, &[], None);
     assert_eq!(result.status.code(), Some(1));
     assert!(!output.exists());

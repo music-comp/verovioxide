@@ -13,21 +13,23 @@ this source tree; the published 0.3 release has a different API.
 
 ## Command line from this workspace
 
-Build and install the local executable with `make build`. Then render a page
-from a MusicXML or MEI file.
+From the source checkout, build the local executable and put it on PATH.
+Use a disposable directory for output.
 
 ```sh
 make build
-./bin/vvoxide render test-fixtures/musicxml/simple.musicxml -o page.svg
-./bin/vvoxide --version
-./bin/vvoxide render --help
+export PATH="$PWD/bin:$PATH"
+work=$(mktemp -d)
+vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.svg" \
+  --scale 40 --adjust-page-height
+vvoxide --version
+vvoxide render --help
 ```
 
-Use `--page N` to select a one-based page and `--force` to replace an
-existing SVG. Contributors can add the local binary to their path with
-`export PATH="$PWD/bin:$PATH"`. The source-tree CLI renders SVG and PNG from files or stdin, with resource,
+The source-tree CLI renders SVG and PNG from files or stdin, with resource,
 option, font and multi-page controls. See [the CLI readme](crates/verovioxide-cli/README.md)
-for details.
+for runnable recipes. The current workspace version is 0.3.0. These commands
+describe the checkout, and a future 0.4 registry install is not yet available.
 
 ## Getting started
 
@@ -136,7 +138,7 @@ fn inspect(toolkit: &Toolkit) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The compiled example is also in the API documentation for
+The API example is also in the documentation for
 `Toolkit::render_to_midi_bytes`. MIDI synthesis output is outside the scope
 of this library.
 
@@ -213,18 +215,31 @@ exception barrier's recovery guarantees.
 
 ## Examples and development
 
-```bash
-git clone --recursive https://github.com/music-comp/verovioxide.git
-cd verovioxide
-export MACOSX_DEPLOYMENT_TARGET=13.3  # macOS
-cargo run --locked -p verovioxide --example render_musicxml -- \
-  test-fixtures/musicxml/simple.musicxml simple.svg
-cargo run --locked -p verovioxide --no-default-features --example explicit_resources -- \
-  verovio/data test-fixtures/mei/simple.mei explicit.svg
-mkdir -p output-dir
-cargo run --locked -p verovioxide --example render_all_pages -- \
-  test-fixtures/mei/pagination.mei output-dir/page
+In a recursive source checkout, run from the workspace root. The commands
+below use the same CLI described in the [CLI readme](crates/verovioxide-cli/README.md).
+
+```sh
+make build
+export PATH="$PWD/bin:$PATH"
+work=$(mktemp -d)
+vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
+  --scale 40 --adjust-page-height
+vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
+vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+  --page-width 600 --page-height 800 -o "$work/page-{page}.svg"
+vvoxide render - --from abc --to svg -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
+vvoxide fonts check --resources verovio/data \
+  --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+  --music-font verovio/data/fonts/Bravura.woff2 \
+  --smufl-metadata verovio/data/fonts/Bravura_metadata.json
 ```
+
+The Rust examples remain useful for studying the safe and raw APIs.
+`contract_witness` is an internal 19-output source/prebuilt comparison
+program. The raw `register_fonts` example additionally exercises byte,
+Base64 and file registration and compares glyph geometry. See the
+[example sources](crates/verovioxide/examples) and [raw example](crates/verovioxide-sys/examples/register_fonts.rs).
+The CLI font flags use file registration.
 
 Run `make help` for the local checks. `make coverage` measures Rust
 lines with sys and native code excluded. Run

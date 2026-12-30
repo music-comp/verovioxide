@@ -6,7 +6,8 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run -p verovioxide --example render_all_pages -- input.mei [output-prefix]
+//! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+//!   --page-width 2100 --page-height 2970 -o "$work/score-{page}.svg"
 //! ```
 //!
 //! # Arguments
@@ -21,7 +22,8 @@
 //! # Example
 //!
 //! ```bash
-//! cargo run -p verovioxide --example render_all_pages -- test-fixtures/mei/pagination.mei score
+//! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+//!   --page-width 2100 --page-height 2970 -o "$work/score-{page}.svg"
 //! # Produces: score-001.svg, score-002.svg, ...
 //! ```
 

@@ -161,6 +161,27 @@ jobs:
           cargo test --locked -p verovioxide-sys --no-default-features --all-targets
           cargo test --locked -p verovioxide-sys --no-default-features --features bundled,test-hooks --all-targets
 
+      - name: Build and select workspace CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.all-features }}" == "true" ]]; then
+            cargo build --locked --workspace --all-features --message-format=json
+          else
+            cargo build --locked --workspace --features verovioxide-sys/force-rebuild --message-format=json
+          fi | python3 scripts/ci-select-cli.py "$RUNNER_TEMP/cli-normal/bin"
+          echo "$RUNNER_TEMP/cli-normal/bin" >> "$GITHUB_PATH"
+
+      - name: Render MusicXML fixture with CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "${RUNNER_TEMP}/render.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/output.svg" --to svg
+          grep -q '<svg' "$work/output.svg"
+          grep -q 'class="note' "$work/output.svg"
+
       - name: Render with explicit resources
         if: inputs.quality
         shell: bash
@@ -168,23 +189,17 @@ jobs:
           set -euo pipefail
           work=$(mktemp -d "${RUNNER_TEMP}/explicit.XXXXXX")
           trap 'rm -rf "$work"' EXIT
-          output="$work/output.svg"
-          cargo run --locked -p verovioxide --no-default-features --example explicit_resources -- verovio/data test-fixtures/mei/simple.mei "$output"
-          grep -q '<svg' "$output"
+          cargo build --locked -p verovioxide-cli --no-default-features --message-format=json |
+            python3 scripts/ci-select-cli.py "$work/bin"
+          PATH="$work/bin:$PATH" vvoxide render test-fixtures/mei/simple.mei \
+            --resources verovio/data -o "$work/output.svg" --to svg
+          grep -q '<svg' "$work/output.svg"
+          grep -q 'class="note' "$work/output.svg"
 
-      - name: Render MusicXML fixture
+      - name: Check workspace Goldberg score
+        if: inputs.quality
         shell: bash
-        run: |
-          set -euo pipefail
-          output=$(mktemp "${RUNNER_TEMP}/render.XXXXXX")
-          trap 'rm -f "$output"' EXIT
-          if [[ "${{ inputs.all-features }}" == "true" ]]; then
-            cargo run --locked --example render_musicxml --all-features -- test-fixtures/musicxml/simple.musicxml "$output"
-          else
-            cargo run --locked --example render_musicxml --features verovioxide-sys/force-rebuild -- test-fixtures/musicxml/simple.musicxml "$output"
-          fi
-          grep -q '<svg' "$output"
-          grep -q 'class="note' "$output"
+        run: python3 scripts/check-goldberg.py
 
       - name: Compiler cache statistics
         if: always()

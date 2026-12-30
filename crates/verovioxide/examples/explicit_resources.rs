@@ -1,5 +1,9 @@
 //! Render using a caller-supplied Verovio resource directory.
-//! cargo run -p verovioxide --no-default-features --example explicit_resources -- DATA INPUT OUTPUT.svg
+//! The CLI equivalent, using the source checkout resources, is
+//! ```text
+//! vvoxide render test-fixtures/mei/simple.mei --resources verovio/data -o "$work/explicit.svg"
+//! ```
+//! The Rust API below takes DATA INPUT OUTPUT.svg as arguments.
 use std::path::Path;
 use verovioxide::Toolkit;
 

@@ -2,7 +2,8 @@
 
 Pull requests targeting main, release/0.4.x or hardening/** and pushes to those branches run Linux stable and beta. Stable adds formatting, all-target
 Clippy and warning-denied docs, supported feature tests and a real explicit
-resource example and explicitly enabled binding fault hooks. Both run locked workspace tests and a MusicXML render.
+resource CLI smoke test and explicitly enabled binding fault hooks. Both run locked workspace tests and a MusicXML CLI render. The stable quality leg also checks the workspace
+Goldberg score.
 Only pull-request runs cancel their predecessors. Rust 1.85 is checked with
 the committed lock and with a fresh MSRV-compatible resolution.
 

@@ -1,5 +1,8 @@
 //! Write the deterministic Toolkit outputs used to compare source and prebuilt cores.
-//! Pass a new output directory as the sole argument.
+//! Internal source/prebuilt parity witness. Its 19 raw outputs include effective
+//! options and native help that are not all exposed as CLI files. For user score
+//! artifacts use `vvoxide bundle` and `vvoxide query`. Pass a new output directory
+//! as the sole argument when invoking the built witness internally.
 use std::path::Path;
 use verovioxide::Toolkit;
 

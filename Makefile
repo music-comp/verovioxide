@@ -1,6 +1,6 @@
 # Library workspace checks. No target removes user outputs or publishes.
 .DEFAULT_GOAL := help
-.PHONY: help info build build-release check check-all test lint format coverage coverage-html package publish-dry-run check-tools tracked-files verovio
+.PHONY: help info build build-release check check-all test lint format coverage coverage-html package publish-dry-run check-tools tracked-files verovio check-goldberg
 
 help:
 	@printf '%s\n' 'Verovioxide workspace' \
@@ -9,6 +9,7 @@ help:
 	  'check-all              Build, lint and coverage' \
 	  'test / lint / format   Workspace tests, lint or formatting' \
 	  'coverage               Rust line coverage, 95% minimum (sys excluded)' \
+	  'check-goldberg         Exercise the workspace long score with vvoxide' \
 	  'package                Verify workspace packages in a new temporary target' \
 	  'publish-dry-run        Cargo workspace publish dry run only'
 
@@ -39,6 +40,9 @@ coverage:
 
 coverage-html:
 	RUST_TEST_THREADS=1 cargo llvm-cov --workspace --locked --html --ignore-filename-regex 'verovioxide-sys' --fail-under-lines 95
+
+check-goldberg: build
+	PATH="$(CURDIR)/bin:$$PATH" python3 scripts/check-goldberg.py
 
 check-tools:
 	@command -v rustc

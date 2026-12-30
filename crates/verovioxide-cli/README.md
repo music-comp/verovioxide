@@ -1,18 +1,21 @@
 # vvoxide
 
-Render notation through Verovioxide's safe Toolkit. From the workspace run
-`make build` and use the installed `./bin/vvoxide`.
+Render notation through Verovioxide's safe Toolkit. Run the following blocks
+from the source workspace root in the same shell. The checkout is currently
+0.3.0. A future 0.4 registry install is not yet available.
 
 ```sh
-./bin/vvoxide --version
-./bin/vvoxide render test-fixtures/mei/simple.mei -o page.svg
-./bin/vvoxide render test-fixtures/musicxml/simple.musicxml -o page.png --scale 60
-./bin/vvoxide render - --from abc --to svg -o - < test-fixtures/abc/twinkle.abc > page.svg
-./bin/vvoxide render examples/Goldberg-Variationen-1-and-2.musicxml \
-  --all-pages -o 'score-{page}.svg'
-./bin/vvoxide render examples/Goldberg-Variationen-1-and-2.musicxml \
-  --all-pages -o book --to svg
-./bin/vvoxide render --help
+make build
+export PATH="$PWD/bin:$PATH"
+work=$(mktemp -d)
+vvoxide --version
+vvoxide render test-fixtures/mei/simple.mei -o "$work/page.svg"
+vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/page.png" --scale 60
+vvoxide render - --from abc --to svg -o - < test-fixtures/abc/twinkle.abc > "$work/twinkle.svg"
+vvoxide render test-fixtures/mei/pagination.mei --all-pages \
+  --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
+vvoxide render examples/Goldberg-Variationen-1-and-2.musicxml --all-pages -o "$work/book" --to svg
+vvoxide render --help
 ```
 
 Single-file output defaults to SVG without a suffix. A .svg or .png suffix
@@ -37,18 +40,19 @@ resource directory explicitly. An explicit directory takes precedence even in
 the default build and must contain the required native fonts.
 
 ```sh
-cargo build --locked -p verovioxide-cli --no-default-features --target-dir target/cli-minimal
-target/cli-minimal/debug/vvoxide render test-fixtures/mei/simple.mei \
-  --resources verovio/data -o explicit.svg
+cargo build --locked -p verovioxide-cli --no-default-features --message-format=json | \
+  python3 scripts/ci-select-cli.py "$work/minimal-bin"
+PATH="$work/minimal-bin:$PATH" vvoxide render test-fixtures/mei/simple.mei \
+  --resources verovio/data -o "$work/explicit.svg"
 ```
 
 Pass a native JSON object with `--options FILE`. Explicit flags override
-matching JSON keys. For example, save `{"breaksSmartSb":0.5,"scale":75}` as
-`options.json`, then run
+matching JSON keys. For example, create an options file in the disposable directory and run
 
 ```sh
-./bin/vvoxide render test-fixtures/mei/simple.mei -o page.svg --force \
-  --options options.json --scale 60 --page-width 2100 --page-height 2970 \
+printf '%s\n' '{"breaksSmartSb":0.5,"scale":75}' > "$work/options.json"
+vvoxide render test-fixtures/mei/simple.mei -o "$work/options.svg" \
+  --options "$work/options.json" --scale 60 --page-width 2100 --page-height 2970 \
   --adjust-page-height
 ```
 
@@ -57,11 +61,11 @@ For fonts, supply a text font separately or a music font and its SMuFL metadata
 together. Registration applies to this invocation only.
 
 ```sh
-./bin/vvoxide fonts check --resources verovio/data \
+vvoxide fonts check --resources verovio/data \
   --text-font verovio/data/fonts/Tinos-Regular.woff2 \
   --music-font verovio/data/fonts/Bravura.woff2 \
   --smufl-metadata verovio/data/fonts/Bravura_metadata.json
-./bin/vvoxide render test-fixtures/mei/simple.mei -o fonts.svg \
+vvoxide render test-fixtures/mei/simple.mei -o "$work/fonts.svg" \
   --text-font verovio/data/fonts/Tinos-Regular.woff2 \
   --music-font verovio/data/fonts/Bravura.woff2 \
   --smufl-metadata verovio/data/fonts/Bravura_metadata.json
@@ -74,13 +78,13 @@ errors and 1 for runtime failures.
 ## Conversion
 
 ```sh
-./bin/vvoxide convert test-fixtures/musicxml/simple.musicxml -o score.mei
-./bin/vvoxide convert score.mei -o score.mid
-./bin/vvoxide convert - --from musicxml --to mei -o - \
-  < test-fixtures/musicxml/simple.musicxml > score.mei
-./bin/vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o timing.json
-./bin/vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o midi.json
-./bin/vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o expansion.json
+vvoxide convert test-fixtures/musicxml/simple.musicxml -o "$work/score.mei"
+vvoxide convert "$work/score.mei" -o "$work/score.mid"
+vvoxide convert - --from musicxml --to mei -o - \
+  < test-fixtures/musicxml/simple.musicxml > "$work/stdin.mei"
+vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o "$work/timing.json"
+vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o "$work/midi.json"
+vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o "$work/expansion.json"
 ```
 
 Native exports include MEI, MusicXML (`xml`), Humdrum (`hum`, `krn`), PAE,
@@ -96,22 +100,26 @@ MIDI JSON uses seconds for `time` and `duration`, with ticks and PPQ also
 provided. Expansion maps associate score identities with their expansions.
 Native formats can lose notation features during conversion.
 
-The pinned engine currently emits invalid PAE clef bytes for ordinary scores;
-the CLI rejects these exports before installing a file. Humdrum export can
-emit native diagnostic bytes to stdout and insert diagnostic markers into the
-payload. These native issues require an engine update. Use file output for
-Humdrum only with awareness of this limitation.
+PAE and Humdrum export are implemented but remain blocked for verified use.
+The pinned engine can emit invalid PAE clef bytes, which the CLI rejects, and
+Humdrum can emit diagnostic bytes to stdout and markers into the payload.
+No working export recipe is claimed for either format.
+
+The shared input guard rejects recognizable XML/ABC importer mismatches.
+It is limited to those recognizable cases. Native assertions, invalid pointers,
+termination and allocation exhaustion remain outside the exception barrier's
+recovery guarantees. Use trusted score inputs.
 
 ## Score inspection and queries
 
 ```sh
-./bin/vvoxide check test-fixtures/mei/query-ids.mei
-./bin/vvoxide inspect test-fixtures/mei/query-ids.mei --from mei --json
-./bin/vvoxide query element test-fixtures/mei/query-ids.mei --id p02-d --json
-./bin/vvoxide query at test-fixtures/mei/query-ids.mei --ms 750 --json
-./bin/vvoxide options --category midi
-./bin/vvoxide options --defaults
-./bin/vvoxide options --schema
+vvoxide check test-fixtures/mei/query-ids.mei
+vvoxide inspect test-fixtures/mei/query-ids.mei --from mei --json
+vvoxide query element test-fixtures/mei/query-ids.mei --id p02-d --json
+vvoxide query at test-fixtures/mei/query-ids.mei --ms 750 --json
+vvoxide options --category midi
+vvoxide options --defaults
+vvoxide options --schema
 ```
 
 Check loads and renders the first page. It does not validate an XML schema.
@@ -140,8 +148,8 @@ An unknown category displays the native category menu. `--defaults`, `--schema` 
 ## Publisher bundle
 
 ```sh
-./bin/vvoxide bundle test-fixtures/mei/timing-repeat.mei -o new-bundle
-./bin/vvoxide bundle - --from musicxml -o another-bundle \
+vvoxide bundle test-fixtures/mei/timing-repeat.mei -o "$work/new-bundle"
+vvoxide bundle - --from musicxml -o "$work/another-bundle" \
   < test-fixtures/musicxml/simple.musicxml
 ```
 

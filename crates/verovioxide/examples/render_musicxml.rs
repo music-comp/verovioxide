@@ -6,7 +6,8 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run -p verovioxide --example render_musicxml -- input.musicxml [output.svg]
+//! vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/simple.svg" \
+//!   --scale 40 --adjust-page-height
 //! ```
 //!
 //! # Arguments
@@ -17,7 +18,8 @@
 //! # Example
 //!
 //! ```bash
-//! cargo run -p verovioxide --example render_musicxml -- test-fixtures/musicxml/simple.musicxml rendered.svg
+//! vvoxide render test-fixtures/musicxml/simple.musicxml -o "$work/rendered.svg" \
+//!   --scale 40 --adjust-page-height
 //! ```
 
 use std::env;

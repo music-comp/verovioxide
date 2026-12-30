@@ -7,12 +7,12 @@
 //! # Usage
 //!
 //! ```bash
-//! cargo run -p verovioxide --example render_abc
+//! vvoxide render - --from abc --to svg -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
 //! ```
 //!
 //! # Output
 //!
-//! Produces `twinkle.svg` containing "Twinkle Twinkle Little Star".
+//! Produces a Twinkle SVG. Run from the workspace root after the setup in the root README.
 //!
 //! # About ABC Notation
 //!

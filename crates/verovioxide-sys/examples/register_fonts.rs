@@ -1,5 +1,12 @@
 //! Register bundled font bytes under application aliases using the raw C API.
-//! Run with `cargo run -p verovioxide-sys --example register_fonts`.
+//! File registration is available through the CLI:
+//! ```text
+//! vvoxide fonts check --resources verovio/data \
+//!   --text-font verovio/data/fonts/Tinos-Regular.woff2 \
+//!   --music-font verovio/data/fonts/Bravura.woff2 \
+//!   --smufl-metadata verovio/data/fonts/Bravura_metadata.json
+//! ```
+//! This internal raw-API witness also checks byte and Base64 aliases and glyph outlines.
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::ffi::{CStr, CString};
 use verovioxide_sys::*;

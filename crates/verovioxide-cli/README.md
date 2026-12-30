@@ -70,3 +70,34 @@ together. Registration applies to this invocation only.
 Diagnostics go to stderr. Successful stdout contains only the requested bytes
 or the requested version/font report. Exit status is 0 for success, 2 for usage
 errors and 1 for runtime failures.
+
+## Conversion
+
+```sh
+./bin/vvoxide convert test-fixtures/musicxml/simple.musicxml -o score.mei
+./bin/vvoxide convert score.mei -o score.mid
+./bin/vvoxide convert - --from musicxml --to mei -o - \
+  < test-fixtures/musicxml/simple.musicxml > score.mei
+./bin/vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o timing.json
+./bin/vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o midi.json
+./bin/vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o expansion.json
+```
+
+Native exports include MEI, MusicXML (`xml`), Humdrum (`hum`, `krn`), PAE,
+MIDI (`mid`), timemap, midi-json and expansion-map. File extensions .mei,
+.musicxml/.xml, .hum/.krn, .pae and .mid/.midi infer the format. JSON and
+stdout require `--to`. Known suffix conflicts are rejected. The same resource,
+input format, option and font flags used by render apply. Existing files need
+`--force`, and input/configuration files cannot be overwritten.
+
+MIDI is the native binary file and needs no optional MIDI parser feature.
+Timemap `tstamp` is in milliseconds and `qstamp` counts quarter notes.
+MIDI JSON uses seconds for `time` and `duration`, with ticks and PPQ also
+provided. Expansion maps associate score identities with their expansions.
+Native formats can lose notation features during conversion.
+
+The pinned engine currently emits invalid PAE clef bytes for ordinary scores;
+the CLI rejects these exports before installing a file. Humdrum export can
+emit native diagnostic bytes to stdout and insert diagnostic markers into the
+payload. These native issues require an engine update. Use file output for
+Humdrum only with awareness of this limitation.

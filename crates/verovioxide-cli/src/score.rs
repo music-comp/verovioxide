@@ -72,7 +72,8 @@ pub(super) fn configure(
     toolkit: &mut Toolkit,
     setup: &Setup,
     from: Option<&str>,
-) -> Result<Option<String>, Failure> {
+    bundle: bool,
+) -> Result<(Option<String>, Option<i32>), Failure> {
     let mut options = Map::new();
     if let Some(path) = &setup.options {
         regular_file(path)?;
@@ -85,6 +86,19 @@ pub(super) fn configure(
             .cloned()
             .ok_or_else(|| "options must be a JSON object".to_owned())?;
     }
+    let seed = if bundle {
+        let seed = match options.remove("xmlIdSeed") {
+            None => 1357,
+            Some(value) => value
+                .as_i64()
+                .and_then(|n| i32::try_from(n).ok())
+                .filter(|n| *n > 0)
+                .ok_or_else(|| Failure::Usage("bundle requires a positive xmlIdSeed".into()))?,
+        };
+        Some(seed)
+    } else {
+        None
+    };
     for (key, value) in [
         ("scale", setup.scale),
         ("pageWidth", setup.page_width),
@@ -120,7 +134,12 @@ pub(super) fn configure(
             .set_input_from(format)
             .map_err(|e| Failure::Usage(format!("--from: {e}")))?;
     }
-    Ok(effective_from)
+    if let Some(seed) = seed {
+        toolkit
+            .try_reset_xml_id_seed(seed)
+            .map_err(|e| format!("set XML ID seed: {e}"))?;
+    }
+    Ok((effective_from, seed))
 }
 
 // Explicit native importers can assume their own syntax. Reject recognizable
@@ -176,16 +195,34 @@ pub(super) struct Score {
     pub(super) toolkit: Toolkit,
     pub(super) inputs: Vec<PathBuf>,
     pub(super) requested_from: Option<String>,
+    pub(super) seed: Option<i32>,
 }
 
 impl Score {
     pub(super) fn load(input: &Path, setup: &Setup, from: Option<&str>) -> Result<Self, Failure> {
+        Self::load_inner(input, setup, from, false)
+    }
+
+    pub(super) fn load_bundle(
+        input: &Path,
+        setup: &Setup,
+        from: Option<&str>,
+    ) -> Result<Self, Failure> {
+        Self::load_inner(input, setup, from, true)
+    }
+
+    fn load_inner(
+        input: &Path,
+        setup: &Setup,
+        from: Option<&str>,
+        bundle: bool,
+    ) -> Result<Self, Failure> {
         let stdin = input == Path::new("-");
         if !stdin {
             regular_file(input)?;
         }
         let mut toolkit = create_toolkit(setup.resources.as_deref())?;
-        let from = configure(&mut toolkit, setup, from)?;
+        let (from, seed) = configure(&mut toolkit, setup, from, bundle)?;
         if stdin {
             let mut data = String::new();
             io::stdin()
@@ -234,6 +271,7 @@ impl Score {
             toolkit,
             inputs,
             requested_from: from,
+            seed,
         })
     }
 

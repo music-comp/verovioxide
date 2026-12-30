@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use verovioxide::Toolkit;
 
+mod bundle;
 mod convert;
 mod output;
 mod render;
@@ -36,6 +37,8 @@ enum Command {
     Render(RenderArgs),
     /// Convert a score using native notation, MIDI or JSON exports
     Convert(convert::ConvertArgs),
+    /// Publish a deterministic local score artifact bundle
+    Bundle(bundle::BundleArgs),
     /// Load and render the first page to check a score
     Check(reviewer::ScoreReportArgs),
     /// Report engine and score information
@@ -210,6 +213,7 @@ fn execute(cli: Cli) -> Result<(), Failure> {
     match cli.command {
         Some(Command::Render(args)) => render::render(args),
         Some(Command::Convert(args)) => convert::convert(args),
+        Some(Command::Bundle(args)) => bundle::bundle(args),
         Some(Command::Check(args)) => reviewer::check(args),
         Some(Command::Inspect(args)) => reviewer::inspect(args),
         Some(Command::Query { command }) => reviewer::query(command),
@@ -263,7 +267,7 @@ mod tests {
             panic!("expected render")
         };
         let mut toolkit = Toolkit::new().unwrap();
-        assert!(score::configure(&mut toolkit, &args.setup, None).is_ok());
+        assert!(score::configure(&mut toolkit, &args.setup, None, false).is_ok());
         let actual: Value = serde_json::from_str(&toolkit.try_get_options().unwrap()).unwrap();
         assert_eq!(actual["breaksSmartSb"], 0.5);
         assert_eq!(actual["scale"], 60);

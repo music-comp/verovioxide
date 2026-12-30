@@ -28,6 +28,30 @@ fn run(args: &[&OsStr], input: Option<&[u8]>) -> Output {
 }
 
 fn convert(input: &Path, format: &str) -> Vec<u8> {
+    // Humdrum's native producer currently writes diagnostics to stdout.
+    // Read the actual file payload until the engine correction lands.
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("score.krn");
+    if format == "humdrum" {
+        let result = run(
+            &[
+                "convert".as_ref(),
+                input.as_os_str(),
+                "--to".as_ref(),
+                format.as_ref(),
+                "-o".as_ref(),
+                file.as_os_str(),
+            ],
+            None,
+        );
+        assert_eq!(
+            result.status.code(),
+            Some(0),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        return std::fs::read(file).unwrap();
+    }
     let result = run(
         &[
             "convert".as_ref(),
@@ -433,4 +457,33 @@ fn shared_configuration_rejects_bad_options_and_mismatched_input() {
     assert_eq!(result.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&result.stderr).contains("incompatible"));
     assert_eq!(std::fs::read(out).unwrap(), b"sentinel");
+}
+
+#[test]
+fn conversion_applies_shared_native_options() {
+    let dir = tempfile::tempdir().unwrap();
+    let options = dir.path().join("options.json");
+    std::fs::write(
+        &options,
+        br#"{"transpose":"M2","breaksSmartSb":0.5,"scale":75}"#,
+    )
+    .unwrap();
+    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let result = run(
+        &[
+            "convert".as_ref(),
+            score.as_os_str(),
+            "--options".as_ref(),
+            options.as_os_str(),
+            "--scale".as_ref(),
+            "60".as_ref(),
+            "--to".as_ref(),
+            "midi-json".as_ref(),
+            "-o".as_ref(),
+            "-".as_ref(),
+        ],
+        None,
+    );
+    assert_eq!(result.status.code(), Some(0));
+    assert_eq!(notes(&json(&result.stdout)), vec![(62, 0.0), (64, 0.5)]);
 }

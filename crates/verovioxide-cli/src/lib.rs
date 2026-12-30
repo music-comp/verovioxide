@@ -3,6 +3,7 @@
 use clap::builder::{OsStringValueParser, TypedValueParser};
 use clap::{Parser, Subcommand};
 use std::ffi::OsString;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use verovioxide::{Svg, Toolkit};
@@ -68,8 +69,14 @@ pub fn entry(args: impl IntoIterator<Item = OsString>) -> ExitCode {
     };
     match execute(cli) {
         Ok(Some(message)) => {
-            println!("{message}");
-            ExitCode::SUCCESS
+            let mut stdout = io::stdout().lock();
+            match writeln!(stdout, "{message}").and_then(|()| stdout.flush()) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("vvoxide: write stdout: {error}");
+                    ExitCode::FAILURE
+                }
+            }
         }
         Ok(None) => ExitCode::SUCCESS,
         Err(error) => {
@@ -123,6 +130,11 @@ fn render(input: &Path, destination: &Path, page: u32, force: bool) -> Result<()
             "output must be an SVG file: {}",
             destination.display()
         ));
+    }
+    let input_metadata =
+        std::fs::metadata(input).map_err(|e| format!("inspect input {}: {e}", input.display()))?;
+    if !input_metadata.is_file() {
+        return Err(format!("input is not a regular file: {}", input.display()));
     }
     let output = output::Output::prepare(input, destination, force)?;
     let mut toolkit = Toolkit::new().map_err(|e| format!("initialize engine: {e}"))?;

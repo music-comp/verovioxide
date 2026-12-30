@@ -23,9 +23,13 @@ impl Output {
             ));
         }
         match fs::symlink_metadata(path) {
-            Ok(metadata) => {
-                if metadata.is_dir() {
-                    return Err(format!("output is a directory: {}", path.display()));
+            Ok(_) => {
+                // Follow a symlink using metadata only. Opening a FIFO to
+                // compare identities could block indefinitely.
+                let metadata = fs::metadata(path)
+                    .map_err(|e| format!("inspect output {}: {e}", path.display()))?;
+                if !metadata.is_file() {
+                    return Err(format!("output is not a regular file: {}", path.display()));
                 }
                 if input.exists()
                     && same_file::is_same_file(input, path)
@@ -59,5 +63,40 @@ impl Output {
         };
         result.map_err(|e| format!("install {}: {}", self.path.display(), e.error))?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_clobber_survives_a_destination_created_after_preflight() {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("input.mei");
+        let path = dir.path().join("out.svg");
+        fs::write(&input, b"input").unwrap();
+        let output = Output::prepare(&input, &path, false).unwrap();
+        fs::write(&path, b"other writer").unwrap();
+        assert!(output.write(b"new").is_err());
+        assert_eq!(fs::read(path).unwrap(), b"other writer");
+    }
+
+    #[test]
+    fn failed_install_preserves_destination_and_reports_errors() {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("input.mei");
+        let path = dir.path().join("out.svg");
+        let output = Output::prepare(&input, &path, true).unwrap();
+        fs::create_dir(&path).unwrap();
+        assert!(output.write(b"new").is_err());
+        assert!(path.is_dir());
+        assert!(Output::prepare(&input, &path, true).is_err());
+
+        let parent = dir.path().join("removed");
+        fs::create_dir(&parent).unwrap();
+        let output = Output::prepare(&input, &parent.join("out.svg"), false).unwrap();
+        fs::remove_dir(parent).unwrap();
+        assert!(output.write(b"new").is_err());
     }
 }

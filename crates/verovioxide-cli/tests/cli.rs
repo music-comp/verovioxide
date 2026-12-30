@@ -221,3 +221,81 @@ fn failures_preserve_input_and_existing_output() {
     assert_eq!(std::fs::read(original).unwrap(), before);
     assert_eq!(std::fs::read(alias).unwrap(), before);
 }
+
+#[cfg(all(unix, feature = "bundled-data"))]
+#[test]
+fn special_files_are_rejected_without_opening_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let fifo = dir.path().join("output.svg");
+    assert!(
+        Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let input = fixture("mei/simple.mei");
+    let result = run(&[
+        "render".as_ref(),
+        input.as_os_str(),
+        "-o".as_ref(),
+        fifo.as_os_str(),
+        "--force".as_ref(),
+    ]);
+    status(&result, 1);
+    assert!(String::from_utf8_lossy(&result.stderr).contains("regular file"));
+    let input_fifo = dir.path().join("input.mei");
+    assert!(
+        Command::new("mkfifo")
+            .arg(&input_fifo)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let out = dir.path().join("out.svg");
+    let result = run(&[
+        "render".as_ref(),
+        input_fifo.as_os_str(),
+        "-o".as_ref(),
+        out.as_os_str(),
+    ]);
+    status(&result, 1);
+    assert!(String::from_utf8_lossy(&result.stderr).contains("regular file"));
+    assert!(!out.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn closed_version_stdout_reports_failure() {
+    use std::os::unix::net::UnixStream;
+    use std::process::Stdio;
+    let (writer, reader) = UnixStream::pair().unwrap();
+    drop(reader);
+    let result = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
+        .arg("--version")
+        .stdout(Stdio::from(std::os::fd::OwnedFd::from(writer)))
+        .stderr(Stdio::piped())
+        .output()
+        .unwrap();
+    status(&result, 1);
+    assert!(String::from_utf8_lossy(&result.stderr).contains("write stdout"));
+}
+
+#[cfg(all(target_os = "linux", feature = "bundled-data"))]
+#[test]
+fn output_preserves_non_utf8_path_bytes() {
+    use std::os::unix::ffi::OsStringExt;
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir
+        .path()
+        .join(std::ffi::OsString::from_vec(b"page-\xff.svg".to_vec()));
+    let input = fixture("mei/simple.mei");
+    let result = run(&[
+        "render".as_ref(),
+        input.as_os_str(),
+        "-o".as_ref(),
+        out.as_os_str(),
+    ]);
+    status(&result, 0);
+    assert!(!svg_geometry(&std::fs::read_to_string(out).unwrap()).is_empty());
+}

@@ -120,6 +120,8 @@ errors and 1 for runtime failures.
   vvoxide convert "$work/score.mei" -o "$work/score.mid"
   vvoxide convert - --from musicxml --to mei -o - \
     < test-fixtures/musicxml/simple.musicxml > "$work/stdin.mei"
+  vvoxide convert test-fixtures/mei/query-ids.mei -o "$work/score.pae"
+  vvoxide convert test-fixtures/mei/query-ids.mei -o "$work/score.krn"
   vvoxide convert test-fixtures/mei/query-ids.mei --to timemap -o "$work/timing.json"
   vvoxide convert test-fixtures/mei/query-ids.mei --to midi-json -o "$work/midi.json"
   vvoxide convert test-fixtures/mei/timing-repeat.mei --to expansion-map -o "$work/expansion.json"

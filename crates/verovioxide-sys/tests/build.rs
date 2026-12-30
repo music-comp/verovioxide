@@ -166,3 +166,22 @@ fn source_inputs_reject_links_and_special_files() {
     let error = collect_inputs(root, &root.join("include"), &mut Vec::new()).unwrap_err();
     assert!(error.contains("include/socket") && error.contains("non-regular"));
 }
+
+#[test]
+fn workspace_submodule_declaration_is_scoped_to_the_workspace_layout() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let manifest = root.join("crates/verovioxide-sys");
+    std::fs::create_dir_all(&manifest).unwrap();
+    assert!(build_support::workspace_gitmodules(&manifest).is_none());
+    let declaration = root.join(".gitmodules");
+    std::fs::write(&declaration, "[submodule \"verovio\"]\npath = verovio\n").unwrap();
+    assert_eq!(
+        build_support::workspace_gitmodules(&manifest),
+        Some(declaration)
+    );
+    assert!(
+        build_support::workspace_gitmodules(&root.join("registry/verovioxide-sys-0.4.0")).is_none()
+    );
+    assert!(build_support::workspace_gitmodules(&root.join("verovioxide-sys")).is_none());
+}

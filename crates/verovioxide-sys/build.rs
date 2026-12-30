@@ -50,9 +50,11 @@ fn source_dir() -> Result<(PathBuf, &'static str), String> {
     let local = manifest.join("../../verovio");
     // An unpacked crate can live below an unrelated directory named verovio.
     // Only the workspace declaring this submodule may select the checkout.
-    let workspace = manifest.join("../..");
-    let checkout = fs::read_to_string(workspace.join(".gitmodules"))
-        .is_ok_and(|contents| contents.lines().any(|line| line.trim() == "path = verovio"));
+    let checkout = build_support::workspace_gitmodules(&manifest).is_some_and(|file| {
+        println!("cargo:rerun-if-changed={}", file.display());
+        fs::read_to_string(file)
+            .is_ok_and(|contents| contents.lines().any(|line| line.trim() == "path = verovio"))
+    });
     if checkout {
         match fs::symlink_metadata(&local) {
             Ok(_) => {

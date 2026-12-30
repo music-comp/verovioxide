@@ -1453,8 +1453,10 @@ name = "verovioxide-cli"
 version = "0.3.0"
 dependencies = [
  "clap",
+ "image",
  "roxmltree",
  "same-file",
+ "serde_json",
  "tempfile",
  "verovioxide",
 ]

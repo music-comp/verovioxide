@@ -56,7 +56,15 @@ fn usage_rejects_unsupported_and_invalid_arguments() {
         &["render"][..],
         &["render", "score.mei"][..],
         &["render", "score.mei", "-o", "out.svg", "--page", "0"][..],
-        &["render", "score.mei", "-o", "out.svg", "--all-pages"][..],
+        &[
+            "render",
+            "score.mei",
+            "-o",
+            "out.svg",
+            "--all-pages",
+            "--page",
+            "1",
+        ][..],
         &["convert", "score.mei"][..],
         &["render", "-", "-o", "-"][..],
     ] {
@@ -76,9 +84,9 @@ fn invalid_formats_and_destinations_are_reported() {
         out.as_os_str(),
     ]);
     status(&result, 1);
-    assert!(String::from_utf8_lossy(&result.stderr).contains("unsupported input"));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("inspect"));
     let input = fixture("musicxml/simple.musicxml");
-    let wrong = dir.path().join("out.png");
+    let wrong = dir.path().join("out.pdf");
     status(
         &run(&[
             "render".as_ref(),
@@ -86,7 +94,7 @@ fn invalid_formats_and_destinations_are_reported() {
             "-o".as_ref(),
             wrong.as_os_str(),
         ]),
-        1,
+        2,
     );
     let missing_parent = dir.path().join("missing/out.svg");
     status(

@@ -11,7 +11,7 @@ pub(crate) struct Output {
 }
 
 impl Output {
-    pub(crate) fn prepare(input: &Path, path: &Path, force: bool) -> Result<Self, String> {
+    pub(crate) fn prepare(inputs: &[&Path], path: &Path, force: bool) -> Result<Self, String> {
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
@@ -31,11 +31,12 @@ impl Output {
                 if !metadata.is_file() {
                     return Err(format!("output is not a regular file: {}", path.display()));
                 }
-                if input.exists()
-                    && same_file::is_same_file(input, path)
+                for input in inputs {
+                    if same_file::is_same_file(input, path)
                         .map_err(|e| format!("compare input and output: {e}"))?
-                {
-                    return Err("input and output refer to the same file".into());
+                    {
+                        return Err("input and output refer to the same file".into());
+                    }
                 }
                 if !force {
                     return Err(format!("output exists (use --force): {}", path.display()));
@@ -76,7 +77,7 @@ mod tests {
         let input = dir.path().join("input.mei");
         let path = dir.path().join("out.svg");
         fs::write(&input, b"input").unwrap();
-        let output = Output::prepare(&input, &path, false).unwrap();
+        let output = Output::prepare(&[&input], &path, false).unwrap();
         fs::write(&path, b"other writer").unwrap();
         assert!(output.write(b"new").is_err());
         assert_eq!(fs::read(path).unwrap(), b"other writer");
@@ -87,15 +88,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let input = dir.path().join("input.mei");
         let path = dir.path().join("out.svg");
-        let output = Output::prepare(&input, &path, true).unwrap();
+        let output = Output::prepare(&[&input], &path, true).unwrap();
         fs::create_dir(&path).unwrap();
         assert!(output.write(b"new").is_err());
         assert!(path.is_dir());
-        assert!(Output::prepare(&input, &path, true).is_err());
+        assert!(Output::prepare(&[&input], &path, true).is_err());
 
         let parent = dir.path().join("removed");
         fs::create_dir(&parent).unwrap();
-        let output = Output::prepare(&input, &parent.join("out.svg"), false).unwrap();
+        let output = Output::prepare(&[&input], &parent.join("out.svg"), false).unwrap();
         fs::remove_dir(parent).unwrap();
         assert!(output.write(b"new").is_err());
     }

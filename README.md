@@ -25,8 +25,8 @@ make build
 
 Use `--page N` to select a one-based page and `--force` to replace an
 existing SVG. Contributors can add the local binary to their path with
-`export PATH="$PWD/bin:$PATH"`. The current source-tree CLI supports file input
-and single-page SVG output. See [the CLI readme](crates/verovioxide-cli/README.md)
+`export PATH="$PWD/bin:$PATH"`. The source-tree CLI renders SVG and PNG from files or stdin, with resource,
+option, font and multi-page controls. See [the CLI readme](crates/verovioxide-cli/README.md)
 for details.
 
 ## Getting started

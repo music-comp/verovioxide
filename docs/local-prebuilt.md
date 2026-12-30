@@ -1,5 +1,9 @@
 # Local native prebuilts
 
+The current source pin is [106b8e52](https://github.com/music-comp/verovio/tree/106b8e52fcb272d4ab42b0e526ae3cd7b8e90507).
+Regenerate the core and manifest for this pin. Bundles produced for 86695068
+are incompatible, even though both forks report engine version 6.5.0.
+
 The prebuilt feature accepts a caller-selected **trusted local** manifest.
 The caller must establish the provenance of that manifest and archive.
 SHA256 detects a mismatch with the selected manifest. It does not

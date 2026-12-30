@@ -8,7 +8,7 @@ should use the safe [verovioxide](https://crates.io/crates/verovioxide) crate.
 verovioxide-sys = "0.3"
 ```
 
-The build compiles the pinned music-comp Verovio 6.5.0 fork. A C/C++ toolchain is required.
+The build compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/106b8e52fcb272d4ab42b0e526ae3cd7b8e90507). A C/C++ toolchain is required.
 Set `VEROVIO_SOURCE_DIR` to a matching local source tree to avoid downloading
 the pinned source archive. On macOS set `MACOSX_DEPLOYMENT_TARGET=13.3`
 for the entire consumer build.

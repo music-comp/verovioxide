@@ -44,7 +44,11 @@ fn help_and_version_do_not_require_bundled_extracted_resources() {
     let version = strings(&["--version"]);
     status(&version, 0);
     let text = String::from_utf8(version.stdout).unwrap();
-    assert!(text.contains(concat!("vvoxide ", env!("CARGO_PKG_VERSION"))) && text.contains("6.5.0") && text.contains("b35e5a63"));
+    assert!(
+        text.contains(concat!("vvoxide ", env!("CARGO_PKG_VERSION")))
+            && text.contains("6.5.0")
+            && text.contains("b35e5a63")
+    );
     assert!(version.stderr.is_empty());
 }
 

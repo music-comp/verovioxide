@@ -75,7 +75,14 @@ fn verify_inventory(path: &Path, count: usize) -> Value {
     manifest
 }
 
-fn midi(bytes: &[u8]) -> (u32, Vec<(u32, u8)>, Vec<(u32, u8)>, Vec<(u32, u32)>) {
+struct MidiEvents {
+    ppq: u32,
+    attacks: Vec<(u32, u8)>,
+    releases: Vec<(u32, u8)>,
+    tempos: Vec<(u32, u32)>,
+}
+
+fn midi(bytes: &[u8]) -> MidiEvents {
     let smf = Smf::parse(bytes).unwrap();
     let Timing::Metrical(ppq) = smf.header.timing else {
         panic!("expected metrical MIDI")
@@ -101,7 +108,12 @@ fn midi(bytes: &[u8]) -> (u32, Vec<(u32, u8)>, Vec<(u32, u8)>, Vec<(u32, u32)>) 
             }
         }
     }
-    (u32::from(ppq.as_int()), attacks, releases, tempos)
+    MidiEvents {
+        ppq: u32::from(ppq.as_int()),
+        attacks,
+        releases,
+        tempos,
+    }
 }
 
 #[test]
@@ -197,7 +209,12 @@ fn bundle_repeat_and_generated_ids_align_with_native_midi() {
     assert_eq!(timing[3]["on"], serde_json::json!(["target-rend2"]));
     assert_eq!(timing[3]["tstamp"], 1500.0);
     assert_eq!(timing[3]["qstamp"], 3.0);
-    let (ppq, attacks, releases, tempos) = midi(&fs::read(first.join("score.mid")).unwrap());
+    let MidiEvents {
+        ppq,
+        attacks,
+        releases,
+        tempos,
+    } = midi(&fs::read(first.join("score.mid")).unwrap());
     assert_eq!(tempos.first(), Some(&(0, 500_000)));
     assert_eq!(
         attacks,
@@ -235,7 +252,12 @@ fn bundle_musicxml_preserves_sixteen_note_performance() {
     ));
     let manifest = verify_inventory(&output, 1);
     assert_eq!(manifest["performed_ids"].as_object().unwrap().len(), 16);
-    let (ppq, attacks, releases, tempos) = midi(&fs::read(output.join("score.mid")).unwrap());
+    let MidiEvents {
+        ppq,
+        attacks,
+        releases,
+        tempos,
+    } = midi(&fs::read(output.join("score.mid")).unwrap());
     let pitches = [
         60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60,
     ];

@@ -64,9 +64,16 @@ jobs:
           key: msrv-ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.native.outputs.pin }}-${{ hashFiles('crates/verovioxide-sys/build.rs', 'crates/verovioxide-sys/build_support.rs') }}
           restore-keys: |
             msrv-ccache-${{ runner.os }}-${{ runner.arch }}-
+      # Restoring the cache also restores the previous job's counters.
+      - name: Reset compiler cache statistics
+        run: ccache --zero-stats
+
       - name: Check locked and freshly resolved workspace
         run: |
           cargo check --locked --workspace --all-targets
           rm Cargo.lock
           cargo generate-lockfile
           cargo check --locked --workspace --all-targets
+      - name: Compiler cache statistics
+        if: always()
+        run: ccache --show-stats

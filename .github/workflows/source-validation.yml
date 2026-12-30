@@ -95,13 +95,20 @@ jobs:
         with:
           shared-key: source-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ steps.identity.outputs.rust }}-${{ inputs.all-features }}-${{ steps.identity.outputs.compiler }}-${{ steps.identity.outputs.recipe }}
 
+      # Cache entries are immutable. Keep each toolchain and feature set's
+      # direct-mode entries, then fall back to other compatible objects.
       - name: Restore compiler objects
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ccache
-          key: ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-${{ steps.identity.outputs.recipe }}
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-${{ inputs.rust }}-${{ inputs.all-features }}-${{ steps.identity.outputs.recipe }}
           restore-keys: |
+            ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-${{ inputs.rust }}-${{ inputs.all-features }}-
             ccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.compiler }}-
+
+      # Restoring the cache also restores the previous job's counters.
+      - name: Reset compiler cache statistics
+        run: ccache --zero-stats
 
       - name: Check source and fixture inventories
         run: |

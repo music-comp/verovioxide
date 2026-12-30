@@ -351,3 +351,51 @@ fn reviewer_closed_stdout_is_reported() {
         assert!(String::from_utf8_lossy(&result.stderr).contains("write stdout"));
     }
 }
+
+#[test]
+fn reviewer_uses_shared_resource_option_and_input_guards() {
+    let dir = tempfile::tempdir().unwrap();
+    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let options = dir.path().join("options.json");
+    std::fs::write(&options, br#"{"setLocale":true}"#).unwrap();
+    let missing = dir.path().join("missing");
+    for args in [
+        vec![
+            OsStr::new("inspect"),
+            score.as_os_str(),
+            "--json".as_ref(),
+            "--options".as_ref(),
+            options.as_os_str(),
+        ],
+        vec![
+            "query".as_ref(),
+            "element".as_ref(),
+            score.as_os_str(),
+            "--id".as_ref(),
+            "p02-c".as_ref(),
+            "--json".as_ref(),
+            "--resources".as_ref(),
+            missing.as_os_str(),
+        ],
+        vec![
+            "check".as_ref(),
+            score.as_os_str(),
+            "--json".as_ref(),
+            "--text-font".as_ref(),
+            missing.as_os_str(),
+        ],
+        vec![
+            "inspect".as_ref(),
+            score.as_os_str(),
+            "--json".as_ref(),
+            "--from".as_ref(),
+            "abc".as_ref(),
+        ],
+    ] {
+        // Resource selection is explicit here, so the missing-resource case
+        // must not receive a second --resources argument.
+        let result = run(&args, None, !args.contains(&OsStr::new("--resources")));
+        assert_eq!(result.status.code(), Some(1));
+        assert!(result.stdout.is_empty() && !result.stderr.is_empty());
+    }
+}

@@ -8,8 +8,8 @@
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
 engraving library. The workspace targets the [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8) and Rust 1.85
 or newer. The 0.4 work is described in [migration notes](https://github.com/music-comp/verovioxide/blob/main/MIGRATION-0.4.md);
-package versions remain 0.3.0 until release preparation. The APIs below describe
-this source tree; the published 0.3 release has a different API.
+the local candidate is 0.4.0. The APIs below describe this source tree.
+Registry examples apply after publication; the published 0.3 release differs.
 
 ## Command line from this workspace
 
@@ -35,14 +35,16 @@ on exit. Copy any outputs you want to keep before cleanup.
 
 The source-tree CLI renders SVG and PNG from files or stdin, with resource,
 option, font and multi-page controls. See [the CLI readme](crates/verovioxide-cli/README.md)
-for runnable recipes. The current workspace version is 0.3.0. These commands
-describe the checkout, and a future 0.4 registry install is not yet available.
+for runnable recipes. The current workspace version is 0.4.0. These commands
+describe the checkout. Registry installation requires future publication.
 
 ## Getting started
 
+After publication, the registry dependency is
+
 ```toml
 [dependencies]
-verovioxide = "0.3"
+verovioxide = "0.4"
 ```
 
 The first build compiles the native C++ library. Install a C/C++ compiler and
@@ -131,7 +133,7 @@ Parsing errors come from midly.
 
 ```toml
 [dependencies]
-verovioxide = { version = "0.3", features = ["midly"] }
+verovioxide = { version = "0.4", features = ["midly"] }
 ```
 
 ```rust
@@ -161,7 +163,7 @@ directory yourself, disable default features and use the explicit path.
 
 ```toml
 [dependencies]
-verovioxide = { version = "0.3", default-features = false, features = ["png"] }
+verovioxide = { version = "0.4", default-features = false, features = ["png"] }
 ```
 
 ```rust

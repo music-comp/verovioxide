@@ -2,7 +2,7 @@
 
 Render notation through Verovioxide's safe Toolkit. Run each block independently
 from the source workspace root. Build the CLI once with `make build` first. The checkout is currently
-0.3.0. A future 0.4 registry install is not yet available. Each block lists
+0.4.0. Registry installation requires publication. Each block lists
 its private outputs and removes them on exit. Copy outputs you want to keep
 before cleanup.
 

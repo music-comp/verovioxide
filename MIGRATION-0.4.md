@@ -1,5 +1,8 @@
 # Migration to 0.4
 
+The local workspace candidate is 0.4.0. Registry dependency instructions
+apply after publication. Rebuild local prebuilts for the new crate identity.
+
 The pinned music-comp Verovio 6.5.0 fork (b35e5a63) is the sole supported native source. Stock 6.5.0 is incompatible. Update local
 source overrides and remove obsolete font feature flags. Leipzig and
 Bravura are bundled together, with Tinos for text. For additional fonts,

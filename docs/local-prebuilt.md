@@ -1,6 +1,6 @@
 # Local native prebuilts
 
-The current source pin is [b35e5a63](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8).
+The 0.4.0 candidate requires a newly produced 0.4.0 core. The current source pin is [b35e5a63](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8).
 Regenerate the core and manifest for this pin. Bundles produced for 86695068
 are incompatible, even though both forks report engine version 6.5.0.
 

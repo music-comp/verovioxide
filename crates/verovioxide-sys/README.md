@@ -3,9 +3,11 @@
 Raw C bindings to [Verovio](https://www.verovio.org/). Most applications
 should use the safe [verovioxide](https://crates.io/crates/verovioxide) crate.
 
+After publication, use
+
 ```toml
 [dependencies]
-verovioxide-sys = "0.3"
+verovioxide-sys = "0.4"
 ```
 
 The build compiles the [pinned music-comp Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/b35e5a63fb611b1adfbd711997876a95496b45a8). A C/C++ toolchain is required.

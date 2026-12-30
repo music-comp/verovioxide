@@ -278,3 +278,5 @@ including `system_max_per_page`.
 First-party code is MIT OR Apache-2.0. See LICENSE-MIT, LICENSE-APACHE and
 NOTICE. Verovio and bundled third-party components retain their respective
 licenses and notices in the crates.
+
+See [native source inventory](docs/native-source.md) for regeneration and pin review.

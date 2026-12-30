@@ -252,3 +252,14 @@ foreign entry is preserved and incomplete cleanup is reported. A rejected
 rerun leaves the old directory unchanged. Abrupt termination can leave an
 incomplete directory without a manifest. This is not a crash-durable or
 globally atomic transaction.
+
+## Install after publication
+
+On macOS set the deployment profile for the entire build:
+
+```bash
+export MACOSX_DEPLOYMENT_TARGET=13.3 # macOS
+cargo install --locked --version '=0.4.0' verovioxide-cli
+```
+
+The 0.4.0 registry command becomes available after publication.

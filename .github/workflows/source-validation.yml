@@ -109,6 +109,10 @@ jobs:
           python3 scripts/vendor-verovio.py
           scripts/check-verovio-surface.py
 
+      - name: Fetch locked dependencies for offline package smoke
+        if: inputs.quality && runner.os == 'Linux' && inputs.rust == 'stable'
+        run: cargo fetch --locked
+
       - name: Smoke-test unpacked packages offline
         if: inputs.quality && runner.os == 'Linux' && inputs.rust == 'stable'
         run: python3 scripts/check-packaged-source.py

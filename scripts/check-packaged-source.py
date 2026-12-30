@@ -75,7 +75,7 @@ def main():
         (consumer / "Cargo.toml").write_text(
             '[package]\nname = "package-smoke"\nversion = "0.1.0"\nedition = "2024"\n'
             f'rust-version = "1.85"\n[dependencies]\nverovioxide = "={version}"\n'
-            f'[dev-dependencies]\nverovioxide-cli = "={version}"\n'
+            f'verovioxide-cli = "={version}"\n'
             f'[patch.crates-io]\n{patches}\n')
         (consumer / "src/main.rs").write_text(
             'fn main() { let mut t = verovioxide::Toolkit::new().unwrap(); '

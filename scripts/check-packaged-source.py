@@ -57,14 +57,13 @@ def main():
         (consumer / "src/main.rs").write_text(
             'fn main() { let mut t = verovioxide::Toolkit::new().unwrap(); '
             'assert!(t.version().contains("b35e5a63fb611b1adfbd711997876a95496b45a8")); '
-            't.load_data("<mei xmlns=\\"http://www.music-encoding.org/ns/mei\\"><music>'
-            '<body><mdiv><score><section><measure><staff n=\\"1\\"><layer n=\\"1\\">'
-            '<note pname=\\"c\\" oct=\\"4\\" dur=\\"4\\"/></layer></staff></measure>'
-            '</section></score></mdiv></body></music></mei>").unwrap(); '
+            'let score = std::env::args().nth(1).unwrap(); '
+            't.load_file(std::path::Path::new(&score)).unwrap(); '
             'assert!(t.render_to_svg(1).unwrap().contains("<svg")); }')
         env["CARGO_TARGET_DIR"] = str(tmp / "consumer-target")
         run(["cargo", "generate-lockfile", "--offline"], consumer, env)
-        run(["cargo", "run", "--locked", "--offline"], consumer, env)
+        fixture = tmp / "verovioxide-cli-0.4.0/tests/fixtures/mei/query-ids.mei"
+        run(["cargo", "run", "--locked", "--offline", "--", str(fixture)], consumer, env)
         run(["cargo", "doc", "--locked", "--offline", "--no-deps", "-p", "verovioxide"],
             consumer, dict(env, DOCS_RS="1"))
     print("Unpacked offline package build and documentation passed")

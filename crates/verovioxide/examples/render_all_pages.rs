@@ -7,7 +7,7 @@
 //!
 //! ```bash
 //! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-//!   --page-width 2100 --page-height 2970 -o "$work/score-{page}.svg"
+//!   --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
 //! ```
 //!
 //! # Arguments
@@ -23,8 +23,9 @@
 //!
 //! ```bash
 //! vvoxide render test-fixtures/mei/pagination.mei --all-pages \
-//!   --page-width 2100 --page-height 2970 -o "$work/score-{page}.svg"
-//! # Produces: score-001.svg, score-002.svg, ...
+//!   --page-width 600 --page-height 800 -o "$work/score-{page}.svg"
+//! The CLI dimensions above demonstrate multiple pages with the small fixture.
+//! The Rust example below uses A4-like dimensions.
 //! ```
 
 use std::env;

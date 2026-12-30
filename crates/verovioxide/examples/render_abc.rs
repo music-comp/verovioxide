@@ -7,7 +7,8 @@
 //! # Usage
 //!
 //! ```bash
-//! vvoxide render - --from abc --to svg -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
+//! vvoxide render - --from abc --to svg --scale 60 --page-width 2100 \
+//!   --adjust-page-height -o "$work/twinkle.svg" < test-fixtures/abc/twinkle.abc
 //! ```
 //!
 //! # Output

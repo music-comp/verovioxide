@@ -3,13 +3,12 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output, Stdio};
 use verovioxide::{Svg, Toolkit};
 
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+mod support;
+use support::{extracted_resources, fixture};
 
 fn run(input: &Path, output: &Path, extra: &[&str], stdin: Option<&[u8]>) -> Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_vvoxide"));
@@ -19,7 +18,7 @@ fn run(input: &Path, output: &Path, extra: &[&str], stdin: Option<&[u8]>) -> Out
         .arg(output)
         .args(extra)
         .arg("--resources")
-        .arg(root().join("verovio/data"))
+        .arg(extracted_resources())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -119,7 +118,7 @@ fn midi(bytes: &[u8]) -> MidiEvents {
 #[test]
 fn bundle_multipage_is_deterministic_and_resolves_performed_ids() {
     let temp = tempfile::tempdir().unwrap();
-    let score = root().join("test-fixtures/mei/pagination.mei");
+    let score = fixture("mei/pagination.mei");
     let first = temp.path().join("first");
     let second = temp.path().join("second");
     let flags = ["--page-width", "600", "--page-height", "800"];
@@ -136,7 +135,7 @@ fn bundle_multipage_is_deterministic_and_resolves_performed_ids() {
             .starts_with("6.5.0")
     );
     let mut svg_ids = BTreeMap::new();
-    let mut toolkit = Toolkit::with_resource_path(&root().join("verovio/data")).unwrap();
+    let mut toolkit = Toolkit::with_resource_path(&extracted_resources()).unwrap();
     toolkit
         .set_options_json(r#"{"pageWidth":600,"pageHeight":800}"#)
         .unwrap();
@@ -185,7 +184,7 @@ fn bundle_multipage_is_deterministic_and_resolves_performed_ids() {
 #[test]
 fn bundle_repeat_and_generated_ids_align_with_native_midi() {
     let temp = tempfile::tempdir().unwrap();
-    let score = root().join("test-fixtures/mei/timing-repeat.mei");
+    let score = fixture("mei/timing-repeat.mei");
     let input = fs::read(&score).unwrap();
     let first = temp.path().join("first");
     let second = temp.path().join("second");
@@ -245,7 +244,7 @@ fn bundle_musicxml_preserves_sixteen_note_performance() {
     let temp = tempfile::tempdir().unwrap();
     let output = temp.path().join("bundle");
     success(run(
-        &root().join("test-fixtures/musicxml/simple.musicxml"),
+        &fixture("musicxml/simple.musicxml"),
         &output,
         &[],
         None,
@@ -283,7 +282,7 @@ fn bundle_musicxml_preserves_sixteen_note_performance() {
 #[test]
 fn bundle_rejects_existing_and_invalid_destinations_without_changes() {
     let temp = tempfile::tempdir().unwrap();
-    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let score = fixture("mei/query-ids.mei");
     let existing = temp.path().join("old");
     success(run(&score, &existing, &[], None));
     let old = tree(&existing);

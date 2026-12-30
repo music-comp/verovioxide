@@ -1,11 +1,10 @@
 use std::ffi::OsStr;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+mod support;
+use support::{extracted_resources, fixture};
 
 fn run(args: &[&OsStr], stdin: Option<&[u8]>) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
@@ -63,14 +62,14 @@ fn paths(bytes: &[u8]) -> Vec<String> {
 }
 
 #[test]
-fn streams_formats_and_explicit_resources() {
-    let resources = root().join("verovio/data");
+fn streams_formats_and_explicit_extracted_resources() {
+    let resources = extracted_resources();
     for (file, format) in [
-        ("test-fixtures/mei/simple.mei", "mei"),
-        ("test-fixtures/musicxml/simple.musicxml", "musicxml"),
-        ("test-fixtures/abc/twinkle.abc", "abc"),
+        ("mei/simple.mei", "mei"),
+        ("musicxml/simple.musicxml", "musicxml"),
+        ("abc/twinkle.abc", "abc"),
     ] {
-        let path = root().join(file);
+        let path = fixture(file);
         let data = std::fs::read(&path).unwrap();
         let stream = run(
             &[
@@ -156,7 +155,7 @@ fn streams_formats_and_explicit_resources() {
         ),
         2,
     );
-    let mei = std::fs::read(root().join("test-fixtures/mei/simple.mei")).unwrap();
+    let mei = std::fs::read(fixture("mei/simple.mei")).unwrap();
     for format in ["musicxml", "abc"] {
         let mismatch = run(
             &[
@@ -176,7 +175,7 @@ fn streams_formats_and_explicit_resources() {
         check(&mismatch, 1);
         assert!(String::from_utf8_lossy(&mismatch.stderr).contains("incompatible"));
     }
-    let abc = std::fs::read(root().join("test-fixtures/abc/twinkle.abc")).unwrap();
+    let abc = std::fs::read(fixture("abc/twinkle.abc")).unwrap();
     let mismatch = run(
         &[
             "render".as_ref(),
@@ -197,8 +196,8 @@ fn streams_formats_and_explicit_resources() {
 
 #[test]
 fn resources_fail_closed_and_minimal_build_can_render() {
-    let input = root().join("test-fixtures/mei/simple.mei");
-    let resources = root().join("verovio/data");
+    let input = fixture("mei/simple.mei");
+    let resources = extracted_resources();
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("out.svg");
     let bad = dir.path().join("empty");
@@ -241,7 +240,7 @@ fn options_and_flags_match_independent_reference() {
     let dir = tempfile::tempdir().unwrap();
     let options = dir.path().join("options.json");
     std::fs::write(&options, br#"{"breaksSmartSb":0.5,"scale":75}"#).unwrap();
-    let input = root().join("test-fixtures/mei/simple.mei");
+    let input = fixture("mei/simple.mei");
     let result = run(
         &[
             "render".as_ref(),
@@ -311,7 +310,7 @@ fn options_and_flags_match_independent_reference() {
 
 #[test]
 fn fonts_register_select_and_reject_invalid_inputs() {
-    let resources = root().join("verovio/data");
+    let resources = extracted_resources();
     let fonts = resources.join("fonts");
     let text = fonts.join("Tinos-Regular.woff2");
     let music = fonts.join("Bravura.woff2");
@@ -321,7 +320,7 @@ fn fonts_register_select_and_reject_invalid_inputs() {
             "fonts".as_ref(),
             "check".as_ref(),
             "--resources".as_ref(),
-            root().join("verovio/data").as_os_str(),
+            extracted_resources().as_os_str(),
             "--text-font".as_ref(),
             text.as_os_str(),
             "--music-font".as_ref(),
@@ -379,7 +378,7 @@ fn fonts_register_select_and_reject_invalid_inputs() {
         1,
     );
 
-    let input = root().join("test-fixtures/mei/simple.mei");
+    let input = fixture("mei/simple.mei");
     let sentinel = dir.path().join("sentinel.svg");
     std::fs::write(&sentinel, b"preserve").unwrap();
     for args in [
@@ -446,7 +445,7 @@ fn fonts_register_select_and_reject_invalid_inputs() {
     // Compare actual text outlines with the native canonical-family selection.
     let options = dir.path().join("text-paths.json");
     std::fs::write(&options, br#"{"svgTextAsPaths":true}"#).unwrap();
-    let resources = root().join("verovio/data");
+    let resources = extracted_resources();
     let selected = run(
         &[
             "render".as_ref(),
@@ -490,7 +489,7 @@ fn fonts_register_select_and_reject_invalid_inputs() {
 #[test]
 fn png_pixels_match_safe_reference_and_selected_page() {
     use verovioxide::{Png, Toolkit};
-    let input = root().join("examples/Goldberg-Variationen-1-and-2.musicxml");
+    let input = fixture("mei/pagination.mei");
     let result = run(
         &[
             "render".as_ref(),
@@ -501,6 +500,10 @@ fn png_pixels_match_safe_reference_and_selected_page() {
             "png".as_ref(),
             "--page".as_ref(),
             "2".as_ref(),
+            "--page-width".as_ref(),
+            "600".as_ref(),
+            "--page-height".as_ref(),
+            "800".as_ref(),
             "--scale".as_ref(),
             "30".as_ref(),
         ],
@@ -509,7 +512,9 @@ fn png_pixels_match_safe_reference_and_selected_page() {
     check(&result, 0);
     let image = image::load_from_memory(&result.stdout).unwrap().to_rgba8();
     let mut toolkit = Toolkit::new().unwrap();
-    toolkit.set_options_json(r#"{"scale":30}"#).unwrap();
+    toolkit
+        .set_options_json(r#"{"scale":30,"pageWidth":600,"pageHeight":800}"#)
+        .unwrap();
     toolkit.load_file(&input).unwrap();
     let reference = toolkit.render(Png::page(2)).unwrap();
     let expected = image::load_from_memory(&reference).unwrap().to_rgba8();
@@ -528,13 +533,18 @@ fn png_pixels_match_safe_reference_and_selected_page() {
 #[cfg(feature = "bundled-data")]
 #[test]
 fn book_preflight_and_prefix_preserve_outputs() {
-    let input = root().join("examples/Goldberg-Variationen-1-and-2.musicxml");
+    let input = fixture("mei/pagination.mei");
+    let book_run = |args: &[&OsStr], stdin: Option<&[u8]>| {
+        let mut args = args.to_vec();
+        args.extend(["--page-width", "600", "--page-height", "800"].map(OsStr::new));
+        run(&args, stdin)
+    };
     let dir = tempfile::tempdir().unwrap();
     let pattern = dir.path().join("score-{page}.svg");
     let first = dir.path().join("score-001.svg");
     let second = dir.path().join("score-002.svg");
     std::fs::write(&second, b"second sentinel").unwrap();
-    let failed = run(
+    let failed = book_run(
         &[
             "render".as_ref(),
             input.as_os_str(),
@@ -548,7 +558,7 @@ fn book_preflight_and_prefix_preserve_outputs() {
     assert!(!first.exists());
     assert_eq!(std::fs::read(&second).unwrap(), b"second sentinel");
     std::fs::write(&first, b"first sentinel").unwrap();
-    let ok = run(
+    let ok = book_run(
         &[
             "render".as_ref(),
             input.as_os_str(),
@@ -568,7 +578,9 @@ fn book_preflight_and_prefix_preserve_outputs() {
         paths(&std::fs::read(&second).unwrap())
     );
     let mut reference = verovioxide::Toolkit::new().unwrap();
-    reference.set_options_json(r#"{"scale":30}"#).unwrap();
+    reference
+        .set_options_json(r#"{"scale":30,"pageWidth":600,"pageHeight":800}"#)
+        .unwrap();
     reference.load_file(&input).unwrap();
     let count = reference.try_page_count().unwrap();
     assert!(count > 1);
@@ -585,7 +597,7 @@ fn book_preflight_and_prefix_preserve_outputs() {
     );
     let prefix = dir.path().join("prefix");
     check(
-        &run(
+        &book_run(
             &[
                 "render".as_ref(),
                 input.as_os_str(),
@@ -601,7 +613,7 @@ fn book_preflight_and_prefix_preserve_outputs() {
     );
     svg(&std::fs::read(dir.path().join("prefix-001.svg")).unwrap());
     check(
-        &run(
+        &book_run(
             &[
                 "render".as_ref(),
                 input.as_os_str(),
@@ -619,7 +631,7 @@ fn book_preflight_and_prefix_preserve_outputs() {
     std::fs::remove_file(&second).unwrap();
     std::fs::hard_link(&first, &second).unwrap();
     let before = std::fs::read(&first).unwrap();
-    let conflict = run(
+    let conflict = book_run(
         &[
             "render".as_ref(),
             input.as_os_str(),
@@ -637,7 +649,7 @@ fn book_preflight_and_prefix_preserve_outputs() {
 #[cfg(all(feature = "png", feature = "bundled-data"))]
 #[test]
 fn png_book_and_closed_stdout() {
-    let input = root().join("examples/Goldberg-Variationen-1-and-2.musicxml");
+    let input = fixture("mei/pagination.mei");
     let dir = tempfile::tempdir().unwrap();
     let pattern = dir.path().join("book-{page}.png");
     check(
@@ -648,6 +660,10 @@ fn png_book_and_closed_stdout() {
                 "-o".as_ref(),
                 pattern.as_os_str(),
                 "--all-pages".as_ref(),
+                "--page-width".as_ref(),
+                "600".as_ref(),
+                "--page-height".as_ref(),
+                "800".as_ref(),
                 "--scale".as_ref(),
                 "15".as_ref(),
             ],
@@ -667,7 +683,7 @@ fn closed_render_stdout_is_reported() {
     use std::os::unix::net::UnixStream;
     let (writer, reader) = UnixStream::pair().unwrap();
     drop(reader);
-    let input = root().join("test-fixtures/mei/simple.mei");
+    let input = fixture("mei/simple.mei");
     let result = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
         .args([
             OsStr::new("render"),
@@ -688,7 +704,7 @@ fn closed_render_stdout_is_reported() {
 #[cfg(not(feature = "png"))]
 #[test]
 fn disabled_png_rejects_before_output() {
-    let input = root().join("test-fixtures/mei/simple.mei");
+    let input = fixture("mei/simple.mei");
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("out.png");
     let result = run(

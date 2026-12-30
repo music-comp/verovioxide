@@ -2,18 +2,17 @@ use midly::{MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 use serde_json::Value;
 use std::ffi::OsStr;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+mod support;
+use support::{extracted_resources, fixture};
 
 fn run(args: &[&OsStr], input: Option<&[u8]>) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
         .args(args)
         .arg("--resources")
-        .arg(root().join("verovio/data"))
+        .arg(extracted_resources())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -93,7 +92,7 @@ fn notes(value: &Value) -> Vec<(u64, f64)> {
 
 #[test]
 fn notation_exports_reload_and_render_known_notes() {
-    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let score = fixture("mei/query-ids.mei");
     for (format, root_tag) in [
         ("mei", Some("mei")),
         ("musicxml", Some("score-partwise")),
@@ -151,7 +150,7 @@ fn notation_exports_reload_and_render_known_notes() {
             2
         );
     }
-    let xml = std::fs::read(root().join("test-fixtures/musicxml/simple.musicxml")).unwrap();
+    let xml = std::fs::read(fixture("musicxml/simple.musicxml")).unwrap();
     let mei = run(
         &[
             "convert".as_ref(),
@@ -191,10 +190,9 @@ fn notation_exports_reload_and_render_known_notes() {
 
 #[test]
 fn native_midi_bytes_preserve_pitches_attacks_releases_and_tempo() {
-    let score = root().join("test-fixtures/musicxml/simple.musicxml");
+    let score = fixture("musicxml/simple.musicxml");
     let bytes = convert(&score, "midi");
-    let mut toolkit =
-        verovioxide::Toolkit::with_resource_path(&root().join("verovio/data")).unwrap();
+    let mut toolkit = verovioxide::Toolkit::with_resource_path(&extracted_resources()).unwrap();
     toolkit.load_file(&score).unwrap();
     assert_eq!(bytes, toolkit.render_to_midi_bytes().unwrap());
     let dir = tempfile::tempdir().unwrap();
@@ -265,9 +263,8 @@ fn native_midi_bytes_preserve_pitches_attacks_releases_and_tempo() {
 
 #[test]
 fn json_exports_preserve_native_units_and_repeat_ids() {
-    let score = root().join("test-fixtures/mei/query-ids.mei");
-    let mut toolkit =
-        verovioxide::Toolkit::with_resource_path(&root().join("verovio/data")).unwrap();
+    let score = fixture("mei/query-ids.mei");
+    let mut toolkit = verovioxide::Toolkit::with_resource_path(&extracted_resources()).unwrap();
     toolkit.load_file(&score).unwrap();
     let time = json(&convert(&score, "timemap"));
     assert_eq!(time, json(toolkit.render_to_timemap().unwrap().as_bytes()));
@@ -285,7 +282,7 @@ fn json_exports_preserve_native_units_and_repeat_ids() {
     assert_eq!(notes(&midi), vec![(60, 0.0), (62, 0.5)]);
     assert_eq!(midi["tracks"][0]["notes"][1]["id"], "p02-d");
     assert_eq!(midi["tracks"][0]["notes"][1]["ticks"], 120);
-    let repeat = root().join("test-fixtures/mei/timing-repeat.mei");
+    let repeat = fixture("mei/timing-repeat.mei");
     let map = json(&convert(&repeat, "expansion-map"));
     assert_eq!(map["target"], serde_json::json!(["target", "target-rend2"]));
     assert_eq!(map["target-rend2"], map["target"]);
@@ -297,7 +294,7 @@ fn json_exports_preserve_native_units_and_repeat_ids() {
 #[test]
 fn output_policy_and_invalid_native_pae_preserve_destinations() {
     let dir = tempfile::tempdir().unwrap();
-    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let score = fixture("mei/query-ids.mei");
     let out = dir.path().join("score.json");
     std::fs::write(&out, b"sentinel").unwrap();
     for args in [
@@ -401,9 +398,9 @@ fn closed_conversion_stdout_reports_failure() {
     drop(reader);
     let result = Command::new(env!("CARGO_BIN_EXE_vvoxide"))
         .args(["convert", "--to", "midi", "-o", "-"])
-        .arg(root().join("test-fixtures/mei/query-ids.mei"))
+        .arg(fixture("mei/query-ids.mei"))
         .arg("--resources")
-        .arg(root().join("verovio/data"))
+        .arg(extracted_resources())
         .stdout(Stdio::from(std::os::fd::OwnedFd::from(writer)))
         .stderr(Stdio::piped())
         .output()
@@ -441,7 +438,7 @@ fn shared_configuration_rejects_bad_options_and_mismatched_input() {
         assert!(result.stdout.is_empty() && !result.stderr.is_empty());
         assert_eq!(std::fs::read(&out).unwrap(), b"sentinel");
     }
-    let mei = std::fs::read(root().join("test-fixtures/mei/query-ids.mei")).unwrap();
+    let mei = std::fs::read(fixture("mei/query-ids.mei")).unwrap();
     let result = run(
         &[
             "convert".as_ref(),
@@ -468,7 +465,7 @@ fn conversion_applies_shared_native_options() {
         br#"{"transpose":"M2","breaksSmartSb":0.5,"scale":75}"#,
     )
     .unwrap();
-    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let score = fixture("mei/query-ids.mei");
     let result = run(
         &[
             "convert".as_ref(),

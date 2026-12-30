@@ -1,11 +1,9 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
-fn fixture(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../test-fixtures")
-        .join(name)
-}
+#[allow(dead_code)]
+mod support;
+use support::fixture;
 
 fn run(args: &[&std::ffi::OsStr]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_vvoxide"))
@@ -33,7 +31,7 @@ fn status(output: &Output, code: i32) {
 }
 
 #[test]
-fn help_and_version_do_not_require_bundled_resources() {
+fn help_and_version_do_not_require_bundled_extracted_resources() {
     for args in [&["--help"][..], &["render", "--help"][..]] {
         let result = strings(args);
         status(&result, 0);
@@ -111,7 +109,7 @@ fn invalid_formats_and_destinations_are_reported() {
 
 #[cfg(not(feature = "bundled-data"))]
 #[test]
-fn minimal_build_explains_missing_resources() {
+fn minimal_build_explains_missing_extracted_resources() {
     let dir = tempfile::tempdir().unwrap();
     let input = fixture("musicxml/simple.musicxml");
     let out = dir.path().join("out.svg");
@@ -152,8 +150,8 @@ fn renders_real_scores_and_selects_the_requested_page() {
     for (name, page) in [
         ("musicxml/simple.musicxml", 1),
         ("mei/simple.mei", 1),
-        ("../examples/Goldberg-Variationen-1-and-2.musicxml", 1),
-        ("../examples/Goldberg-Variationen-1-and-2.musicxml", 2),
+        ("mei/pagination.mei", 1),
+        ("mei/pagination.mei", 2),
     ] {
         let input = fixture(name);
         let out = dir.path().join(format!("page-{page}.svg"));
@@ -162,6 +160,10 @@ fn renders_real_scores_and_selects_the_requested_page() {
             input.as_os_str(),
             "-o".as_ref(),
             out.as_os_str(),
+            "--page-width".as_ref(),
+            "600".as_ref(),
+            "--page-height".as_ref(),
+            "800".as_ref(),
             "--page".as_ref(),
             page.to_string().as_ref(),
             "--force".as_ref(),
@@ -170,6 +172,9 @@ fn renders_real_scores_and_selects_the_requested_page() {
         assert!(result.stdout.is_empty());
         let svg = std::fs::read_to_string(&out).unwrap();
         let mut toolkit = Toolkit::new().unwrap();
+        toolkit
+            .set_options_json(r#"{"pageWidth":600,"pageHeight":800}"#)
+            .unwrap();
         toolkit.load_file(&input).unwrap();
         let reference = toolkit.render(Svg::page(page)).unwrap();
         assert_eq!(svg_geometry(&svg), svg_geometry(&reference));

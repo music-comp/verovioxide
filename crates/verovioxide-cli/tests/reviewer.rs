@@ -1,18 +1,17 @@
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
+mod support;
+use support::{extracted_resources, fixture};
 
 fn run(args: &[&OsStr], input: Option<&[u8]>, resources: bool) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_vvoxide"));
     command.args(args);
     if resources {
-        command.arg("--resources").arg(root().join("verovio/data"));
+        command.arg("--resources").arg(extracted_resources());
     }
     let mut child = command
         .stdin(Stdio::piped())
@@ -41,7 +40,7 @@ fn report(args: &[&OsStr], input: Option<&[u8]>) -> Value {
 
 #[test]
 fn check_and_inspect_report_real_score_facts() {
-    let path = root().join("test-fixtures/mei/query-ids.mei");
+    let path = fixture("mei/query-ids.mei");
     let input = std::fs::read(&path).unwrap();
     let check = report(
         &["check".as_ref(), path.as_os_str(), "--json".as_ref()],
@@ -103,7 +102,7 @@ fn element(path: &Path, id: &str) -> Value {
 
 #[test]
 fn element_reports_distinguish_zero_missing_and_repeat_ids() {
-    let path = root().join("test-fixtures/mei/query-ids.mei");
+    let path = fixture("mei/query-ids.mei");
     for (id, pitch, time, name) in [("p02-c", 60, 0, "c"), ("p02-d", 62, 500, "d")] {
         let r = element(&path, id);
         assert_eq!(r["requested_id"], id);
@@ -131,7 +130,7 @@ fn element_reports_distinguish_zero_missing_and_repeat_ids() {
     assert_eq!(measure["drawing_page"], 1);
     assert!(measure["attributes"].is_object());
     assert!(measure["time_ms"].is_null() && measure["midi"].is_null());
-    let repeat = root().join("test-fixtures/mei/timing-repeat.mei");
+    let repeat = fixture("mei/timing-repeat.mei");
     let first = element(&repeat, "target");
     let second = element(&repeat, "target-rend2");
     assert_eq!(first["time_ms"].as_f64(), Some(500.0));
@@ -146,9 +145,8 @@ fn element_reports_distinguish_zero_missing_and_repeat_ids() {
 
 #[test]
 fn time_queries_preserve_native_boundaries_and_silence() {
-    let path = root().join("test-fixtures/mei/query-ids.mei");
-    let mut reference =
-        verovioxide::Toolkit::with_resource_path(&root().join("verovio/data")).unwrap();
+    let path = fixture("mei/query-ids.mei");
+    let mut reference = verovioxide::Toolkit::with_resource_path(&extracted_resources()).unwrap();
     reference.load_file(&path).unwrap();
     for ms in [0, 499, 500, 501, 750, 1000, 2000] {
         let number = ms.to_string();
@@ -178,7 +176,7 @@ fn time_queries_preserve_native_boundaries_and_silence() {
             assert_eq!(r["elements"], json!({}));
         }
     }
-    let repeat = root().join("test-fixtures/mei/timing-repeat.mei");
+    let repeat = fixture("mei/timing-repeat.mei");
     let r = report(
         &[
             "query".as_ref(),
@@ -266,7 +264,7 @@ fn options_are_native_and_resource_free() {
 
 #[test]
 fn reviewer_failures_and_text_keep_streams_separate() {
-    let path = root().join("test-fixtures/mei/query-ids.mei");
+    let path = fixture("mei/query-ids.mei");
     for ms in ["-1", "2147483648", "bad"] {
         let result = run(
             &[
@@ -327,7 +325,7 @@ fn reviewer_failures_and_text_keep_streams_separate() {
 #[test]
 fn reviewer_closed_stdout_is_reported() {
     use std::os::unix::net::UnixStream;
-    let path = root().join("test-fixtures/mei/query-ids.mei");
+    let path = fixture("mei/query-ids.mei");
     for args in [
         vec!["options".as_ref(), "--defaults".as_ref()],
         vec!["options".as_ref(), "--category".as_ref(), "midi".as_ref()],
@@ -336,7 +334,7 @@ fn reviewer_closed_stdout_is_reported() {
             path.as_os_str(),
             "--json".as_ref(),
             "--resources".as_ref(),
-            root().join("verovio/data").as_os_str(),
+            extracted_resources().as_os_str(),
         ],
     ] {
         let (writer, reader) = UnixStream::pair().unwrap();
@@ -355,7 +353,7 @@ fn reviewer_closed_stdout_is_reported() {
 #[test]
 fn reviewer_uses_shared_resource_option_and_input_guards() {
     let dir = tempfile::tempdir().unwrap();
-    let score = root().join("test-fixtures/mei/query-ids.mei");
+    let score = fixture("mei/query-ids.mei");
     let options = dir.path().join("options.json");
     std::fs::write(&options, br#"{"setLocale":true}"#).unwrap();
     let missing = dir.path().join("missing");

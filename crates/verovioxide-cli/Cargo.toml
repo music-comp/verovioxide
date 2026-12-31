@@ -25,9 +25,9 @@ same-file = "1"
 serde_json = "1"
 roxmltree = "0.20"
 tempfile = "3"
-verovioxide = { version = "0.4.1", path = "../verovioxide", default-features = false }
+verovioxide = { version = "0.4.2", path = "../verovioxide", default-features = false }
 
 [dev-dependencies]
 midly = { version = "0.5", default-features = false, features = ["std"] }
 image = { version = "=0.25.9", default-features = false, features = ["png"] }
-verovioxide-data = { version = "0.4.1", path = "../verovioxide-data" }
+verovioxide-data = { version = "0.4.2", path = "../verovioxide-data" }

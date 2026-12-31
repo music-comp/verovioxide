@@ -599,7 +599,7 @@ impl RenderSpec for MeiOptionsBuilder {
 /// Returns raw PNG bytes (`Vec<u8>`) suitable for use with image processing
 /// libraries like `image` or terminal display with `viuer`.
 ///
-/// *Added in 0.3.0.*
+/// Requires the `png` feature. *Added in 0.3.0.*
 ///
 /// # Example
 ///
@@ -621,7 +621,6 @@ impl RenderSpec for MeiOptionsBuilder {
 /// let all_pngs: Vec<Vec<u8>> = voxide.render(Png::all_pages()).unwrap();
 /// ```
 #[cfg(feature = "png")]
-#[cfg_attr(docsrs, doc(cfg(feature = "png")))]
 pub struct Png;
 
 #[cfg(feature = "png")]
@@ -669,9 +668,8 @@ impl Png {
 /// limited to 256 MiB (67,108,864 pixels). This limit does not include other
 /// renderer allocations. An explicit scale takes priority over width and height.
 ///
-/// *Added in 0.3.0.*
+/// Requires the `png` feature. *Added in 0.3.0.*
 #[cfg(feature = "png")]
-#[cfg_attr(docsrs, doc(cfg(feature = "png")))]
 #[derive(Debug, Clone, Default)]
 pub struct PngOptions {
     /// Target width in pixels. Scales proportionally if height is not set.
@@ -686,9 +684,8 @@ pub struct PngOptions {
 
 /// Single PNG page render specification.
 ///
-/// *Added in 0.3.0.*
+/// Requires the `png` feature. *Added in 0.3.0.*
 #[cfg(feature = "png")]
-#[cfg_attr(docsrs, doc(cfg(feature = "png")))]
 #[derive(Debug, Clone)]
 pub struct PngPage {
     page: u32,
@@ -764,9 +761,8 @@ impl RenderSpec for PngPage {
 
 /// PNG page range render specification.
 ///
-/// *Added in 0.3.0.*
+/// Requires the `png` feature. *Added in 0.3.0.*
 #[cfg(feature = "png")]
-#[cfg_attr(docsrs, doc(cfg(feature = "png")))]
 #[derive(Debug, Clone)]
 pub struct PngPages {
     start: u32,
@@ -853,9 +849,8 @@ impl RenderSpec for PngPages {
 
 /// Render all PNG pages specification.
 ///
-/// *Added in 0.3.0.*
+/// Requires the `png` feature. *Added in 0.3.0.*
 #[cfg(feature = "png")]
-#[cfg_attr(docsrs, doc(cfg(feature = "png")))]
 #[derive(Debug, Clone)]
 pub struct PngAllPages {
     options: PngOptions,

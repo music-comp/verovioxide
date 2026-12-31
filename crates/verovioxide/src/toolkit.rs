@@ -1286,7 +1286,6 @@ impl Toolkit {
     /// - [`get_time_for_element`](Self::get_time_for_element) - Legacy method for time
     ///
     /// *Added in 0.3.0.*
-    #[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
     pub fn get<Q: crate::query::QueryOutput>(&self, query: Q) -> Result<Q::Output> {
         query.query(self)
     }

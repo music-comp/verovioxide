@@ -6,7 +6,7 @@
 [![API documentation](https://docs.rs/verovioxide/badge.svg)](https://docs.rs/verovioxide/)
 
 Rust bindings to the [Verovio](https://www.verovio.org/) music notation
-engraving library. Verovioxide 0.4.1 bundles the
+engraving library. Verovioxide 0.4.2 bundles the
 [Verovio 6.5.0 fork](https://github.com/music-comp/verovio/tree/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5)
 and requires Rust 1.85 or newer, a C compiler and a C++20 compiler.
 See [C++ capabilities and Rust coverage](#c-capabilities-and-rust-coverage)
@@ -18,7 +18,7 @@ Install `vvoxide` from crates.io and render the first page of a MusicXML score.
 On macOS, run `export MACOSX_DEPLOYMENT_TARGET=13.3` before installing.
 
 ```sh
-cargo install --locked --version '=0.4.1' verovioxide-cli
+cargo install --locked --version '=0.4.2' verovioxide-cli
 vvoxide --version
 vvoxide render score.musicxml -o page.svg
 ```
@@ -137,7 +137,7 @@ enabling `setLocale` because it changes process-global locale.
 
 ## C++ capabilities and Rust coverage
 
-Verovioxide 0.4.1 covers all 69 documented declarations in Verovio 6.5.0’s
+Verovioxide 0.4.2 covers all 69 documented declarations in Verovio 6.5.0’s
 [`vrv::Toolkit`](https://github.com/music-comp/verovio/blob/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5/include/vrv/toolkit.h#L38-L753),
 including construction and destruction, plus the three
 [environment functions](https://github.com/music-comp/verovio/blob/1bd63c49c5fbb148af60a26f964b7e63ad30bbd5/include/vrv/toolkitdef.h#L49-L56).

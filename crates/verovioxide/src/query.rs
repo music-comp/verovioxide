@@ -66,7 +66,6 @@ use crate::{Result, Toolkit};
 /// (e.g., `u32` for page numbers, `f64` for time, `String` for JSON).
 ///
 /// *Added in 0.3.0.*
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub trait QueryOutput {
     /// The type returned by this query.
     type Output;
@@ -97,7 +96,6 @@ pub trait QueryOutput {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Page<'a> {
     xml_id: &'a str,
 }
@@ -135,7 +133,6 @@ impl<'a> QueryOutput for Page<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Attrs<'a> {
     xml_id: &'a str,
 }
@@ -175,7 +172,6 @@ impl<'a> QueryOutput for Attrs<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Time<'a> {
     xml_id: &'a str,
 }
@@ -215,7 +211,6 @@ impl<'a> QueryOutput for Time<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Times<'a> {
     xml_id: &'a str,
 }
@@ -255,7 +250,6 @@ impl<'a> QueryOutput for Times<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct ExpansionIds<'a> {
     xml_id: &'a str,
 }
@@ -295,7 +289,6 @@ impl<'a> QueryOutput for ExpansionIds<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct MidiValues<'a> {
     xml_id: &'a str,
 }
@@ -335,7 +328,6 @@ impl<'a> QueryOutput for MidiValues<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct NotatedId<'a> {
     xml_id: &'a str,
 }
@@ -380,7 +372,6 @@ impl<'a> QueryOutput for NotatedId<'a> {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Elements {
     millisec: i32,
 }
@@ -424,7 +415,6 @@ impl QueryOutput for Elements {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct Features;
 
 impl Features {
@@ -448,7 +438,6 @@ impl QueryOutput for Features {
 ///
 /// *Added in 0.3.0.*
 #[derive(Debug, Clone, Default)]
-#[cfg_attr(docsrs, doc(cfg(since = "0.3.0")))]
 pub struct FeaturesOptionsBuilder {
     options: Vec<(String, String)>,
 }

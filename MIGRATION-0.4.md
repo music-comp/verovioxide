@@ -1,8 +1,8 @@
 # Migration to 0.4
 
-For 0.4.1, rebuild local prebuilts against the new native pin. The bundled
-build includes the fixes automatically. The safe Rust API remains compatible
-with 0.4.0.
+0.4.2 keeps the native pin introduced in 0.4.1 and the 0.4.0 safe Rust API.
+If you use local prebuilts, regenerate them for the matching crate version.
+The bundled build needs no extra steps.
 
 The pinned music-comp Verovio 6.5.0 fork (1bd63c49) is the sole supported native source. Stock 6.5.0 is incompatible. The crate now includes
 the verified portable native source. Remove old source overrides unless you

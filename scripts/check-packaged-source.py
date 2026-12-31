@@ -33,11 +33,13 @@ def unpack(archive, destination, prefix):
 
 
 def check_hosted_docs(consumer, env):
-    """Build the two packages that previously ran out of memory on docs.rs."""
+    """Exercise the docs.rs build script and final Rustdoc configuration."""
+    docs_env = dict(env, DOCS_RS="1", RUSTDOCFLAGS="--cfg docsrs -D warnings")
+    docs_env.pop("CARGO_ENCODED_RUSTDOCFLAGS", None)
     target = Path(env["CARGO_TARGET_DIR"])
     run(["cargo", "doc", "--locked", "--offline", "--no-deps", "--lib",
          "-p", "verovioxide", "-p", "verovioxide-cli"],
-        consumer, dict(env, DOCS_RS="1"))
+        consumer, docs_env)
     for page in ("verovioxide/struct.Toolkit.html", "verovioxide_cli/index.html"):
         if not (target / "doc" / page).is_file():
             raise SystemExit(f"missing Rustdoc page: {page}")

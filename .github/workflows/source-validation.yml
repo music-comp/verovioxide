@@ -163,6 +163,13 @@ jobs:
             cargo doc --locked --workspace --features verovioxide-sys/force-rebuild --no-deps
           fi
 
+      - name: Check docs.rs configuration
+        if: inputs.quality && runner.os == 'Linux' && inputs.rust == 'stable'
+        env:
+          DOCS_RS: '1'
+          RUSTDOCFLAGS: --cfg docsrs -D warnings
+        run: cargo doc --locked --workspace --lib --no-deps
+
       - name: Test supported feature boundaries
         if: inputs.quality
         shell: bash
